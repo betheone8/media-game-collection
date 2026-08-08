@@ -97,5 +97,6 @@
 后续任务：
 
 - 文档已提交为 `99b0a66754d6277d3c1db1f5b5a3d6ef9f9a7886`；向 `origin/main` 推送时连续发生 GitHub HTTPS 超时或连接重置，远程暂未收到该提交。
-- 网络恢复后先正常重试推送并核对远程，再继续 M2；不得用强推、改写历史或擅自合并绕过。
-- 实现 M2 的 Service、Form/DTO、Controller、Thymeleaf CRUD 模板和对应测试。
+- 创建 `b28eee9 docs: record GitHub connectivity checkpoint` 保存外部中断事实；网络恢复窗口内正常重试成功，`74d8579..b28eee9` 已快进推送至 `origin/main`，没有强推、改写历史或合并。
+- 按用户要求在本阶段完成后暂停，未开始 M2 业务代码。
+- 恢复后实现 M2 的 Service、Form/DTO、Controller、Thymeleaf CRUD 模板和对应测试。

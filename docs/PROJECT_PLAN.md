@@ -19,7 +19,7 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 - `DEFERRED`：有意推迟，不阻塞正式版。
 - `CANCELLED`：确认不再实现，并保留原因。
 
-当前 M0、M1 已完成，M2 正在进行，M3 至 M9 尚未开始，M10 暂缓。按 M0 至 M9 十个正式里程碑等权计算，当前完成度为 20%；此比例只表示阶段完成数量，不代表剩余工作量。
+当前 M0、M1 已完成，M2 已具备产品和工程文档基线但业务实现尚未开始，M3 至 M9 尚未开始，M10 暂缓。按 M0 至 M9 十个正式里程碑等权计算，当前完成度为 20%；此比例只表示阶段完成数量，不代表剩余工作量。
 
 ## 里程碑总览
 
@@ -27,7 +27,7 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 | --- | --- | --- | --- | --- |
 | M0 | 基础工程与协作规范 | 无 | `DONE` | 测试、启动、首页、MySQL 和安全配置已验证 |
 | M1 | 核心领域与持久化 | M0 | `DONE` | 实体、枚举、Repository 和回滚测试通过并推送 |
-| M2 | 基础 CRUD | M1 | `IN_PROGRESS` | Service/Form/Web 增删改查和页面流程可用 |
+| M2 | 基础 CRUD | M1 | `TODO` | Service/Form/Web 增删改查和页面流程可用 |
 | M3 | 校验与异常处理 | M2 | `TODO` | 业务规则、错误回显和友好错误页通过测试 |
 | M4 | 搜索、筛选、排序与分页 | M2、M3 | `TODO` | 多条件组合、翻页保留和分层测试通过 |
 | M5 | 类型专属详情 | M2、M3 | `TODO` | 三类详情关系、动态表单和类型一致性可用 |
@@ -47,7 +47,7 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 
 已完成 `MediaType`、`CollectionStatus`、`CollectionItem`、`CollectionItemRepository` 及事务回滚的持久化测试；字符串枚举、评分、ID 和时间戳均已验证。提交 `74d8579619b96de76eed9cda08f73ac0c94a95ab` 已推送。
 
-### M2：基础 CRUD — `IN_PROGRESS`
+### M2：基础 CRUD — `TODO`
 
 任务：
 
@@ -112,8 +112,8 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 ## 当前进度与下一步
 
 - M1 已通过验证并以 `74d8579` 推送至 `origin/main`。
-- M2 当前只在建立产品设计和可恢复文档基线，业务代码尚未开始。
-- 下一开发单元是实现 M2 Service、Form/DTO、Controller、Thymeleaf 模板及对应测试；准确断点见 [CURRENT_STATUS.md](CURRENT_STATUS.md)。
+- 产品设计和可恢复文档基线已经完成并推送，M2 业务代码尚未开始。
+- 项目按用户要求暂停在 M2 开始前；恢复后的下一开发单元是实现 M2 Service、Form/DTO、Controller、Thymeleaf 模板及对应测试，准确断点见 [CURRENT_STATUS.md](CURRENT_STATUS.md)。
 
 ## 计划变更记录
 
