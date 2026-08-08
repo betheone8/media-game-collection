@@ -2,31 +2,21 @@
 
 - 最后更新时间：2026-08-08
 - 当前分支：`main`
-- 当前 HEAD：`74d8579619b96de76eed9cda08f73ac0c94a95ab`
-- 远程关系：`main` 跟踪 `origin/main`；M1 提交已推送
+- 当前本地 HEAD：`99b0a66754d6277d3c1db1f5b5a3d6ef9f9a7886`
+- 远程关系：`main` 跟踪 `origin/main`；本地领先 1 个提交，远程仍为 `74d8579`
 - 当前里程碑：M2 基础 CRUD
-- 当前子任务：产品设计、路线图和断点恢复文档已完成验证，等待提交
+- 当前子任务：文档基线已提交，等待 GitHub 网络恢复后推送
 
 ## 工作区
 
-本轮文档工作开始前工作区干净。当前存在尚未提交的文档变更，目的仅为建立连续开发所需的项目记录：
-
-- 修改 `AGENTS.md`
-- 修改 `docs/PROJECT_PLAN.md`
-- 修改 `docs/DEVELOPMENT_LOG.md`
-- 新增 `docs/PRODUCT_DESIGN.md`
-- 新增 `docs/CURRENT_STATUS.md`
-- 新增 `docs/TECHNICAL_DECISIONS.md`
-- 新增 `docs/KNOWN_ISSUES.md`
-- 新增 `docs/VERIFICATION.md`
-
-没有业务代码变更。提交或恢复工作前必须用 `git status` 重新核对本节。
+产品设计和断点恢复文档已提交为 `99b0a66`，没有业务代码变更。记录本次外部中断的文档修改尚待形成安全检查点；恢复工作时必须用 `git status` 和 `git log` 重新核对本节。
 
 ## 最近完成
 
 - M0 基础工程、MySQL 环境变量配置、测试首页和协作规范已完成并推送。
 - M1 的 `MediaType`、`CollectionStatus`、`CollectionItem`、Repository 和事务回滚持久化测试已完成。
 - M1 提交 `74d8579 feat: add collection item persistence model` 已推送到 `origin/main`。
+- 产品设计与断点恢复文档已通过验证，并提交为 `99b0a66 docs: define product design and recovery workflow`。
 
 ## 最近验证
 
@@ -45,22 +35,22 @@
 
 ## 正在进行与未完成
 
-- 正在进行：提交并推送已经通过测试和构建的 M2 开发前文档基线。
+- 正在进行：等待 GitHub HTTPS 连通性恢复，将本地已验证提交正常推送至 `origin/main`。
 - 尚未开始：M2 Service、Form/DTO、Controller、Thymeleaf CRUD 页面及对应测试。
 - M3 至 M9 均未开始；M10 为暂缓的可选增强。
 
 ## 当前阻塞与风险
 
-- 当前没有阻止 M2 开发的外部阻塞。
+- GitHub HTTPS 连接连续出现 443 超时和连接重置，`git push origin main` 与只读 `git ls-remote` 均失败；这是当前阻止按约定进入 M2 的外部阻塞，见 [KI-004](KNOWN_ISSUES.md#ki-004github-https-连接暂时不可用)。
 - 自动测试仍依赖本机 MySQL；运行前只确认 `MYSQL_PASSWORD` 已设置，不输出其值。
 - 数据库尚无 Flyway 迁移，新增表前需要先复核迁移引入时机，禁止清空或重建现有数据库。
 
 ## 下一步准确操作
 
-1. 复核并提交本轮纯文档变更，运行 `.\mvnw.cmd test` 和 `.\mvnw.cmd package`，检查完整差异与敏感信息后正常推送。
-2. 实现 M2 的 `CollectionItemService` 和业务异常，定义 `CollectionItemForm` 及实体映射。
+1. 网络恢复后先执行 `git push origin main`，确认 `main` 与 `origin/main` 同步；禁止强推、变基或合并来绕过连接问题。
+2. 推送成功后将 KI-004 标记为已解决，再实现 M2 的 `CollectionItemService`、业务异常和 `CollectionItemForm` 映射。
 3. 实现 M2 Controller 和 Thymeleaf 模板：收藏列表、新增、详情、编辑、删除确认及公共导航布局。
-4. 补充 Service 与 Web 层测试，然后再次运行 `.\mvnw.cmd test`、`.\mvnw.cmd package` 和关键 HTTP 页面验证。
+4. 补充 Service 与 Web 层测试，然后运行 `.\mvnw.cmd test`、`.\mvnw.cmd package` 和关键 HTTP 页面验证。
 
 ## 恢复入口与命令
 
