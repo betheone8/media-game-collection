@@ -4,9 +4,9 @@
 
 - 仓库：`https://github.com/betheone8/media-game-collection`
 - 当前分支：`main`，跟踪 `origin/main`
-- 最近提交：`564ce5c chore: initialize project structure and secure database configuration`
-- 当前阶段：M0 项目基础与规范
-- 正式业务代码：尚未开始
+- 最近提交：`c6aefed docs: establish project guidelines and development plan`
+- 当前阶段：M1 核心领域与持久化
+- 正式业务代码：M1 最小持久化切片已完成并通过验证
 
 ## 已作出的技术决策
 
@@ -15,6 +15,9 @@
 - 使用 Spring Data JPA 访问 MySQL，开发阶段保留 `ddl-auto=update`。
 - 第一阶段用一个 `CollectionItem` 统一表示书籍、电影、剧集和游戏。
 - 媒体类型和收藏状态使用枚举，避免自由文本造成不一致。
+- 枚举通过 `EnumType.STRING` 持久化，避免枚举顺序变化破坏历史数据。
+- 实体时间戳使用 JPA `@PrePersist` 和 `@PreUpdate` 回调维护，不额外启用审计配置。
+- `CollectionItem` 不使用 Lombok `@Data`，不自动生成实体的 `equals`、`hashCode` 和 `toString`。
 - 数据库密码由 `MYSQL_PASSWORD` 环境变量提供，不写入 Git 跟踪文件。
 - 每轮只交付一个可独立验证的任务，并同步测试、项目计划和开发日志。
 
@@ -60,3 +63,27 @@
 后续任务：
 
 - M1 最小持久化切片：实现领域枚举、`CollectionItem`、Repository 和 JPA 测试，不开发业务页面。
+
+### 2026-08-08：M1 最小持久化切片
+
+修改内容：
+
+- 新增 `MediaType` 和 `CollectionStatus` 枚举。
+- 新增统一核心实体 `CollectionItem`，明确必填列、字符串长度、长文本、日期和时间戳映射。
+- 枚举以字符串形式存储；评分使用 `DECIMAL(3,1)`，并限制为 0.0～10.0。
+- 使用 JPA 生命周期回调自动生成 `createdAt`，并在更新时维护 `updatedAt`。
+- 新增 `CollectionItemRepository`。
+- 新增事务回滚的持久化测试，未向数据库保留测试数据。
+- 未实现 Service、Controller、页面、搜索、分页或删除功能。
+
+测试结果：
+
+- `.\mvnw.cmd test` 通过：3 个测试，0 失败、0 错误。
+- `.\mvnw.cmd package` 通过，成功生成可执行 JAR。
+- 持久化测试验证保存、自增 ID、枚举读取、评分校验、创建时间和更新时间。
+- MySQL 实际创建 `collection_items` 表；测试结束后表中记录数为 0。
+- 保留既有 Mockito/Byte Buddy 非阻塞警告；本轮新增代码没有编译警告。
+
+后续任务：
+
+- 提交并推送 M1；随后完善产品设计与断点恢复文档，再开始 M2 基础 CRUD。

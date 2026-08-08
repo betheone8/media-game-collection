@@ -56,7 +56,7 @@
 | `collectionStatus` | `CollectionStatus` | 收藏状态枚举 |
 | `coverUrl` | `String` | 可选封面 URL |
 | `description` | `String` | 可选简介，适合长文本 |
-| `rating` | `BigDecimal` | 可选个人评分，范围和精度在 M1 确认 |
+| `rating` | `BigDecimal` | 可选个人评分，范围 0.0～10.0，保留一位小数 |
 | `platform` | `String` | 可选平台或载体 |
 | `startDate` | `LocalDate` | 可选开始日期 |
 | `finishDate` | `LocalDate` | 可选完成日期 |
@@ -85,7 +85,7 @@
 | 阶段 | 目标 | 可验证交付物 | 状态 |
 | --- | --- | --- | --- |
 | M0 | 项目基础与规范 | Spring Boot 基础工程、MySQL 安全配置、测试首页、协作规范与开发文档 | 已完成 |
-| M1 | 核心领域与持久化 | 两个枚举、`CollectionItem`、Repository、数据库映射和持久化测试 | 下一阶段 |
+| M1 | 核心领域与持久化 | 两个枚举、`CollectionItem`、Repository、数据库映射和持久化测试 | 已完成并通过验证 |
 | M2 | 收藏列表与详情 | 列表页、详情页、基础查询和页面测试 | 未开始 |
 | M3 | 新增与编辑 | 表单、校验、创建和更新流程及测试 | 未开始 |
 | M4 | 删除与状态维护 | 删除确认、状态更新、日期与状态基础规则 | 未开始 |
@@ -100,4 +100,6 @@
 - 已验证 Maven 测试、Spring Boot 启动、Thymeleaf 首页和 MySQL 连接。
 - 已使用 `MYSQL_PASSWORD` 环境变量保护数据库密码。
 - 已建立仓库协作规范、项目计划和开发日志。
-- 下一项建议任务：完成 M1 的最小持久化切片，创建 `MediaType`、`CollectionStatus`、`CollectionItem` 和 Repository，并用 JPA 测试验证映射与基本保存查询；暂不开发页面。
+- 已完成 M1 的第一个独立任务：`MediaType`、`CollectionStatus`、`CollectionItem`、Repository 和事务回滚的 JPA 持久化测试。
+- `collection_items` 已由 Hibernate 创建；评分、字符串长度、必填列、枚举字符串和时间字段映射已经验证。
+- M1 已通过测试、构建和数据库复核；下一步先完善产品设计与断点恢复文档，再进入 M2 基础 CRUD。

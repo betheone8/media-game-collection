@@ -1,0 +1,88 @@
+package com.betheone8.mediagamecollection.repository;
+
+import com.betheone8.mediagamecollection.domain.CollectionItem;
+import com.betheone8.mediagamecollection.domain.CollectionStatus;
+import com.betheone8.mediagamecollection.domain.MediaType;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.PersistenceContext;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.annotation.Rollback;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+@SpringBootTest
+@Transactional
+@Rollback
+class CollectionItemRepositoryTests {
+
+    @Autowired
+    private CollectionItemRepository repository;
+
+    @PersistenceContext
+    private EntityManager entityManager;
+
+    @Test
+    void savesAndReloadsCollectionItemWithGeneratedValues() throws InterruptedException {
+        CollectionItem item = new CollectionItem(
+                "The Legend of Zelda: Breath of the Wild",
+                MediaType.GAME,
+                CollectionStatus.IN_PROGRESS
+        );
+        item.setOriginalTitle("ゼルダの伝説 ブレス オブ ザ ワイルド");
+        item.setCoverUrl("https://example.com/covers/breath-of-the-wild.jpg");
+        item.setDescription("An open-world action-adventure game.");
+        item.setRating(new BigDecimal("9.5"));
+        item.setPlatform("Nintendo Switch");
+        item.setStartDate(LocalDate.of(2026, 8, 1));
+        item.setFinishDate(LocalDate.of(2026, 8, 8));
+        item.setNotes("Persistence test entry.");
+
+        CollectionItem saved = repository.saveAndFlush(item);
+
+        assertNotNull(saved.getId());
+        assertNotNull(saved.getCreatedAt());
+        assertNotNull(saved.getUpdatedAt());
+
+        Long savedId = saved.getId();
+        entityManager.clear();
+
+        CollectionItem reloaded = repository.findById(savedId).orElseThrow();
+
+        assertEquals(MediaType.GAME, reloaded.getMediaType());
+        assertEquals(CollectionStatus.IN_PROGRESS, reloaded.getCollectionStatus());
+        assertEquals(new BigDecimal("9.5"), reloaded.getRating());
+        assertEquals("Nintendo Switch", reloaded.getPlatform());
+
+        LocalDateTime createdAt = reloaded.getCreatedAt();
+        LocalDateTime initialUpdatedAt = reloaded.getUpdatedAt();
+
+        Thread.sleep(10);
+        reloaded.setNotes("Updated persistence test entry.");
+        repository.saveAndFlush(reloaded);
+        entityManager.clear();
+
+        CollectionItem updated = repository.findById(savedId).orElseThrow();
+
+        assertEquals(createdAt, updated.getCreatedAt());
+        assertTrue(updated.getUpdatedAt().isAfter(initialUpdatedAt));
+    }
+
+    @Test
+    void rejectsRatingsOutsideRangeOrWithTooManyDecimalPlaces() {
+        CollectionItem item = new CollectionItem("Rating validation", MediaType.BOOK, CollectionStatus.OWNED);
+
+        assertThrows(IllegalArgumentException.class, () -> item.setRating(new BigDecimal("-0.1")));
+        assertThrows(IllegalArgumentException.class, () -> item.setRating(new BigDecimal("10.1")));
+        assertThrows(IllegalArgumentException.class, () -> item.setRating(new BigDecimal("8.55")));
+    }
+}
