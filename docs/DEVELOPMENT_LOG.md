@@ -2,24 +2,12 @@
 
 ## 当前仓库状态
 
-- 仓库：`https://github.com/betheone8/media-game-collection`
-- 当前分支：`main`，跟踪 `origin/main`
-- 最近提交：`c6aefed docs: establish project guidelines and development plan`
-- 当前阶段：M1 核心领域与持久化
-- 正式业务代码：M1 最小持久化切片已完成并通过验证
+- 实时分支、HEAD、工作区、数据库状态和准确下一步统一维护在 [CURRENT_STATUS.md](CURRENT_STATUS.md)。
+- 本日志只保留已经实际发生的历史，不把计划中的工作写成已完成。
 
-## 已作出的技术决策
+## 技术决策索引
 
-- 使用 Java 21 和当前 Spring Boot 版本，不为追求新版本主动升级依赖。
-- 使用 Spring MVC + Thymeleaf 的服务端渲染单体架构，不采用前后端分离。
-- 使用 Spring Data JPA 访问 MySQL，开发阶段保留 `ddl-auto=update`。
-- 第一阶段用一个 `CollectionItem` 统一表示书籍、电影、剧集和游戏。
-- 媒体类型和收藏状态使用枚举，避免自由文本造成不一致。
-- 枚举通过 `EnumType.STRING` 持久化，避免枚举顺序变化破坏历史数据。
-- 实体时间戳使用 JPA `@PrePersist` 和 `@PreUpdate` 回调维护，不额外启用审计配置。
-- `CollectionItem` 不使用 Lombok `@Data`，不自动生成实体的 `equals`、`hashCode` 和 `toString`。
-- 数据库密码由 `MYSQL_PASSWORD` 环境变量提供，不写入 Git 跟踪文件。
-- 每轮只交付一个可独立验证的任务，并同步测试、项目计划和开发日志。
+原先记录在此处的技术选择已迁移并编号到 [TECHNICAL_DECISIONS.md](TECHNICAL_DECISIONS.md)。本日志后续只记录决策产生或被替代的历史，不复制决策全文。
 
 ## 开发记录
 
@@ -86,4 +74,27 @@
 
 后续任务：
 
-- 提交并推送 M1；随后完善产品设计与断点恢复文档，再开始 M2 基础 CRUD。
+- M1 已使用 `feat: add collection item persistence model` 提交，完整 Commit ID 为 `74d8579619b96de76eed9cda08f73ac0c94a95ab`，并成功推送至 `origin/main`。
+- 下一阶段进入 M2 基础 CRUD；在业务实现前先建立产品设计和断点恢复文档。
+
+### 2026-08-08：建立产品设计与断点恢复文档体系
+
+修改内容：
+
+- 兼容补充 `AGENTS.md`，增加文档职责、真实性、连续开发、断点恢复和里程碑提交规则。
+- 新增产品设计、当前状态、技术决策、已知问题和验证记录文档，且为每类信息指定唯一来源。
+- 将 `PROJECT_PLAN.md` 扩展为 M0 至 M9 正式路线及 M10 可选增强，补充状态、依赖、阶段验收、完成度和变更原因。
+- 将本日志中的实时状态和技术决策迁移至对应文档，同时保留历史事件。
+- 未修改业务代码、数据库配置或数据库结构。
+
+验证结果：
+
+- 本次为纯 Markdown 文档变更，未改变业务代码、依赖或数据库结构。
+- `.\mvnw.cmd test` 通过：3 个测试，0 失败、0 错误。
+- `.\mvnw.cmd package` 通过并成功生成可执行 JAR；详情见 `VERIFICATION.md`。
+- 本轮文档尚未提交或推送；集成前仍需检查完整差异、暂存清单和敏感信息。
+
+后续任务：
+
+- 完成本轮文档验证、提交和推送。
+- 实现 M2 的 Service、Form/DTO、Controller、Thymeleaf CRUD 模板和对应测试。
