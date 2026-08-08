@@ -2,14 +2,14 @@
 
 - 最后更新时间：2026-08-08
 - 当前分支：`main`
-- 最近已同步 HEAD：`fbf2ec751d62fb5b88577788ee2bd1c59947337e`
-- 远程关系：`main` 跟踪 `origin/main`；M2 开始前本地与远程均为 `fbf2ec7`
-- 当前里程碑：M2 基础 CRUD（已验证，等待提交推送）
-- 当前子任务：完成 M2 差异与安全检查、阶段提交和正常推送
+- 当前本地功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8`
+- 远程关系：`main` 跟踪 `origin/main`；远程仍为 `fbf2ec7`，本地功能提交领先 1 个提交
+- 当前里程碑：M2 基础 CRUD（功能已完成并验证，远程同步待恢复）
+- 当前子任务：保存 GitHub 网络中断检查点并按用户要求暂停
 
 ## 工作区
 
-M2 开始前工作区干净。当前存在围绕基础 CRUD 的生产代码、页面、测试和文档变更；测试、构建和运行验收均已通过，尚待提交推送。恢复时必须先用 `git status` 查看实际文件。
+M2 的 19 个相关文件已提交为 `52045d5 feat: add collection item CRUD workflow`。当前只修改状态、开发日志和已知问题，用于保存推送中断事实；这些文档将形成一个晚于 `52045d5` 的本地检查点。恢复时以 `git status`、`git log` 和远程引用校准准确 HEAD。
 
 ## 最近完成
 
@@ -19,6 +19,7 @@ M2 开始前工作区干净。当前存在围绕基础 CRUD 的生产代码、�
 - 产品设计与断点恢复文档已通过验证，并提交为 `99b0a66 docs: define product design and recovery workflow`。
 - GitHub 连接中断检查点 `b28eee9 docs: record GitHub connectivity checkpoint` 与其前置文档提交均已正常快进推送至 `origin/main`。
 - M2 已完成 Service、Form DTO、Controller、响应式 Thymeleaf CRUD 页面、中文枚举显示及分层测试。
+- M2 功能提交 `52045d5` 已创建；正常推送多次因 GitHub DNS/443 连接失败而未完成，没有发生认证失败、远程冲突、合并或强推。
 
 ## 最近验证
 
@@ -39,22 +40,22 @@ M2 开始前工作区干净。当前存在围绕基础 CRUD 的生产代码、�
 
 ## 正在进行与未完成
 
-- 正在进行：M2 文档收尾、完整差异与敏感信息检查、阶段提交和推送。
+- 正在进行：无业务开发；保存远程同步中断的本地文档检查点后暂停。
 - 尚未开始：M3 Bean Validation、跨字段校验、统一异常处理和友好错误页。
 - M3 至 M9 均未开始；M10 为暂缓的可选增强。
 
 ## 当前阻塞与风险
 
-- 当前没有阻止后续开发的已知外部阻塞。GitHub HTTPS 曾短暂不可用，最终重试成功，见已解决的 [KI-004](KNOWN_ISSUES.md#ki-004github-https-连接暂时不可用)。
+- GitHub DNS 解析和 443 TCP 连接再次持续失败，导致已验证的 M2 提交无法推送；见重新打开的 [KI-004](KNOWN_ISSUES.md#ki-004github-https-连接暂时不可用)。
 - 自动测试仍依赖本机 MySQL；运行前只确认 `MYSQL_PASSWORD` 已设置，不输出其值。
 - 数据库尚无 Flyway 迁移，新增表前需要先复核迁移引入时机，禁止清空或重建现有数据库。
 
 ## 下一步准确操作
 
-1. 检查 M2 完整差异、暂存文件和敏感信息，创建阶段提交并正常推送 `origin/main`。
-2. 推送后刷新准确 HEAD，将 M3 标记为 `IN_PROGRESS`。
-3. 为 Form DTO 增加 Jakarta Bean Validation，并实现日期等跨字段业务规则。
-4. 增加统一异常处理、400/404/500 友好页面及表单错误回显测试。
+1. 网络恢复后执行 `git status --short --branch` 和 `git log -5 --oneline`，确认只有已验证的 M2 功能提交与本次文档检查点领先远程。
+2. 执行正常的 `git push origin main`，随后核对本地 HEAD 与 `origin/main` 一致；禁止强推、变基或改写历史。
+3. 推送成功后将 KI-004 标记为 `RESOLVED`，刷新本文件中的准确同步状态。
+4. 用户恢复开发时再将 M3 标记为 `IN_PROGRESS`，实现 Bean Validation、日期等跨字段规则、统一异常处理和友好错误页。
 
 ## 恢复入口与命令
 
