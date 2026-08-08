@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${pageTitle}｜MediaShelf|">编辑收藏｜MediaShelf</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader('items')}"></div>
+
+<main class="shell page-main form-page">
+    <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="@{/items}">收藏库</a><span aria-hidden="true">/</span><span th:text="${pageTitle}">添加条目</span>
+    </nav>
+
+    <div class="page-heading">
+        <p class="eyebrow">Collection editor</p>
+        <h1 th:text="${pageTitle}">添加收藏</h1>
+        <p>先记录作品的公共信息，之后随时可以回来补充和修改。</p>
+    </div>
+
+    <form class="item-form" th:action="${formAction}" th:object="${itemForm}" method="post">
+        <div class="form-alert" role="alert" th:if="${#fields.hasAnyErrors()}">
+            <strong>请检查表单中的内容</strong>
+            <p>有些信息还不完整或格式不正确，修改后再保存。</p>
+            <ul th:if="${#fields.hasGlobalErrors()}">
+                <li th:each="error : ${#fields.globalErrors()}" th:text="${error.defaultMessage}">表单错误</li>
+            </ul>
+        </div>
+
+        <section class="form-section" aria-labelledby="basic-info-title">
+            <div class="form-section-heading">
+                <span>01</span>
+                <div><h2 id="basic-info-title">基本信息</h2><p>带 * 的项目为必填项。</p></div>
+            </div>
+            <div class="form-grid">
+                <div class="field field-wide">
+                    <label for="title">标题 <span aria-hidden="true">*</span></label>
+                    <input id="title" type="text" th:field="*{title}" maxlength="255" required autocomplete="off"
+                           th:classappend="${#fields.hasErrors('title')} ? 'is-invalid' : ''">
+                    <p class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}">请输入标题</p>
+                </div>
+                <div class="field field-wide">
+                    <label for="originalTitle">原始标题</label>
+                    <input id="originalTitle" type="text" th:field="*{originalTitle}" maxlength="255" autocomplete="off"
+                           th:classappend="${#fields.hasErrors('originalTitle')} ? 'is-invalid' : ''">
+                    <p class="field-hint">可填写作品的原文标题或其他常用名称。</p>
+                    <p class="field-error" th:if="${#fields.hasErrors('originalTitle')}" th:errors="*{originalTitle}">标题过长</p>
+                </div>
+                <div class="field">
+                    <label for="mediaType">媒体类型 <span aria-hidden="true">*</span></label>
+                    <select id="mediaType" th:field="*{mediaType}" required
+                            th:classappend="${#fields.hasErrors('mediaType')} ? 'is-invalid' : ''">
+                        <option value="">请选择类型</option>
+                        <option th:each="type : ${mediaTypes}" th:value="${type}" th:text="${type.displayName}">书籍</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('mediaType')}" th:errors="*{mediaType}">请选择媒体类型</p>
+                </div>
+                <div class="field">
+                    <label for="collectionStatus">收藏状态 <span aria-hidden="true">*</span></label>
+                    <select id="collectionStatus" th:field="*{collectionStatus}" required
+                            th:classappend="${#fields.hasErrors('collectionStatus')} ? 'is-invalid' : ''">
+                        <option value="">请选择状态</option>
+                        <option th:each="status : ${collectionStatuses}" th:value="${status}" th:text="${status.displayName}">想要体验</option>
+                    </select>
+                    <p class="field-error" th:if="${#fields.hasErrors('collectionStatus')}" th:errors="*{collectionStatus}">请选择收藏状态</p>
+                </div>
+                <div class="field field-wide">
+                    <label for="coverUrl">封面 URL</label>
+                    <input id="coverUrl" type="url" th:field="*{coverUrl}" maxlength="1000" placeholder="https://example.com/cover.jpg"
+                           th:classappend="${#fields.hasErrors('coverUrl')} ? 'is-invalid' : ''">
+                    <p class="field-error" th:if="${#fields.hasErrors('coverUrl')}" th:errors="*{coverUrl}">封面地址格式不正确</p>
+                </div>
+                <div class="field field-wide">
+                    <label for="description">作品简介</label>
+                    <textarea id="description" th:field="*{description}" rows="5"
+                              th:classappend="${#fields.hasErrors('description')} ? 'is-invalid' : ''"></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}">简介不正确</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="experience-title">
+            <div class="form-section-heading">
+                <span>02</span>
+                <div><h2 id="experience-title">体验记录</h2><p>这些内容都可以稍后补充。</p></div>
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="rating">我的评分</label>
+                    <input id="rating" type="number" th:field="*{rating}" min="0" max="10" step="0.1" placeholder="0.0 ～ 10.0"
+                           th:classappend="${#fields.hasErrors('rating')} ? 'is-invalid' : ''">
+                    <p class="field-error" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}">评分应在 0.0 到 10.0 之间</p>
+                </div>
+                <div class="field">
+                    <label for="platform">平台 / 载体</label>
+                    <input id="platform" type="text" th:field="*{platform}" maxlength="255" placeholder="例如：纸质书、影院、Steam"
+                           th:classappend="${#fields.hasErrors('platform')} ? 'is-invalid' : ''">
+                    <p class="field-error" th:if="${#fields.hasErrors('platform')}" th:errors="*{platform}">平台信息过长</p>
+                </div>
+                <div class="field">
+                    <label for="startDate">开始日期</label>
+                    <input id="startDate" type="date" th:field="*{startDate}"
+                           th:classappend="${#fields.hasErrors('startDate')} ? 'is-invalid' : ''">
+                    <p class="field-error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}">开始日期不正确</p>
+                </div>
+                <div class="field">
+                    <label for="finishDate">完成日期</label>
+                    <input id="finishDate" type="date" th:field="*{finishDate}"
+                           th:classappend="${#fields.hasErrors('finishDate')} ? 'is-invalid' : ''">
+                    <p class="field-error" th:if="${#fields.hasErrors('finishDate')}" th:errors="*{finishDate}">完成日期不正确</p>
+                </div>
+                <div class="field field-wide">
+                    <label for="notes">个人感想</label>
+                    <textarea id="notes" th:field="*{notes}" rows="7" placeholder="写下此刻最想留下的感受……"
+                              th:classappend="${#fields.hasErrors('notes')} ? 'is-invalid' : ''"></textarea>
+                    <p class="field-error" th:if="${#fields.hasErrors('notes')}" th:errors="*{notes}">个人感想不正确</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">保存条目</button>
+            <a class="button button-secondary" th:href="@{/items}">取消并返回</a>
+        </div>
+    </form>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 我的收藏书房</div></footer>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${item.title}｜MediaShelf|">条目详情｜MediaShelf</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader('items')}"></div>
+
+<main class="shell page-main">
+    <div class="flash-message" role="status" th:if="${successMessage}" th:text="${successMessage}">
+        操作成功
+    </div>
+
+    <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="@{/items}">收藏库</a><span aria-hidden="true">/</span><span th:text="${item.title}">条目详情</span>
+    </nav>
+
+    <article class="detail-layout">
+        <div class="detail-cover">
+            <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                 th:src="${item.coverUrl}" th:alt="|${item.title} 封面|">
+            <div class="cover-placeholder cover-placeholder-large"
+                 th:unless="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}">
+                <span th:text="${item.mediaType.displayName}">书籍</span>
+            </div>
+        </div>
+
+        <div class="detail-content">
+            <div class="item-badges">
+                <span class="badge badge-type"
+                      th:classappend="${'type-' + #strings.toLowerCase(item.mediaType.name())}"
+                      th:text="${item.mediaType.displayName}">书籍</span>
+                <span class="badge badge-status"
+                      th:classappend="${'status-' + #strings.toLowerCase(item.collectionStatus.name())}"
+                      th:text="${item.collectionStatus.displayName}">进行中</span>
+            </div>
+            <h1 th:text="${item.title}">条目标题</h1>
+            <p class="detail-original" th:if="${item.originalTitle != null and !#strings.isEmpty(item.originalTitle)}"
+               th:text="${item.originalTitle}">原始标题</p>
+
+            <dl class="metadata-list">
+                <div th:if="${item.rating != null}"><dt>我的评分</dt><dd th:text="|${item.rating} / 10.0|">9.0 / 10.0</dd></div>
+                <div th:if="${item.platform != null and !#strings.isEmpty(item.platform)}"><dt>平台 / 载体</dt><dd th:text="${item.platform}">平台</dd></div>
+                <div th:if="${item.startDate != null}"><dt>开始日期</dt><dd th:text="${item.startDate}">2026-01-01</dd></div>
+                <div th:if="${item.finishDate != null}"><dt>完成日期</dt><dd th:text="${item.finishDate}">2026-02-01</dd></div>
+                <div th:if="${item.createdAt != null}"><dt>加入收藏</dt><dd th:text="${#temporals.format(item.createdAt, 'yyyy-MM-dd HH:mm')}">2026-01-01 12:00</dd></div>
+                <div th:if="${item.updatedAt != null}"><dt>最近更新</dt><dd th:text="${#temporals.format(item.updatedAt, 'yyyy-MM-dd HH:mm')}">2026-01-01 12:00</dd></div>
+            </dl>
+
+            <section class="detail-section" th:if="${item.description != null and !#strings.isEmpty(item.description)}">
+                <h2>作品简介</h2>
+                <p class="long-copy" th:text="${item.description}">作品简介</p>
+            </section>
+            <section class="detail-section notes-section" th:if="${item.notes != null and !#strings.isEmpty(item.notes)}">
+                <h2>个人感想</h2>
+                <p class="long-copy" th:text="${item.notes}">个人感想</p>
+            </section>
+
+            <div class="detail-actions">
+                <a class="button button-primary" th:href="@{/items/{id}/edit(id=${item.id})}">编辑条目</a>
+                <a class="button button-secondary" th:href="@{/items}">返回收藏库</a>
+                <form class="delete-form" th:action="@{/items/{id}/delete(id=${item.id})}" method="post"
+                      onsubmit="return confirm('确定要删除这条收藏吗？此操作无法撤销。');">
+                    <button class="button button-danger" type="submit">删除条目</button>
+                </form>
+            </div>
+        </div>
+    </article>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 我的收藏书房</div></footer>
+</body>
+</html>

@@ -100,3 +100,28 @@
 - 创建 `b28eee9 docs: record GitHub connectivity checkpoint` 保存外部中断事实；网络恢复窗口内正常重试成功，`74d8579..b28eee9` 已快进推送至 `origin/main`，没有强推、改写历史或合并。
 - 按用户要求在本阶段完成后暂停，未开始 M2 业务代码。
 - 恢复后实现 M2 的 Service、Form/DTO、Controller、Thymeleaf CRUD 模板和对应测试。
+
+### 2026-08-08：M2 基础 CRUD
+
+修改内容：
+
+- 新增 `CollectionItemForm`，仅承载 11 个公共可编辑字段，不暴露 ID 和时间戳。
+- 新增事务化 `CollectionItemService` 和 404 业务异常；更新时先加载原实体，保留主键与创建时间。
+- 新增 `/items` 下的列表、新增、详情、编辑、更新和删除 Controller 路由。
+- 为媒体类型和收藏状态增加中文显示名称，数据库仍保存原英文枚举值。
+- 新增响应式首页、公共导航、收藏卡片、空状态、详情、共用表单、删除确认和样式。
+- 新增 6 个纯 Mockito Service 测试和 8 个 `@WebMvcTest` Controller/模板测试。
+- 本阶段未改变数据库表、列或约束，也未引入 M3 校验、搜索、分页或类型专属模型。
+
+验证结果：
+
+- `.\mvnw.cmd test` 通过：17 个测试，0 失败、0 错误。
+- `.\mvnw.cmd package` 通过并生成可执行 JAR。
+- 打包应用连接真实 MySQL 后，首页、收藏列表、新增表单、CSS、创建、详情、编辑、更新、删除和删除后 404 全部通过 HTTP 验收。
+- 两次早期验收脚本分别因 PowerShell 保留变量名和 Servlet URL 重写断言过严而中止；应用进程均已停止，创建的 ID 12 验收条目已通过应用删除。修正脚本后的完整验收通过，最终验收条目也已删除。
+- 仅保留 KI-001 记录的 Mockito/Byte Buddy 非阻塞警告和 KI-003 记录的 Hibernate 枚举重复 DDL 输出。
+
+后续任务：
+
+- 完成 M2 差异、安全检查、阶段提交并正常推送。
+- M3 引入 Bean Validation，实现日期与评分等规则、错误回显、统一异常处理和友好错误页。

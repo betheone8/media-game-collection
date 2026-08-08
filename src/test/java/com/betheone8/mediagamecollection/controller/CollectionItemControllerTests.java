@@ -1,0 +1,142 @@
+package com.betheone8.mediagamecollection.controller;
+
+import com.betheone8.mediagamecollection.domain.CollectionItem;
+import com.betheone8.mediagamecollection.domain.CollectionStatus;
+import com.betheone8.mediagamecollection.domain.MediaType;
+import com.betheone8.mediagamecollection.service.CollectionItemNotFoundException;
+import com.betheone8.mediagamecollection.service.CollectionItemService;
+import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+
+import java.util.List;
+
+import static org.hamcrest.Matchers.sameInstance;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.redirectedUrl;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+
+@WebMvcTest(CollectionItemController.class)
+class CollectionItemControllerTests {
+
+    @Autowired
+    private MockMvc mockMvc;
+
+    @MockitoBean
+    private CollectionItemService service;
+
+    @Test
+    void showsCollectionList() throws Exception {
+        CollectionItem item = new CollectionItem("A book", MediaType.BOOK, CollectionStatus.COMPLETED);
+        List<CollectionItem> items = List.of(item);
+        when(service.findAll()).thenReturn(items);
+
+        mockMvc.perform(get("/items"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/list"))
+                .andExpect(model().attribute("items", sameInstance(items)));
+    }
+
+    @Test
+    void showsEmptyCreateForm() throws Exception {
+        mockMvc.perform(get("/items/new"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/form"))
+                .andExpect(model().attributeExists("itemForm"));
+    }
+
+    @Test
+    void createsItemAndRedirectsToItsDetail() throws Exception {
+        CollectionItem created = mock(CollectionItem.class);
+        when(created.getId()).thenReturn(21L);
+        when(service.create(any(CollectionItemForm.class))).thenReturn(created);
+
+        mockMvc.perform(post("/items")
+                        .param("title", "New game")
+                        .param("mediaType", "GAME")
+                        .param("collectionStatus", "IN_PROGRESS")
+                        .param("platform", "PC"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/items/21"));
+
+        verify(service).create(org.mockito.ArgumentMatchers.argThat(form ->
+                "New game".equals(form.getTitle())
+                        && form.getMediaType() == MediaType.GAME
+                        && form.getCollectionStatus() == CollectionStatus.IN_PROGRESS
+                        && "PC".equals(form.getPlatform())
+        ));
+    }
+
+    @Test
+    void showsItemDetail() throws Exception {
+        CollectionItem item = new CollectionItem("A movie", MediaType.MOVIE, CollectionStatus.OWNED);
+        when(service.getById(22L)).thenReturn(item);
+
+        mockMvc.perform(get("/items/22"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/detail"))
+                .andExpect(model().attribute("item", sameInstance(item)));
+    }
+
+    @Test
+    void showsPopulatedEditForm() throws Exception {
+        CollectionItemForm form = new CollectionItemForm();
+        form.setTitle("Edit me");
+        form.setMediaType(MediaType.SERIES);
+        form.setCollectionStatus(CollectionStatus.ON_HOLD);
+        when(service.getForm(23L)).thenReturn(form);
+
+        mockMvc.perform(get("/items/23/edit"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/form"))
+                .andExpect(model().attribute("itemForm", sameInstance(form)));
+    }
+
+    @Test
+    void updatesItemAndRedirectsToItsDetail() throws Exception {
+        CollectionItem updated = mock(CollectionItem.class);
+        when(updated.getId()).thenReturn(24L);
+        when(service.update(org.mockito.ArgumentMatchers.eq(24L), any(CollectionItemForm.class)))
+                .thenReturn(updated);
+
+        mockMvc.perform(post("/items/24")
+                        .param("title", "Updated title")
+                        .param("mediaType", "BOOK")
+                        .param("collectionStatus", "COMPLETED"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/items/24"));
+
+        verify(service).update(org.mockito.ArgumentMatchers.eq(24L), org.mockito.ArgumentMatchers.argThat(form ->
+                "Updated title".equals(form.getTitle())
+                        && form.getMediaType() == MediaType.BOOK
+                        && form.getCollectionStatus() == CollectionStatus.COMPLETED
+        ));
+    }
+
+    @Test
+    void deletesItemAndRedirectsToList() throws Exception {
+        mockMvc.perform(post("/items/25/delete"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/items"));
+
+        verify(service).delete(25L);
+    }
+
+    @Test
+    void returnsNotFoundForMissingItem() throws Exception {
+        when(service.getById(404L)).thenThrow(new CollectionItemNotFoundException(404L));
+
+        mockMvc.perform(get("/items/404"))
+                .andExpect(status().isNotFound());
+    }
+}

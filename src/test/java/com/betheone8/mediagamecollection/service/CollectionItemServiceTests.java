@@ -1,0 +1,170 @@
+package com.betheone8.mediagamecollection.service;
+
+import com.betheone8.mediagamecollection.domain.CollectionItem;
+import com.betheone8.mediagamecollection.domain.CollectionStatus;
+import com.betheone8.mediagamecollection.domain.MediaType;
+import com.betheone8.mediagamecollection.repository.CollectionItemRepository;
+import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.same;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class CollectionItemServiceTests {
+
+    @Mock
+    private CollectionItemRepository repository;
+
+    @InjectMocks
+    private CollectionItemService service;
+
+    @Test
+    void findsItemsInMostRecentlyUpdatedOrder() {
+        List<CollectionItem> items = List.of(
+                new CollectionItem("Recently updated", MediaType.GAME, CollectionStatus.IN_PROGRESS),
+                new CollectionItem("Older item", MediaType.BOOK, CollectionStatus.COMPLETED)
+        );
+        when(repository.findAllByOrderByUpdatedAtDesc()).thenReturn(items);
+
+        List<CollectionItem> result = service.findAll();
+
+        assertSame(items, result);
+        verify(repository).findAllByOrderByUpdatedAtDesc();
+    }
+
+    @Test
+    void getsExistingItemAndMapsItToAnEditForm() {
+        CollectionItem item = completeItem("Existing title");
+        when(repository.findById(7L)).thenReturn(Optional.of(item));
+
+        assertSame(item, service.getById(7L));
+
+        CollectionItemForm form = service.getForm(7L);
+        assertEquals("Existing title", form.getTitle());
+        assertEquals("Original title", form.getOriginalTitle());
+        assertEquals(MediaType.MOVIE, form.getMediaType());
+        assertEquals(CollectionStatus.COMPLETED, form.getCollectionStatus());
+        assertEquals("https://example.com/cover.jpg", form.getCoverUrl());
+        assertEquals("Description", form.getDescription());
+        assertEquals(new BigDecimal("8.5"), form.getRating());
+        assertEquals("Blu-ray", form.getPlatform());
+        assertEquals(LocalDate.of(2026, 1, 2), form.getStartDate());
+        assertEquals(LocalDate.of(2026, 1, 3), form.getFinishDate());
+        assertEquals("Notes", form.getNotes());
+        verify(repository, org.mockito.Mockito.times(2)).findById(7L);
+    }
+
+    @Test
+    void createsItemFromAllEditableFormFields() {
+        CollectionItemForm form = completeForm("New title");
+        when(repository.save(org.mockito.ArgumentMatchers.any(CollectionItem.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        CollectionItem result = service.create(form);
+
+        ArgumentCaptor<CollectionItem> captor = ArgumentCaptor.forClass(CollectionItem.class);
+        verify(repository).save(captor.capture());
+        CollectionItem saved = captor.getValue();
+        assertSame(saved, result);
+        assertItemMatchesForm(saved, form);
+    }
+
+    @Test
+    void updatesTheExistingManagedItemInsteadOfReplacingIt() {
+        CollectionItem existing = new CollectionItem(
+                "Old title",
+                MediaType.BOOK,
+                CollectionStatus.WISHLIST
+        );
+        CollectionItemForm form = completeForm("Updated title");
+        when(repository.findById(8L)).thenReturn(Optional.of(existing));
+        when(repository.save(same(existing))).thenReturn(existing);
+
+        CollectionItem result = service.update(8L, form);
+
+        assertSame(existing, result);
+        assertItemMatchesForm(existing, form);
+        verify(repository).save(same(existing));
+    }
+
+    @Test
+    void deletesTheExistingItem() {
+        CollectionItem item = new CollectionItem("Delete me", MediaType.SERIES, CollectionStatus.DROPPED);
+        when(repository.findById(9L)).thenReturn(Optional.of(item));
+
+        service.delete(9L);
+
+        verify(repository).delete(same(item));
+    }
+
+    @Test
+    void throwsDomainExceptionWhenItemDoesNotExist() {
+        when(repository.findById(404L)).thenReturn(Optional.empty());
+
+        CollectionItemNotFoundException exception = assertThrows(
+                CollectionItemNotFoundException.class,
+                () -> service.getById(404L)
+        );
+
+        assertTrue(exception.getMessage().contains("404"));
+    }
+
+    private static CollectionItem completeItem(String title) {
+        CollectionItem item = new CollectionItem(title, MediaType.MOVIE, CollectionStatus.COMPLETED);
+        item.setOriginalTitle("Original title");
+        item.setCoverUrl("https://example.com/cover.jpg");
+        item.setDescription("Description");
+        item.setRating(new BigDecimal("8.5"));
+        item.setPlatform("Blu-ray");
+        item.setStartDate(LocalDate.of(2026, 1, 2));
+        item.setFinishDate(LocalDate.of(2026, 1, 3));
+        item.setNotes("Notes");
+        return item;
+    }
+
+    private static CollectionItemForm completeForm(String title) {
+        CollectionItemForm form = new CollectionItemForm();
+        form.setTitle(title);
+        form.setOriginalTitle("Original form title");
+        form.setMediaType(MediaType.GAME);
+        form.setCollectionStatus(CollectionStatus.IN_PROGRESS);
+        form.setCoverUrl("https://example.com/form-cover.jpg");
+        form.setDescription("Form description");
+        form.setRating(new BigDecimal("9.0"));
+        form.setPlatform("PC");
+        form.setStartDate(LocalDate.of(2026, 2, 3));
+        form.setFinishDate(LocalDate.of(2026, 2, 5));
+        form.setNotes("Form notes");
+        return form;
+    }
+
+    private static void assertItemMatchesForm(CollectionItem item, CollectionItemForm form) {
+        assertEquals(form.getTitle(), item.getTitle());
+        assertEquals(form.getOriginalTitle(), item.getOriginalTitle());
+        assertEquals(form.getMediaType(), item.getMediaType());
+        assertEquals(form.getCollectionStatus(), item.getCollectionStatus());
+        assertEquals(form.getCoverUrl(), item.getCoverUrl());
+        assertEquals(form.getDescription(), item.getDescription());
+        assertEquals(form.getRating(), item.getRating());
+        assertEquals(form.getPlatform(), item.getPlatform());
+        assertEquals(form.getStartDate(), item.getStartDate());
+        assertEquals(form.getFinishDate(), item.getFinishDate());
+        assertEquals(form.getNotes(), item.getNotes());
+    }
+}

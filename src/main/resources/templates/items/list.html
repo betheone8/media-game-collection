@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>我的收藏｜MediaShelf</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader('items')}"></div>
+
+<main class="shell page-main">
+    <div class="page-heading page-heading-split">
+        <div>
+            <p class="eyebrow">My collection</p>
+            <h1>我的收藏库</h1>
+            <p>把想读、想看和想玩的作品整理在一起。</p>
+        </div>
+        <a class="button button-primary" th:href="@{/items/new}">＋ 添加条目</a>
+    </div>
+
+    <div class="flash-message" role="status" th:if="${successMessage}" th:text="${successMessage}">
+        操作成功
+    </div>
+
+    <section class="empty-state" th:if="${#lists.isEmpty(items)}" aria-labelledby="empty-title">
+        <div class="empty-symbol" aria-hidden="true">◇</div>
+        <h2 id="empty-title">书架还是空的</h2>
+        <p>从一本想读的书、一部喜欢的电影，或一场难忘的游戏开始吧。</p>
+        <a class="button button-primary" th:href="@{/items/new}">添加第一条收藏</a>
+    </section>
+
+    <section class="collection-grid" th:unless="${#lists.isEmpty(items)}" aria-label="收藏条目">
+        <article class="item-card" th:each="item : ${items}">
+            <a class="cover-frame" th:href="@{/items/{id}(id=${item.id})}" tabindex="-1" aria-hidden="true">
+                <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                     th:src="${item.coverUrl}" th:alt="|${item.title} 封面|">
+                <span class="cover-placeholder"
+                      th:unless="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}">
+                    <span th:text="${item.mediaType.displayName}">书籍</span>
+                </span>
+            </a>
+            <div class="item-card-body">
+                <div class="item-badges">
+                    <span class="badge badge-type"
+                          th:classappend="${'type-' + #strings.toLowerCase(item.mediaType.name())}"
+                          th:text="${item.mediaType.displayName}">书籍</span>
+                    <span class="badge badge-status"
+                          th:classappend="${'status-' + #strings.toLowerCase(item.collectionStatus.name())}"
+                          th:text="${item.collectionStatus.displayName}">进行中</span>
+                </div>
+                <h2><a th:href="@{/items/{id}(id=${item.id})}" th:text="${item.title}">条目标题</a></h2>
+                <p class="original-title" th:if="${item.originalTitle != null and !#strings.isEmpty(item.originalTitle)}"
+                   th:text="${item.originalTitle}">原始标题</p>
+                <div class="item-meta">
+                    <span th:if="${item.platform != null and !#strings.isEmpty(item.platform)}" th:text="${item.platform}">平台</span>
+                    <span th:if="${item.rating != null}" th:text="|★ ${item.rating}|">★ 9.0</span>
+                </div>
+            </div>
+        </article>
+    </section>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 我的收藏书房</div></footer>
+</body>
+</html>

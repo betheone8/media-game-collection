@@ -1,11 +1,73 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>书籍、影音和游戏收藏库</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="统一整理书籍、电影、剧集和游戏的个人收藏库">
+    <title>MediaShelf｜书籍、影视与游戏个人收藏库</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
 </head>
 <body>
-    <h1>书籍、影音和游戏收藏库</h1>
-    <p>项目首页运行成功！</p>
+<div th:replace="~{fragments/header :: siteHeader('home')}"></div>
+
+<main>
+    <section class="hero shell" aria-labelledby="hero-title">
+        <div class="hero-copy">
+            <p class="eyebrow">书籍 · 影视 · 游戏</p>
+            <h1 id="hero-title">把喜欢的作品，<br><span>安放在自己的书房里。</span></h1>
+            <p class="hero-summary">统一收藏想读的书、正在看的剧和玩过的游戏，留住每一段体验、评分与感想。</p>
+            <div class="hero-actions">
+                <a class="button button-primary" th:href="@{/items}">浏览收藏库</a>
+                <a class="button button-secondary" th:href="@{/items/new}">添加第一条收藏</a>
+            </div>
+            <p class="system-note"><span aria-hidden="true">●</span> 项目首页运行成功！</p>
+        </div>
+        <div class="hero-shelf" aria-label="收藏类型示意">
+            <article class="shelf-card shelf-book">
+                <span class="shelf-index">01</span>
+                <strong>书籍</strong>
+                <small>想读与读过</small>
+            </article>
+            <article class="shelf-card shelf-screen">
+                <span class="shelf-index">02</span>
+                <strong>影视</strong>
+                <small>电影与剧集</small>
+            </article>
+            <article class="shelf-card shelf-game">
+                <span class="shelf-index">03</span>
+                <strong>游戏</strong>
+                <small>冒险与回忆</small>
+            </article>
+        </div>
+    </section>
+
+    <section class="feature-section shell" aria-labelledby="feature-title">
+        <div class="section-heading">
+            <p class="eyebrow">一处收藏，持续记录</p>
+            <h2 id="feature-title">为每一种喜欢留出位置</h2>
+        </div>
+        <div class="feature-grid">
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">⌁</span>
+                <h3>统一整理</h3>
+                <p>用同一套状态管理书籍、电影、剧集和游戏，不再让清单散落各处。</p>
+            </article>
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">✦</span>
+                <h3>记下体验</h3>
+                <p>保存平台、日期、评分和个人感想，让收藏不只是一个作品名称。</p>
+            </article>
+            <article class="feature-card">
+                <span class="feature-icon" aria-hidden="true">◎</span>
+                <h3>随时回望</h3>
+                <p>从想要体验到已经完成，清楚看见自己的兴趣轨迹与收藏生活。</p>
+            </article>
+        </div>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="shell">MediaShelf · 为个人收藏而生</div>
+</footer>
 </body>
 </html>
