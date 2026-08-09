@@ -5,11 +5,11 @@
 ## 最近一次完整自动验证
 
 - 日期：2026-08-09
-- 对应阶段：M7 仪表盘与统计；本轮新增聚合查询、统计服务和首页收藏概览
+- 对应阶段：M8 工程化完善；本轮引入 Flyway 正式迁移、独立测试配置与 README
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
-- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL 覆盖执行 `.\mvnw.cmd test`：通过，74 个测试，0 失败、0 错误
+- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL（指向独立测试库 `media_game_collection_test`）执行 `.\mvnw.cmd clean test`：通过，74 个测试，0 失败、0 错误；Flyway 从零迁移 V1–V3 成功
 - 使用相同的进程级临时 URL 覆盖执行 `.\mvnw.cmd package`：通过，74 个测试全部通过并成功生成可执行 JAR
-- 仓库中的 `application.properties` 未修改，仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL 和真实密码均未写入文件
+- 仓库中的 `application.properties` 仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL 和真实密码均未写入文件
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
 ## 分层覆盖矩阵
@@ -27,7 +27,7 @@
 | V-007 | 标签、进度与体验记录 | `CollectionItemRepositoryTests`（级联清理）、`CollectionItemServiceTests`、`TagServiceTests`、`TagControllerTests`、`CollectionItemControllerTests` 及真实 HTTP | 通过 |
 | V-013 | 类型专属详情持久化、切换与展示 | `CollectionItemRepositoryTests`（级联/孤儿删除）、`CollectionItemServiceTests`（5 个新增）、`CollectionItemControllerTests`（3 个新增）及真实 HTTP | 通过 |
 | V-008 | 仪表盘和统计聚合 | `CollectionItemRepositoryTests`（聚合）、`StatsServiceTests`、`HomeControllerTests` 及真实 HTTP | 通过 |
-| V-009 | Flyway 空库与已有库兼容 | M8 迁移测试 | 未开始 |
+| V-009 | Flyway 空库与已有库兼容 | 空测试库从零迁移 V1–V3 + Hibernate `validate`；已有开发库自动基线 V1、V2/V3 幂等执行 + 首页 HTTP 200 | 通过 |
 | V-010 | JSON/CSV 往返和 Docker | M9 集成验证 | 未开始 |
 
 ## 运行与数据库验证
@@ -40,17 +40,18 @@
 - M5 使用打包 JAR 和真实 MySQL 验证：书籍、剧集、游戏三类详情均可创建并展示；编辑表单回显类型专属字段且面板正确激活；书籍切换为游戏后游戏信息展示且旧书籍信息消失；验收条目已全部删除。
 - M6 使用打包 JAR 和真实 MySQL 验证：标签创建、重名错误、删除及条目关联展示；条目进度回显；体验记录添加与删除；按标签筛选；删除标签后条目关联同步移除；验收条目与标签已全部清理。
 - M7 使用打包 JAR 和真实 MySQL 验证：创建三条不同类型/状态/评分/平台/完成日期的临时条目并添加体验记录后，首页显示仪表盘、统计卡片、最近条目、年度完成年份和最近体验记录；清理后页面恢复正常空态/概览。
-- Hibernate 已创建 `book_details`、`screen_details`、`game_details`；Repository 测试验证级联保存与类型切换孤儿删除；目标结构准备脚本位于 `src/main/resources/db/migration/V5__add_type_detail_tables.sql`。
-- Hibernate 已创建 `tags`、`collection_item_tags`、`experience_logs` 并为详情表补充进度列；目标结构准备脚本位于 `src/main/resources/db/migration/V6__add_tags_progress_experience.sql`。
+- M8 使用打包 JAR 和真实 MySQL 验证：空测试库 `media_game_collection_test` 从零执行 Flyway V1–V3 成功，Hibernate `ddl-auto=validate` 通过；打包应用连接已有开发库 `media_game_collection` 启动成功，Flyway 自动写入基线 V1 并幂等执行 V2/V3，首页 HTTP 200，各表数据行数与迁移前一致（当前开发库 0 行）。
+- M8 开发库已建立 `flyway_schema_history`（基线 V1 + V2/V3 成功记录）；正式迁移脚本为 `src/main/resources/db/migration/V1__create_collection_items.sql`、`V2__create_type_details.sql`、`V3__create_tags_and_experience.sql`，旧的 V5/V6 准备脚本已删除。
+- M8 曾因 `target/` 残留旧 V5/V6 脚本导致 Flyway 执行失败，`clean` 后从零迁移恢复正常；此教训已通过 `clean test` 纳入常规验证流程。
 - 2026-08-09 的交接检查点在当前本机需要 KI-005 记录的进程级 URL 覆盖才能运行数据库相关测试；这证明代码在该连接方式下仍通过，但不等于默认公共配置已经解决不同 MySQL 认证环境的兼容性。
 - 第一次运行脚本在 HTTP 业务操作前因 PowerShell 保留变量名停止；第二次因 Servlet URL 重写格式的过严断言在创建后停止。两个应用进程均已停止，遗留的 ID 12 条目随后通过删除接口清理，最终兼容 URL 重写的完整验收通过。
-- `collection_items` 当前由 Hibernate `ddl-auto=update` 建立；Flyway 尚未引入，见 [KI-003](KNOWN_ISSUES.md#ki-003数据库结构仍由-ddl-autoupdate-管理)。
+- 数据库结构由 Flyway V1–V3 管理，`ddl-auto=validate` 只校验不自动改表；已有库兼容策略见 [KI-003](KNOWN_ISSUES.md#ki-003数据库结构由-hibernate-自动更新m8-已收敛为-flyway) 与 [TD-012](TECHNICAL_DECISIONS.md#td-012数据库结构由-flyway-管理测试使用独立测试库)。
 - M1 提交 `74d8579619b96de76eed9cda08f73ac0c94a95ab` 前未重新执行浏览器验收；该提交的交付重点是持久化模型。
 
 ## 第一版验收状态
 
-- 已验证：基础工程、MySQL 安全配置、M1 持久化模型、M2 公共字段 CRUD 页面流程、M3 服务端校验与错误处理、M4 搜索筛选分页、M5 类型专属详情、M6 标签进度与体验记录，以及 M7 仪表盘统计。
-- 尚未验证：M8 至 M9 的迁移、导入导出和 Docker。
+- 已验证：基础工程、MySQL 安全配置、M1 持久化模型、M2 公共字段 CRUD 页面流程、M3 服务端校验与错误处理、M4 搜索筛选分页、M5 类型专属详情、M6 标签进度与体验记录、M7 仪表盘统计，以及 M8 Flyway 空库/已有库迁移与独立测试配置。
+- 尚未验证：M9 的导入导出、Docker 和最终 18 项验收矩阵。
 - 必须由用户参与的最终验收：主要中文页面的浏览器观感和实际使用流程。
 
 ## 更新规则

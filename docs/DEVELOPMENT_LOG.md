@@ -278,3 +278,29 @@
 
 - M7 已完成差异与敏感信息检查，功能提交与本文档一起创建并推送；Commit ID、远程引用和工作区状态由 Git 核验。
 - 下一个开发单元是 M8：盘点已有数据库并引入 Flyway 安全基线/兼容迁移、建立独立测试配置、整理日志/异常/README，并验证空库迁移与已有库兼容。
+
+### 2026-08-09：M8 工程化完善
+
+修改内容：
+
+- `pom.xml` 新增 `spring-boot-starter-flyway` 与 `flyway-mysql`。Spring Boot 4 已模块化，仅引入 `flyway-core` 不会触发 Flyway 自动配置，必须使用 starter。
+- `application.properties`：`spring.jpa.hibernate.ddl-auto` 由 `update` 改为 `validate`，关闭 SQL 日志；新增 `spring.flyway.locations=classpath:db/migration` 与 `spring.flyway.baseline-on-migrate=true`。
+- 新增正式迁移脚本 `V1__create_collection_items.sql`（含评分 CHECK）、`V2__create_type_details.sql`（书籍/影视/游戏详情表，含进度列）、`V3__create_tags_and_experience.sql`（标签、条目标签关联、体验记录），删除旧的 V5/V6 准备脚本；脚本均使用 `CREATE TABLE IF NOT EXISTS`，空库可完整从零迁移。
+- `V3` 的 `experience_logs.content` 使用 `TINYTEXT`：实测实体 `@Lob` + 显式 `@Column` 在 Hibernate 7/MySQL 映射为 `TINYTEXT`，与既有开发库实际列一致，避免 `validate` 校验失败（见 KI-006）。
+- 新增 `src/test/resources/application-test.properties`：独立测试库 `media_game_collection_test`、`ddl-auto=validate`、Flyway 开启；`MediaGameCollectionApplicationTests` 与 `CollectionItemRepositoryTests` 启用 `@ActiveProfiles("test")`，测试不再复用开发库。
+- 新增 `README.md`：技术栈、数据库准备（开发库与独立测试库）、运行/测试命令、主要页面、项目结构与安全说明。
+- 新增决策 [TD-012](TECHNICAL_DECISIONS.md#td-012数据库结构由-flyway-管理测试使用独立测试库)。
+
+验证结果：
+
+- 空测试库 `media_game_collection_test`（重新创建后）执行 `.\mvnw.cmd clean test`：Flyway 从零迁移 V1–V3 成功，Hibernate `validate` 通过，74 个测试，0 失败、0 错误。
+- 相同覆盖下 `.\mvnw.cmd package` 通过并成功生成可执行 JAR。
+- 打包应用连接已有开发库 `media_game_collection` 启动成功：Flyway 自动写入基线 V1，V2/V3 以 `IF NOT EXISTS` 幂等执行成功；`GET /` 返回 HTTP 200；各表数据行数与迁移前一致（当前开发库各表 0 行）。
+- 首次尝试曾因 `target/` 残留旧 V5/V6 脚本导致 Flyway 执行到旧 V6 失败；`clean` 后恢复正常，后续统一使用 `clean test` 规避陈旧产物。
+- 开发库已建立 `flyway_schema_history`（基线 V1 + V2/V3）；测试库验证后保留 V1–V3 正常状态，无验收数据残留。
+- KI-003 标记为 `RESOLVED`；新增 KI-006 跟踪 `experience_logs.content` 的 TINYTEXT 限制。
+
+后续任务：
+
+- M8 已完成差异与敏感信息检查，功能提交与本文档一起创建并推送；Commit ID、远程引用和工作区状态由 Git 核验。
+- 下一个开发单元是 M9：JSON/CSV 导入导出、版本与冲突结果、备份说明、Dockerfile/Docker Compose、环境变量示例、功能说明或截图，以及最终 18 项验收矩阵；数据库结构变化必须新增 V4+ 迁移脚本。

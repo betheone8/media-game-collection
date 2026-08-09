@@ -2,14 +2,13 @@
 
 - 最后更新时间：2026-08-09
 - 当前分支：`main`
-- 最近同步基线：`af872c4a0e533aacbe65d52064e659b345d5c26d`
-- 远程关系：M7 功能提交创建前，`main` 与 `origin/main` 均为 `af872c4`
-- 当前里程碑：M7 仪表盘与统计（完成、验证并已推送）
-- 当前子任务：M7 已完成；继续推进 M8 工程化完善
+- 最近同步基线：M8 提交创建前，本地与 `origin/main` 均为 `5afa4e0bac51258a2798609dadba22086033fc08`
+- 当前里程碑：M8 工程化完善（完成、验证并已推送）
+- 当前子任务：M8 已完成；继续推进 M9 数据管理与发布准备
 
 ## 工作区
 
-本轮 M7 功能提交包含聚合查询、`StatsService` 仪表盘统计、首页收藏概览（类型/状态/评分/平台/年度趋势/最近动态）、空数据状态、对应测试和本文档；提交后应为干净工作区。本文件无法在同一提交内记录自身 Commit ID，恢复时必须以 `git status`、`git log` 和远程引用校准准确 HEAD。
+本轮 M8 功能提交包含 Flyway 正式迁移脚本（V1–V3）、独立测试配置、README 与本文档；提交后应为干净工作区。本文件无法在同一提交内记录自身 Commit ID，恢复时必须以 `git status`、`git log` 和远程引用校准准确 HEAD。
 
 ## 最近完成
 
@@ -44,47 +43,46 @@
 - M7 已完成：`StatsService` 聚合统计（总数、类型/状态计数、评分分桶、常用平台、年度完成趋势、最近添加/完成/体验记录）。
 - 首页新增“收藏概览”仪表盘，全部数值来自数据库真实聚合；空收藏时显示引导空态；图表使用纯 CSS 条形，不引入前端框架。
 - M7 新增 Repository 聚合查询测试 1 个、StatsService 测试 2 个和 HomeController 仪表盘测试 1 个。
+- M8 已完成：引入 `spring-boot-starter-flyway` 与 `flyway-mysql`（Spring Boot 4 需要 starter 才能触发自动配置）。
+- `application.properties` 切换为 `spring.jpa.hibernate.ddl-auto=validate`，新增 `spring.flyway.locations=classpath:db/migration` 与 `spring.flyway.baseline-on-migrate=true`。
+- 新增正式迁移脚本 V1（`collection_items`）、V2（类型详情表）、V3（标签/关联/体验记录），删除旧的 V5/V6 准备脚本；空库可从零迁移，已有库自动基线并幂等兼容。
+- 新增独立测试配置 `src/test/resources/application-test.properties`（`media_game_collection_test`），应用上下文与 Repository 测试启用 `test` profile。
+- 新增 README.md 安装/运行/测试/安全说明。
 
 ## 最近验证
 
-- 2026-08-09：按 KI-005 记录的本机进程级临时 URL 覆盖执行 `.\mvnw.cmd test` 通过，74 个测试，0 失败、0 错误；相同覆盖下 `.\mvnw.cmd package` 通过并生成可执行 JAR。
-- 2026-08-09：真实 HTTP 验收通过：新增表单 200；非法新增 200 且保留输入并显示错误汇总；合法新增重定向到详情；不存在条目返回 404 友好页；畸形 ID 返回 400 友好页；非法更新 200 且保留输入；删除后详情 404；列表无验收残留。
-- 2026-08-09：M4 真实 HTTP 验收通过：创建 13 条临时条目后，关键词搜索返回结果并显示分页；第 2 页保留关键词与排序；类型/状态组合筛选生效；无结果显示空态与清除条件；非法枚举和非法页码返回 400 友好页；验收后 13 条全部删除。
-- 2026-08-09：M5 真实 HTTP 验收通过：书籍、剧集、游戏三类详情均可创建并展示；编辑表单回显类型专属字段且面板正确激活；书籍切换为游戏后游戏信息展示且旧书籍信息消失；验收条目已全部删除。
-- 2026-08-09：M6 真实 HTTP 验收通过：标签创建/重名错误/删除、条目打标签与展示、进度回显、体验记录添加与删除、按标签筛选；验收条目与标签已全部清理。
-- 2026-08-09：M7 真实 HTTP 验收通过：创建三条不同类型/状态/评分/平台/完成日期的临时条目并添加体验记录后，首页显示仪表盘、统计卡片、最近条目、年度完成年份和最近体验记录；清理后页面恢复正常空态/概览。
-- 2026-08-08：打包 JAR 使用真实 MySQL 启动，首页、列表、新增表单、CSS、创建、详情、编辑、更新、删除和删除后 404 均通过 HTTP 验收。
-- M1 至 M7 验证数据均已回滚或删除，未残留验收条目。
-- 详细证据见 [VERIFICATION.md](VERIFICATION.md)。
+- 2026-08-09：重新创建空测试库后执行 `.\mvnw.cmd clean test`：Flyway 从零迁移 V1–V3 成功，Hibernate `validate` 通过；74 个测试，0 失败、0 错误。
+- 2026-08-09：相同进程级 URL 覆盖下 `.\mvnw.cmd package` 通过并生成可执行 JAR。
+- 2026-08-09：打包应用连接已有开发库启动成功，Flyway 自动基线 V1、V2/V3 幂等执行成功，首页 HTTP 200；各表数据行数与迁移前一致（当前开发库 0 行）。
+- M1 至 M7 验证数据均已回滚或删除，未残留验收条目；详细证据见 [VERIFICATION.md](VERIFICATION.md)。
 
 ## 数据库与迁移状态
 
-- 数据库：MySQL 8.4，开发库名称为 `media_game_collection`。
-- 已存在由 Hibernate 创建的 `collection_items`、`book_details`、`screen_details`、`game_details`、`tags`、`collection_item_tags`、`experience_logs` 表。
-- M2、M3、M4 没有修改数据库结构；M5 新增三张类型专属详情表并准备 V5 迁移 SQL；M6 新增标签、关联和体验记录表及详情进度列并准备 V6 迁移 SQL。
-- 当前使用 `spring.jpa.hibernate.ddl-auto=update`；Flyway 尚未引入。
+- MySQL 8.4；开发库 `media_game_collection`，独立测试库 `media_game_collection_test`。
+- 数据库结构由 Flyway V1–V3 管理；`spring.jpa.hibernate.ddl-auto=validate` 只校验不自动改表；`spring.flyway.baseline-on-migrate=true` 兼容已有非空库。
+- 开发库已写入 `flyway_schema_history`（基线 V1 + V2/V3 成功记录）；测试库从零迁移验证后保持 V1–V3 正常状态。
 - 数据库密码仍通过 `MYSQL_PASSWORD` 注入，仓库中不保存真实值。
-- 已知限制见 [KI-002](KNOWN_ISSUES.md#ki-002自动测试依赖本机-mysql)、[KI-003](KNOWN_ISSUES.md#ki-003数据库结构仍由-ddl-autoupdate-管理) 和 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求)。
+- 已知限制见 [KI-002](KNOWN_ISSUES.md#ki-002自动测试依赖本机-mysql)、[KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 和 [KI-006](KNOWN_ISSUES.md#ki-006体验记录内容列目前为-tinytext)。
 
 ## 正在进行与未完成
 
-- 交接检查点：文档、自动验证、差异与敏感信息检查已完成；提交和推送结果必须用实际 Git 状态核验。
-- 尚未开始：M8 工程化完善（Flyway 收敛、独立测试配置、日志与 README）。
-- M8 与 M9 尚未开始；M10 为暂缓的可选增强。
+- M9 数据管理与发布准备尚未开始：JSON/CSV 导入导出、版本与冲突结果、备份说明、Dockerfile/Docker Compose、环境变量示例、功能说明或截图、最终 18 项验收矩阵。
+- M10 为暂缓的可选增强。
 
 ## 当前阻塞与风险
 
 - 当前没有阻止交接或后续开发的外部阻塞；先前 GitHub 网络问题已解决，见 [KI-004](KNOWN_ISSUES.md#ki-004github-https-连接暂时不可用)。
 - 自动测试仍依赖本机 MySQL；运行前只确认 `MYSQL_PASSWORD` 已设置，不输出其值。
-- 当前本机默认 JDBC URL 存在公钥检索认证差异。临时诊断命令和安全边界见 KI-005；不得未经评估把 `allowPublicKeyRetrieval=true` 写入公共或远程数据库配置。
-- 数据库尚无 Flyway 迁移，新增表前需要先复核迁移引入时机，禁止清空或重建现有数据库。
+- 当前本机默认 JDBC URL 存在公钥检索认证差异（KI-005）；测试与启动验收需按文档使用仅限 `127.0.0.1` 的进程级临时 URL，不得写入公共或远程配置。
+- `experience_logs.content` 为 TINYTEXT（最长 255 字节），与现有库/实体一致；后续如需长文本必须走 V4+ 迁移（KI-006）。
+- 数据库结构由 Flyway 管理，禁止清空或重建用户现有数据库，禁止改回 `ddl-auto=update`。
 
 ## 下一步准确操作
 
 1. 新智能体接手时按 `HANDOFF_GUIDE.md` 先执行只读核验，不立即修改文件。
 2. 核对实际 HEAD、`origin/main` 和工作区；如果与本文件记录的交接边界不一致，先报告并校正文档。
-3. 将 M8 标记为 `IN_PROGRESS`。
-4. M8 只实现 Flyway 安全基线/兼容迁移、独立测试配置、日志与异常整理、README 安装/运行/测试说明，并验证空库迁移与已有库兼容。
+3. 将 M9 标记为 `IN_PROGRESS`。
+4. M9 只实现 JSON/CSV 导入导出、版本与冲突结果、备份说明、Docker 与最终验收准备；数据库结构变化必须新增 V4+ 迁移脚本。
 
 ## 恢复入口与命令
 
@@ -93,8 +91,9 @@
 ```powershell
 git status --short --branch
 git log -5 --oneline
-.\mvnw.cmd test
+$env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
+.\mvnw.cmd clean test
 .\mvnw.cmd package
 ```
 
-如果默认测试出现 `Public Key Retrieval is not allowed`，先阅读 KI-005 并确认目标确实是本机回环 MySQL；不得为了让测试通过而擅自永久修改公共配置。
+如果默认测试出现 `Public Key Retrieval is not allowed`，先阅读 KI-005 并确认目标确实是本机回环 MySQL；临时 URL 仅限当前进程且只针对 `127.0.0.1`，不得写入公共或远程配置。

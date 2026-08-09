@@ -76,14 +76,14 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.1 Git 与阶段状态
 
 - 当前分支：`main`。
-- M7 功能提交创建前，本地和 `origin/main` 均为 `af872c4a0e533aacbe65d52064e659b345d5c26d`。
+- M8 提交创建前，本地和 `origin/main` 均为 `5afa4e0bac51258a2798609dadba22086033fc08`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
-- M0 至 M7 已完成；M8 至 M9 尚未开始；M10 为暂缓的可选增强。
+- M0 至 M8 已完成；M9 尚未开始；M10 为暂缓的可选增强。
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
-- M7 功能提交：`feat: add dashboard stats`，具体 SHA 以 `git log` 和 `origin/main` 为准。
+- M8 功能提交：`feat: add flyway and independent test setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
-- 本轮实现 M7 仪表盘与统计，并同步更新全部交接文档。
+- 本轮实现 M8 工程化完善，并同步更新全部交接文档。
 
 本文件所在提交会晚于上述同步基线。恢复时必须以 `git log` 和 `origin/main` 的实际结果确认最新交接文档提交，不要只依赖这里的 SHA。
 
@@ -105,6 +105,9 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 标签管理（新建、编辑、删除、重名校验）与条目标签多对多关联，收藏库支持按标签筛选。
 - 体验记录时间线（添加、删除、条目级联清理）以及阅读页数/观看集数/游戏进度规则。
 - 首页仪表盘：收藏总数、类型/状态/评分分布、常用平台、年度完成趋势和最近动态，全部来自数据库真实聚合。
+- Flyway 正式迁移 V1–V3 管理数据库结构，`ddl-auto=validate` 只校验；空库可从零迁移，已有库自动基线并幂等兼容。
+- 独立测试库 `media_game_collection_test` 与 `test` profile，应用上下文/Repository 测试不再污染开发库。
+- README.md 安装、运行、测试与安全说明。
 
 ### 4.3 当前代码入口
 
@@ -127,7 +130,9 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 首页仪表盘：`templates/index.html` 的“收藏概览”区块（纯 CSS 条形）
 - 错误页：`templates/error.html`、`templates/error/400.html`、`templates/error/404.html`、`templates/error/500.html`
 - 样式：`static/css/app.css`
-- 迁移准备脚本：`src/main/resources/db/migration/V5__add_type_detail_tables.sql`、`V6__add_tags_progress_experience.sql`
+- 迁移脚本：`src/main/resources/db/migration/V1__create_collection_items.sql`、`V2__create_type_details.sql`、`V3__create_tags_and_experience.sql`
+- 测试配置：`src/test/resources/application-test.properties`
+- 使用说明：`README.md`
 - 测试：应用上下文、Repository、Service、Controller、HomeController、TagController、TagService 和表单校验（74 个测试）。
 
 ### 4.4 当前 Web 路由
@@ -147,25 +152,26 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 
 ### 4.5 数据库与配置
 
-- 当前开发数据库：MySQL 8.4，数据库名 `media_game_collection`。
-- 已有表：`collection_items`、`book_details`、`screen_details`、`game_details`、`tags`、`collection_item_tags`、`experience_logs`。
-- 当前仍使用 `spring.jpa.hibernate.ddl-auto=update`；Flyway 尚未引入。
-- 不得改为 `drop` 或 `create-drop`，不得清空或重建用户现有数据库。
-- M2、M3、M4 没有修改数据库结构；M5 新增三张详情表并放置 V5 准备脚本；M6 新增标签/关联/体验记录表和详情进度列并放置 V6 准备脚本。
+- 当前开发数据库：MySQL 8.4，开发库 `media_game_collection`，独立测试库 `media_game_collection_test`。
+- 表由 Flyway V1–V3 管理：`collection_items`、`book_details`、`screen_details`、`game_details`、`tags`、`collection_item_tags`、`experience_logs`。
+- 公共配置：`spring.jpa.hibernate.ddl-auto=validate`、`spring.flyway.locations=classpath:db/migration`、`spring.flyway.baseline-on-migrate=true`。
+- 开发库已写入 `flyway_schema_history`（基线 V1 + V2/V3）；后续结构变化必须新增 V4+ 迁移脚本。
+- 不得改为 `drop` 或 `create-drop`，不得改回 `update`，不得清空或重建用户现有数据库。
 - 当前 Windows 本机在 2026-08-09 直接使用默认 JDBC URL 时出现 `Public Key Retrieval is not allowed`；这属于 KI-005 记录的本机 MySQL 认证环境差异，不是已永久解决的公共配置问题。
-- Flyway、独立测试配置和已有数据库兼容方案属于 M8，但 M5/M6 新增结构时必须提前维护可迁移性。
+- `experience_logs.content` 为 TINYTEXT，与实体和现有库一致；如需长文本必须走 V4+ 迁移（KI-006）。
 
 ### 4.6 最近验证基线
 
-- 2026-08-09 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd test` 的 74 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
+- 2026-08-09 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd clean test` 的 74 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
 
 ```powershell
-$env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
-.\mvnw.cmd test
+$env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
+.\mvnw.cmd clean test
 .\mvnw.cmd package
 ```
 
 - 上述 `allowPublicKeyRetrieval=true` 只适用于已确认目标为 `127.0.0.1` 的本机诊断，不得照搬到远程或生产数据库；长期方案见 KI-005。
+- 空测试库从零执行 Flyway V1–V3 成功，Hibernate `validate` 通过；打包应用连接已有开发库启动成功，Flyway 自动基线 V1、V2/V3 幂等执行成功，首页 HTTP 200，各表数据行数与迁移前一致。
 - 打包应用连接真实 MySQL 后，首页、列表、新增表单、CSS、创建、详情、编辑、更新、删除和删除后 404 已完成 HTTP 验收；M3 另验证了非法新增/更新的错误回显、404/400 友好页和删除后 404。
 - M4 另验证了关键词搜索、分页条件保留、组合筛选、空态和非法参数 400 页；13 条验收条目已全部删除。
 - M5 另验证了三类详情的新增/展示/编辑回显和书籍→游戏切换一致性；验收条目已全部删除。
@@ -173,21 +179,21 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection?us
 - M7 另验证了仪表盘统计卡片、最近条目/年份/体验记录与空态；验收条目已全部删除。
 - Repository 测试事务回滚；M1 至 M7 的 HTTP 验收条目均已删除，没有遗留测试数据。
 - 当前存在 Mockito/Byte Buddy 动态代理警告，但不影响 Java 21 构建。
-- Hibernate 在 `ddl-auto=update` 下可能重复输出 MySQL 枚举 `ALTER TABLE`，属于已知问题。
+- 数据库结构已由 Flyway 收敛；`ddl-auto=validate` 不再输出 Hibernate 自动 `ALTER TABLE`。
 
 验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
 
-## 5. 下一开发单元：M8
+## 5. 下一开发单元：M9
 
-只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才开始 M8。
+只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才开始 M9。
 
-M8 范围：
+M9 范围：
 
-- 盘点已有数据库，采用安全基线或兼容策略引入 Flyway；空库可从零迁移，已有库不静默删数据。
-- 建立独立测试配置，完善 Repository、Service、Web 和关键集成测试。
-- 整理日志、异常记录、配置和 README 安装/运行/测试说明。
+- JSON/CSV 导入导出、版本与冲突结果、备份说明。
+- Dockerfile、Docker Compose、环境变量示例和功能说明或截图。
+- 最终 18 项验收矩阵、完整回归和 README 新环境可运行验证。
 
-M8 不包含导入导出或 Docker。M8 验收通过并完成文档、测试、提交和推送后，才能进入 M9。
+M9 不包含 M10 的可选增强（第三方元数据 API、AI 推荐）。M9 验收通过并完成文档、测试、提交和推送后，第一版即完成。
 
 ## 6. 后续每个里程碑的交接更新清单
 
@@ -248,7 +254,7 @@ M8 不包含导入导出或 Docker。M8 验收通过并完成文档、测试、�
 2. 依次完整读取 AGENTS.md、docs/HANDOFF_GUIDE.md、docs/CURRENT_STATUS.md、docs/PROJECT_PLAN.md、docs/DEVELOPMENT_LOG.md、docs/KNOWN_ISSUES.md、docs/TECHNICAL_DECISIONS.md、docs/VERIFICATION.md；涉及产品行为时再读 docs/PRODUCT_DESIGN.md。
 3. 检查 application.properties 仍使用 spring.datasource.password=${MYSQL_PASSWORD}，不要输出、索要或保存真实值。
 4. 检查与下一任务相关的源代码、模板和测试。
-5. 测试前读取 KNOWN_ISSUES.md 的 KI-002、KI-003 和 KI-005；若出现 Public Key Retrieval is not allowed，不要擅自永久修改公共配置，只报告环境差异并按 KI-005 的安全边界处理。
+5. 测试前读取 KNOWN_ISSUES.md 的 KI-002、KI-005 和 KI-006；若出现 Public Key Retrieval is not allowed，不要擅自永久修改公共配置，只报告环境差异并按 KI-005 的安全边界处理。
 6. 以 Git、代码、测试和数据库事实为准；如果文档不一致，先列出差异，不要自行覆盖。
 7. 不得强推、硬重置、变基、切换分支、修改历史或删除用户修改。
 8. 用中文报告：当前分支与 HEAD、远程同步关系、工作区、已完成里程碑、最近验证、数据库与敏感配置状态、已知问题、下一独立任务及建议验证命令。

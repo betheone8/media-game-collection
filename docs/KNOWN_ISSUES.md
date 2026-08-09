@@ -12,7 +12,7 @@
 - 已采取措施：确认 M0、M1 测试和构建均通过；未为消除警告擅自升级依赖。
 - 临时处理：保留警告并持续观察。
 - 涉及范围：测试运行时与 Maven 测试依赖。
-- 下一步：M8 整理测试配置时，根据 Spring Boot 管理版本评估官方推荐的 Mockito agent 配置。
+- 下一步：M9 整理发布配置时可再次评估官方推荐的 Mockito agent 配置；当前保留观察。
 
 ## KI-002：自动测试依赖本机 MySQL
 
@@ -20,21 +20,21 @@
 - 环境：当前默认测试配置。
 - 现象：测试需要本机 MySQL、目标数据库以及 `MYSQL_PASSWORD` 环境变量；缺失时 Spring 上下文无法完成数据源初始化。
 - 预期：主要自动测试可在隔离环境中运行，不依赖用户手工维护的数据库。
-- 当前判断：M1 持久化测试直接复用开发数据源；事务回滚能避免残留行，但环境依赖仍然存在。
+- 当前判断：M8 起应用上下文与 Repository 测试使用独立测试库 `media_game_collection_test`（由 Flyway 从零迁移），不再复用开发数据源；事务回滚仍避免残留行，但测试环境依赖本机 MySQL 仍然存在。
 - 临时处理：运行测试前启动 MySQL 并只设置环境变量名称对应的本地值；不得将值写入仓库。
-- 涉及范围：`application.properties`、Spring Boot 上下文测试和 Repository 测试。
-- 下一步：M8 决定 H2、Testcontainers 或其他独立测试方案，并保持 MySQL 生产语义。
+- 涉及范围：`application.properties`、`application-test.properties`、Spring Boot 上下文测试和 Repository 测试。
+- 下一步：M9 发布准备阶段再评估 Testcontainers 或隔离 CI 数据库；当前独立测试库已避免开发库被测试数据污染。
 
-## KI-003：数据库结构仍由 ddl-auto=update 管理
+## KI-003：数据库结构由 Hibernate 自动更新，M8 已收敛为 Flyway
 
-- 状态：`WORKAROUND`
+- 状态：`RESOLVED`
 - 环境：当前开发配置与已有 `media_game_collection` 数据库。
-- 现象：Hibernate 自动更新 `collection_items`，并在 M5 创建 `book_details`、`screen_details`、`game_details`，在 M6 创建 `tags`、`collection_item_tags`、`experience_logs` 并补充详情进度列；尚无可从空库重建结构的版本化迁移。
+- 现象：M8 之前 Hibernate 自动更新 `collection_items`，并在 M5 创建 `book_details`、`screen_details`、`game_details`，在 M6 创建 `tags`、`collection_item_tags`、`experience_logs` 并补充详情进度列；当时无可从空库重建结构的版本化迁移。
 - 预期：所有正式结构变化由 Flyway 管理，稳定配置只校验结构，并可安全兼容已有数据库。
-- 当前判断：`ddl-auto=update` 适合早期开发，但不是最终方案；不得改成 `drop` 或 `create-drop`。
-- 临时处理：每次结构变化记录实际影响，不删除或重建现有数据库；M5/M6 已分别在 `V5__add_type_detail_tables.sql` 和 `V6__add_tags_progress_experience.sql` 记录目标结构，但未启用 Flyway。
+- 当前判断：M8 已完成收敛，`ddl-auto=validate` 只校验结构，不再自动改表；不得改回 `update` 或 `create-drop`。
+- 解决结果：新增正式迁移脚本 `V1__create_collection_items.sql`、`V2__create_type_details.sql`、`V3__create_tags_and_experience.sql`，删除旧的 V5/V6 准备脚本；启用 `spring-boot-starter-flyway` 与 `spring.flyway.baseline-on-migrate=true`，空库从零迁移、已有库自动基线并幂等兼容，均经实测验证。
 - 涉及范围：JPA 映射、数据库配置及后续所有新增表。
-- 下一步：M8 启用 Flyway 时，对已有开发库先采用安全基线或兼容策略，避免 V5 与 Hibernate 已建表冲突；随后验证空库迁移和已有库兼容。
+- 下一步：后续所有结构变化必须新增 V4+ 迁移脚本并保持 `ddl-auto=validate`；不得再依赖 Hibernate 自动改表。
 
 ## KI-004：GitHub HTTPS 连接暂时不可用
 
@@ -56,7 +56,18 @@
 - 环境：2026-08-09，Java 21、MySQL 8.4，默认开发数据源指向本机 `127.0.0.1:3306`。
 - 现象：`MYSQL_PASSWORD` 已存在且 MySQL 端口可连接，但直接执行 `.\mvnw.cmd test` 时，应用上下文与 Repository 测试因 `Public Key Retrieval is not allowed` 无法建立 JDBC 连接；不连接数据库的 14 个 Service/Controller 测试仍通过。
 - 当前判断：这是当前本机 MySQL 账号认证方式与 JDBC URL 传输选项之间的环境差异，不是本轮 Markdown 文档变更导致的代码回归。2026-08-08 同一仓库默认配置曾完整通过，因此新平台不能假定所有 MySQL 安装都具有相同认证行为。
-- 临时验证：仅在当前 PowerShell 进程设置 `SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/media_game_collection?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8` 后，`.\mvnw.cmd test` 的 17 个测试和 `.\mvnw.cmd package` 均通过。
+- 临时验证：仅在当前 PowerShell 进程设置 `SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8` 后，`.\mvnw.cmd clean test` 的 74 个测试和 `.\mvnw.cmd package` 均通过；开发库启动验收使用同名 URL 指向 `media_game_collection`。
 - 安全边界：没有把该临时 URL 或数据库密码写入仓库；`allowPublicKeyRetrieval=true` 只用于本机回环地址的诊断与验证，不能自动复制到远程或生产数据库配置。
-- 涉及范围：应用上下文测试、Repository 测试、本机开发启动和数据库连接文档。
-- 下一步：在用户明确授权配置或测试工程任务时，评估 MySQL 账号认证插件、TLS/服务端公钥配置或独立测试数据库方案；确定安全的长期方案前，不修改公共 `application.properties`。
+- 涉及范围：应用上下文测试、Repository 测试、本机开发启动和数据库连接文档；M8 起独立测试库 `media_game_collection_test` 与开发库共用相同认证要求。
+- 下一步：M9 发布准备时评估 MySQL 账号认证插件、TLS/服务端公钥配置或 CI 数据库方案；确定安全的长期方案前，不把 `allowPublicKeyRetrieval=true` 写入公共或远程数据库配置。
+
+## KI-006：体验记录内容列目前为 TINYTEXT
+
+- 状态：`OPEN`
+- 环境：MySQL 8.4，`experience_logs.content` 列。
+- 现象：实体 `ExperienceLog.content` 使用 `@Lob` 且带显式 `@Column`，Hibernate 7/MySQL 将其映射为 `TINYTEXT`（最长 255 字节）；M8 迁移脚本 V3 按实体与现有开发库实际结构保持一致，未改成 `LONGTEXT`。
+- 预期：体验记录内容应能容纳较长文本，数据库列类型与实体映射一致且不静默截断。
+- 当前判断：这是既有实体映射与列类型一致性问题，不影响当前功能，但长文本体验记录存在写入失败或截断风险。
+- 临时处理：M8 保持 `TINYTEXT` 与现有库/实体一致，不扩大本阶段范围。
+- 涉及范围：`ExperienceLog` 实体、`V3__create_tags_and_experience.sql` 及后续迁移。
+- 下一步：M9 或以后如需支持长文本，新增 V4 迁移将列改为 `LONGTEXT` 并同步调整实体映射，先备份再执行。

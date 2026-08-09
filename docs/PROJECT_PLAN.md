@@ -19,7 +19,7 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 - `DEFERRED`：有意推迟，不阻塞正式版。
 - `CANCELLED`：确认不再实现，并保留原因。
 
-当前 M0 至 M7 已完成，M8 至 M9 尚未开始，M10 暂缓。按 M0 至 M9 十个正式里程碑等权计算，当前完成度为 80%；此比例只表示阶段完成数量，不代表剩余工作量。
+当前 M0 至 M8 已完成，M9 尚未开始，M10 暂缓。按 M0 至 M9 十个正式里程碑等权计算，当前完成度为 90%；此比例只表示阶段完成数量，不代表剩余工作量。
 
 ## 里程碑总览
 
@@ -33,7 +33,7 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 | M5 | 类型专属详情 | M2、M3 | `DONE` | 三类详情关系、动态表单、展示和类型切换一致性通过测试 |
 | M6 | 标签、进度与体验记录 | M5 | `DONE` | 标签管理/关联/筛选、进度规则和体验记录时间线通过测试 |
 | M7 | 仪表盘与统计 | M4、M6 | `DONE` | 类型/状态/评分/平台/年度趋势和最近动态全部来自数据库真实聚合 |
-| M8 | 工程化完善 | M1 至 M7 | `TODO` | Flyway、独立测试配置、分层回归和 README 完成 |
+| M8 | 工程化完善 | M1 至 M7 | `DONE` | Flyway 空库迁移与已有库兼容、独立测试配置、74 个测试和 README 完成 |
 | M9 | 数据管理与发布准备 | M8 | `TODO` | 导入导出、Docker 和最终验收全部通过 |
 | M10 | 可选增强 | M9 | `DEFERRED` | 仅在不阻塞正式版且具备外部授权时评估 |
 
@@ -90,16 +90,18 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 
 验收证据：74 个测试通过，Maven 打包通过，真实 HTTP 验收覆盖仪表盘展示、最近条目/年份/体验记录与空态；验收数据已全部清理；详见 [VERIFICATION.md](VERIFICATION.md)。
 
-### M8：工程化完善 — `TODO`
+### M8：工程化完善 — `DONE`
 
-任务：
+已完成：
 
-- 盘点已有数据库并采用安全基线或兼容策略引入 Flyway。
-- 让空数据库可从零迁移，将稳定配置调整为迁移加结构校验。
-- 建立独立测试配置，完善 Repository、Service、Web 和关键集成测试。
-- 整理日志、异常记录、配置和 README 安装/运行/测试说明。
+- 引入 `spring-boot-starter-flyway` 与 `flyway-mysql`（Spring Boot 4 需要 starter 才能触发自动配置）。
+- 公共配置切换为 `spring.jpa.hibernate.ddl-auto=validate`，新增 `spring.flyway.locations=classpath:db/migration` 与 `spring.flyway.baseline-on-migrate=true`。
+- 新增正式迁移脚本 V1（`collection_items`）、V2（类型详情表）、V3（标签/关联/体验记录），删除旧的 V5/V6 准备脚本；空库从零迁移、已有库自动基线并幂等兼容。
+- 新增独立测试配置 `src/test/resources/application-test.properties`（`media_game_collection_test`），应用上下文与 Repository 测试启用 `test` profile，不再复用开发库。
+- 新增 README.md 安装/运行/测试/安全说明。
+- 决策记录见 [TD-012](TECHNICAL_DECISIONS.md#td-012数据库结构由-flyway-管理测试使用独立测试库)。
 
-验收：迁移不静默删除已有数据；空库迁移和已有库兼容均有证据；完整测试与构建通过。类型详情或标签表若在 M5/M6 引入，应同步准备迁移，M8 负责最终收敛和验证，不能长期只依赖 `ddl-auto=update`。
+验收证据：空测试库从零执行 V1–V3 成功且 Hibernate `validate` 通过；已有开发库启动时 Flyway 自动基线 V1、V2/V3 幂等执行成功，数据行数与迁移前一致；`.\mvnw.cmd clean test` 的 74 个测试与 `.\mvnw.cmd package` 均通过；详见 [VERIFICATION.md](VERIFICATION.md)。
 
 ### M9：数据管理与发布准备 — `TODO`
 
@@ -120,11 +122,13 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 - M5 类型专属详情、动态表单、详情展示和类型切换一致性已经完成，46 个测试与打包通过，真实 HTTP 验收通过；提交与推送结果以 `git log` 和 `origin/main` 为准。
 - M6 标签、进度与体验记录已经完成，70 个测试与打包通过，真实 HTTP 验收通过；提交与推送结果以 `git log` 和 `origin/main` 为准。
 - M7 仪表盘与统计已经完成，74 个测试与打包通过，真实 HTTP 验收通过；提交与推送结果以 `git log` 和 `origin/main` 为准。
+- M8 工程化完善已经完成：Flyway V1–V3 正式迁移、`ddl-auto=validate`、独立测试库、README 和 TD-012 决策；74 个测试与打包通过，空库/已有库迁移兼容均有证据；提交与推送结果以 `git log` 和 `origin/main` 为准。
 - 已建立 `HANDOFF_GUIDE.md`，后续每个阶段性完成都必须同步维护跨智能体/平台交接摘要。
-- 下一开发单元是 M8 工程化完善，准确断点见 [CURRENT_STATUS.md](CURRENT_STATUS.md)。
+- 下一开发单元是 M9 数据管理与发布准备，准确断点见 [CURRENT_STATUS.md](CURRENT_STATUS.md)。
 
 ## 计划变更记录
 
 - 2026-08-08：原 M0 至 M8 的基础 CRUD 路线扩展为 M0 至 M9 正式版本和 M10 可选增强，增加类型专属详情、标签与体验记录、完整统计、Flyway、数据导入导出和 Docker。
 - 2026-08-08：将 Docker 从原“第一版暂不包含”调整为 M9 本地发布要求；云部署仍不在第一版范围。
 - 2026-08-08：明确数据库结构扩展必须可迁移，M8 完成 Flyway 收敛，但 M5/M6 新增结构时不能忽略对应迁移准备。
+- 2026-08-09：M8 完成 Flyway 收敛，正式迁移脚本 V1–V3 取代 V5/V6 准备脚本；新增独立测试库与 TD-012 决策，后续结构变化必须走 V4+ 迁移。

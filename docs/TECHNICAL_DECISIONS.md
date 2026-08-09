@@ -123,10 +123,20 @@
 - 影响：`HomeController` 每次首页请求执行若干轻量聚合查询；空库时展示引导空态；M8 引入 Flyway 不影响统计查询。
 - 调整条件：若统计页未来需要复杂多维图表，再评估最小化图表依赖；仍不引入前端框架。
 
+## TD-012：数据库结构由 Flyway 管理，测试使用独立测试库
+
+- 日期：2026-08-09
+- 状态：`ACCEPTED`
+- 背景：M5/M6 新增表由 Hibernate `ddl-auto=update` 自动创建，空库无法重建结构；Spring Boot 4.1 已模块化，仅引入 `flyway-core` 不会触发 Flyway 自动配置。
+- 考虑方案：继续 `ddl-auto=update`；使用 Flyway 且公共配置 `ddl-auto=validate`；使用 Liquibase。
+- 决策：引入 `spring-boot-starter-flyway` 与 `flyway-mysql`；公共配置使用 `spring.flyway.locations=classpath:db/migration`、`spring.flyway.baseline-on-migrate=true` 和 `spring.jpa.hibernate.ddl-auto=validate`；正式迁移脚本为 V1（`collection_items`）、V2（类型详情表）、V3（标签/关联/体验记录），替换旧的 V5/V6 准备脚本；测试使用 `media_game_collection_test` 独立库并由 Flyway 从零迁移。
+- 理由：`spring-boot-starter-flyway` 在 Spring Boot 4 中负责自动配置；`baseline-on-migrate` 让已有非空库自动建立基线而不删数据；V2/V3 使用 `CREATE TABLE IF NOT EXISTS` 对已有表幂等；`validate` 防止实体与数据库漂移。
+- 影响：所有后续结构变化必须新增 V4+ 迁移；开发库已写入 `flyway_schema_history`（基线 V1 + V2/V3）；测试不再污染开发库；`experience_logs.content` 按实体/现有库保持 `TINYTEXT`（见 KI-006）。
+- 调整条件：若出现多环境基线差异，可为不同环境显式配置 `baselineVersion`；若需要 CI 隔离数据库，再评估 Testcontainers。
+
 ## 待决策事项
 
 以下问题尚未进入实现阶段，不应被视为最终方案：
 
-- M8：Flyway 对现有开发数据库的安全基线方案，以及独立测试数据库选择。
 - M9：导入重复识别规则、冲突处理方式、CSV 库和数据版本格式。
 - M9：Docker 相关依赖与镜像方案的最小选择。
