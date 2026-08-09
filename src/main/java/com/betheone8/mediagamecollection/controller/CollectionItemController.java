@@ -6,6 +6,7 @@ import com.betheone8.mediagamecollection.domain.MediaType;
 import com.betheone8.mediagamecollection.service.CollectionItemService;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -14,7 +15,11 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
+import java.util.stream.IntStream;
 
 @Controller
 @RequestMapping("/items")
@@ -27,8 +32,24 @@ public class CollectionItemController {
     }
 
     @GetMapping
-    public String list(Model model) {
-        model.addAttribute("items", service.findAll());
+    public String list(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) MediaType mediaType,
+            @RequestParam(required = false) CollectionStatus collectionStatus,
+            @RequestParam(defaultValue = "updatedAtDesc") String sort,
+            @RequestParam(defaultValue = "0") int page,
+            Model model
+    ) {
+        Page<CollectionItem> result = service.search(keyword, mediaType, collectionStatus, sort, page);
+        model.addAttribute("items", result.getContent());
+        model.addAttribute("page", result);
+        model.addAttribute("pageNumbers", pageNumbers(result.getTotalPages(), result.getNumber()));
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("mediaType", mediaType);
+        model.addAttribute("collectionStatus", collectionStatus);
+        model.addAttribute("sort", sort);
+        model.addAttribute("mediaTypes", MediaType.values());
+        model.addAttribute("collectionStatuses", CollectionStatus.values());
         return "items/list";
     }
 
@@ -101,5 +122,18 @@ public class CollectionItemController {
         model.addAttribute("collectionStatuses", CollectionStatus.values());
         model.addAttribute("pageTitle", pageTitle);
         model.addAttribute("formAction", formAction);
+    }
+
+    private static List<Integer> pageNumbers(int totalPages, int currentPage) {
+        if (totalPages <= 0) {
+            return List.of(0);
+        }
+        if (totalPages <= 9) {
+            return IntStream.range(0, totalPages).boxed().toList();
+        }
+        int start = Math.max(0, currentPage - 4);
+        int end = Math.min(totalPages, start + 9);
+        start = Math.max(0, end - 9);
+        return IntStream.range(start, end).boxed().toList();
     }
 }

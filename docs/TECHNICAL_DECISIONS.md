@@ -79,6 +79,17 @@
 - 影响：新增 `spring-boot-starter-validation`；非法输入不再进入 Service；统一异常处理覆盖 400/404/500 友好错误页。
 - 调整条件：M5 类型专属字段加入表单时，可拆分为分组校验或专属子 DTO。
 
+## TD-008：动态组合查询使用 JpaSpecificationExecutor 与 Pageable
+
+- 日期：2026-08-09
+- 状态：`ACCEPTED`
+- 背景：M4 需要关键词、类型、状态任意组合查询，并支持多种排序和分页；固定派生方法无法覆盖所有组合。
+- 考虑方案：为每种组合写 Repository 派生方法；使用 `@Query` 拼接；使用 `JpaSpecificationExecutor` + `Pageable`。
+- 决策：Repository 增加 `JpaSpecificationExecutor<CollectionItem>`，Service 用 `Specification` 组装可选条件并配合 `PageRequest` 分页；排序值白名单化，未知值回退为 `updatedAtDesc`。
+- 理由：组合条件由谓词列表线性扩展，分页和计数由 Spring Data 统一处理，避免方法爆炸和拼接 SQL 风险。
+- 影响：`CollectionItemService.search(...)` 成为收藏库查询入口；非法枚举或页码由统一异常处理返回 400；标签筛选在 M6 加入标签关联后扩展 Specification。
+- 调整条件：M6 标签筛选、M7 聚合统计若查询复杂度继续上升，可评估 `@EntityGraph` 或专用查询 DTO，不引入额外 ORM 框架。
+
 ## 待决策事项
 
 以下问题尚未进入实现阶段，不应被视为最终方案：

@@ -23,12 +23,42 @@
         操作成功
     </div>
 
+    <form class="filter-bar" method="get" th:action="@{/items}">
+        <input type="search" name="keyword" th:value="${keyword}" placeholder="搜索标题或原始标题" aria-label="关键词搜索">
+        <select name="mediaType" aria-label="媒体类型">
+            <option value="">全部类型</option>
+            <option th:each="type : ${mediaTypes}" th:value="${type}" th:text="${type.displayName}"
+                    th:selected="${mediaType == type}">书籍</option>
+        </select>
+        <select name="collectionStatus" aria-label="收藏状态">
+            <option value="">全部状态</option>
+            <option th:each="status : ${collectionStatuses}" th:value="${status}" th:text="${status.displayName}"
+                    th:selected="${collectionStatus == status}">想要体验</option>
+        </select>
+        <select name="sort" aria-label="排序方式">
+            <option value="updatedAtDesc" th:selected="${sort == 'updatedAtDesc'}">最近更新</option>
+            <option value="createdAtDesc" th:selected="${sort == 'createdAtDesc'}">最近加入</option>
+            <option value="titleAsc" th:selected="${sort == 'titleAsc'}">标题 A → Z</option>
+            <option value="ratingDesc" th:selected="${sort == 'ratingDesc'}">评分从高到低</option>
+            <option value="finishDateAsc" th:selected="${sort == 'finishDateAsc'}">完成日期从早到晚</option>
+        </select>
+        <button class="button button-primary" type="submit">筛选</button>
+        <a class="filter-clear" th:href="@{/items}"
+           th:if="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null} or ${sort != 'updatedAtDesc'}">清除条件</a>
+    </form>
+
     <section class="empty-state" th:if="${#lists.isEmpty(items)}" aria-labelledby="empty-title">
         <div class="empty-symbol" aria-hidden="true">◇</div>
-        <h2 id="empty-title">书架还是空的</h2>
-        <p>从一本想读的书、一部喜欢的电影，或一场难忘的游戏开始吧。</p>
-        <a class="button button-primary" th:href="@{/items/new}">添加第一条收藏</a>
+        <h2 id="empty-title"
+            th:text="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null} ? '没有找到匹配的收藏' : '书架还是空的'">书架还是空的</h2>
+        <p th:text="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null} ? '没有符合当前条件的条目，试试调整关键词或筛选条件。' : '从一本想读的书、一部喜欢的电影，或一场难忘的游戏开始吧。'">从一本想读的书开始吧。</p>
+        <a class="button button-primary" th:href="@{/items}"
+           th:if="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null}">清除筛选条件</a>
+        <a class="button button-primary" th:href="@{/items/new}"
+           th:unless="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null}">添加第一条收藏</a>
     </section>
+
+    <p class="result-count" th:if="${not #lists.isEmpty(items)}">共 <span th:text="${page.totalElements}">0</span> 条收藏</p>
 
     <section class="collection-grid" th:unless="${#lists.isEmpty(items)}" aria-label="收藏条目">
         <article class="item-card" th:each="item : ${items}">
@@ -59,6 +89,17 @@
             </div>
         </article>
     </section>
+
+    <nav class="pagination" th:if="${page.totalPages > 1}" aria-label="分页">
+        <a th:if="${page.number > 0}"
+           th:href="@{/items(keyword=${keyword ?: ''}, mediaType=${mediaType ?: ''}, collectionStatus=${collectionStatus ?: ''}, sort=${sort}, page=${page.number - 1})}">上一页</a>
+        <a th:each="p : ${pageNumbers}"
+           th:href="@{/items(keyword=${keyword ?: ''}, mediaType=${mediaType ?: ''}, collectionStatus=${collectionStatus ?: ''}, sort=${sort}, page=${p})}"
+           th:classappend="${p == page.number} ? 'is-current'"
+           th:text="${p + 1}">1</a>
+        <a th:if="${page.number + 1 < page.totalPages}"
+           th:href="@{/items(keyword=${keyword ?: ''}, mediaType=${mediaType ?: ''}, collectionStatus=${collectionStatus ?: ''}, sort=${sort}, page=${page.number + 1})}">下一页</a>
+    </nav>
 </main>
 
 <footer class="site-footer"><div class="shell">MediaShelf · 我的收藏书房</div></footer>

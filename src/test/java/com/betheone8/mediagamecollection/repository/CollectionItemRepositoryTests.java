@@ -5,15 +5,21 @@ import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.MediaType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import jakarta.persistence.criteria.Predicate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -84,5 +90,74 @@ class CollectionItemRepositoryTests {
         assertThrows(IllegalArgumentException.class, () -> item.setRating(new BigDecimal("-0.1")));
         assertThrows(IllegalArgumentException.class, () -> item.setRating(new BigDecimal("10.1")));
         assertThrows(IllegalArgumentException.class, () -> item.setRating(new BigDecimal("8.55")));
+    }
+
+    @Test
+    void findsByKeywordInTitleOrOriginalTitle() {
+        repository.save(new CollectionItem("The Martian", MediaType.BOOK, CollectionStatus.WISHLIST));
+        repository.save(new CollectionItem("Interstellar", MediaType.MOVIE, CollectionStatus.OWNED));
+        CollectionItem withOriginalTitle = new CollectionItem(
+                "Unknown title",
+                MediaType.GAME,
+                CollectionStatus.IN_PROGRESS
+        );
+        withOriginalTitle.setOriginalTitle("The Martian Game");
+        repository.save(withOriginalTitle);
+
+        Specification<CollectionItem> spec = (root, query, cb) -> {
+            String pattern = "%martian%";
+            return cb.or(
+                    cb.like(cb.lower(root.get("title")), pattern),
+                    cb.like(cb.lower(root.get("originalTitle")), pattern)
+            );
+        };
+
+        List<CollectionItem> matches = repository.findAll(spec);
+
+        assertEquals(2, matches.size());
+    }
+
+    @Test
+    void combinesFiltersSortsAndPaginates() {
+        repository.save(new CollectionItem("Alpha Book", MediaType.BOOK, CollectionStatus.COMPLETED));
+        repository.save(new CollectionItem("Beta Book", MediaType.BOOK, CollectionStatus.COMPLETED));
+        repository.save(new CollectionItem("Gamma Book", MediaType.BOOK, CollectionStatus.IN_PROGRESS));
+        repository.save(new CollectionItem("Delta Game", MediaType.GAME, CollectionStatus.COMPLETED));
+
+        Specification<CollectionItem> spec = (root, query, cb) -> {
+            Predicate type = cb.equal(root.get("mediaType"), MediaType.BOOK);
+            Predicate status = cb.equal(root.get("collectionStatus"), CollectionStatus.COMPLETED);
+            return cb.and(type, status);
+        };
+
+        Page<CollectionItem> firstPage = repository.findAll(
+                spec,
+                PageRequest.of(0, 1, Sort.by(Sort.Direction.DESC, "title"))
+        );
+
+        assertEquals(2, firstPage.getTotalElements());
+        assertEquals(2, firstPage.getTotalPages());
+        assertEquals("Beta Book", firstPage.getContent().get(0).getTitle());
+
+        Page<CollectionItem> secondPage = repository.findAll(
+                spec,
+                PageRequest.of(1, 1, Sort.by(Sort.Direction.DESC, "title"))
+        );
+
+        assertEquals("Alpha Book", secondPage.getContent().get(0).getTitle());
+    }
+
+    @Test
+    void returnsEmptyPageBeyondRange() {
+        repository.save(new CollectionItem("Only Item", MediaType.BOOK, CollectionStatus.WISHLIST));
+
+        Specification<CollectionItem> all = (root, query, cb) -> cb.conjunction();
+        Page<CollectionItem> page = repository.findAll(
+                all,
+                PageRequest.of(5, 10)
+        );
+
+        assertEquals(0, page.getNumberOfElements());
+        assertTrue(page.isEmpty());
     }
 }

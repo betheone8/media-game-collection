@@ -178,3 +178,27 @@
 
 - M3 已完成差异与敏感信息检查，功能提交与本文档一起创建并推送；Commit ID、远程引用和工作区状态由 Git 核验。
 - 下一个开发单元是 M4：标题与创作者关键词搜索、类型/状态筛选、排序、分页和条件保留，并补充 Repository、Service、Web 测试。
+
+### 2026-08-09：M4 搜索、筛选、排序与分页
+
+修改内容：
+
+- `CollectionItemRepository` 增加 `JpaSpecificationExecutor<CollectionItem>`，支持动态组合查询。
+- `CollectionItemService` 新增 `search(keyword, mediaType, collectionStatus, sort, page)`：关键词匹配标题/原始标题，类型与状态等值筛选，白名单排序（评分、标题、创建/更新时间、完成日期），每页 12 条，负数页码收敛为 0。
+- `CollectionItemController.list` 改为接收 `keyword`、`mediaType`、`collectionStatus`、`sort`、`page` 查询参数并返回分页模型。
+- 收藏列表页新增筛选表单（关键词、类型、状态、排序）、结果数量、分页导航和查询条件保留；翻页链接携带全部当前条件。
+- 无匹配结果时显示“没有找到匹配的收藏”和清除条件入口；非法枚举或非法页码由统一异常处理返回 400 友好页。
+- 新增 Repository 搜索/组合筛选/分页测试 3 个、Service 分页与排序测试 2 个、Controller 搜索条件与非法参数测试 4 个。
+- 本阶段未修改数据库表、列或约束，也未实现类型专属详情、标签、统计或导入导出。
+
+验证结果：
+
+- 按 KI-005 记录的本机进程级临时 URL 覆盖执行 `.\mvnw.cmd test` 通过：36 个测试，0 失败、0 错误。
+- 相同覆盖下 `.\mvnw.cmd package` 通过并成功生成可执行 JAR。
+- 真实 HTTP 验收通过：创建 13 条临时条目后，`keyword=M4&sort=ratingDesc` 返回结果并显示分页，第 2 页保留关键词与排序；`mediaType=BOOK&collectionStatus=COMPLETED` 组合筛选生效；无结果显示空态与清除条件；非法枚举和非法页码返回 400 友好页；验收后 13 条全部删除，列表无残留。
+- `collection_items` 未新增残留数据；仅保留 KI-001 和 KI-003 记录的已知警告。
+
+后续任务：
+
+- M4 已完成差异与敏感信息检查，功能提交与本文档一起创建并推送；Commit ID、远程引用和工作区状态由 Git 核验。
+- 下一个开发单元是 M5：实现 `BookDetail`、`ScreenDetail`、`GameDetail`、动态表单与详情展示，并补充关系与业务测试；新增表结构前先复核迁移引入时机。

@@ -11,6 +11,11 @@ import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -48,6 +53,42 @@ class CollectionItemServiceTests {
 
         assertSame(items, result);
         verify(repository).findAllByOrderByUpdatedAtDesc();
+    }
+
+    @Test
+    void searchesWithCombinedCriteriaAndPageable() {
+        Page<CollectionItem> page = new PageImpl<>(List.of());
+        when(repository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(page);
+
+        Page<CollectionItem> result = service.search(
+                "ring",
+                MediaType.GAME,
+                CollectionStatus.IN_PROGRESS,
+                "ratingDesc",
+                1
+        );
+
+        assertSame(page, result);
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(repository).findAll(any(Specification.class), captor.capture());
+        assertEquals(1, captor.getValue().getPageNumber());
+        assertEquals(12, captor.getValue().getPageSize());
+        assertEquals("rating", captor.getValue().getSort().getOrderFor("rating").getProperty());
+        assertEquals(Sort.Direction.DESC, captor.getValue().getSort().getOrderFor("rating").getDirection());
+    }
+
+    @Test
+    void clampsNegativePageAndFallsBackToDefaultSort() {
+        when(repository.findAll(any(Specification.class), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of()));
+
+        service.search(null, null, null, "bogus", -5);
+
+        ArgumentCaptor<Pageable> captor = ArgumentCaptor.forClass(Pageable.class);
+        verify(repository).findAll(any(Specification.class), captor.capture());
+        assertEquals(0, captor.getValue().getPageNumber());
+        assertEquals("updatedAt", captor.getValue().getSort().getOrderFor("updatedAt").getProperty());
+        assertEquals(Sort.Direction.DESC, captor.getValue().getSort().getOrderFor("updatedAt").getDirection());
     }
 
     @Test

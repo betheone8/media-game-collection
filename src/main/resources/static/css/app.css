@@ -193,6 +193,31 @@ button { cursor: pointer; }
 .field-error { color: var(--danger); }
 .form-actions { justify-content: flex-end; margin-top: 2px; }
 
+.filter-bar {
+    display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 26px;
+    padding: 18px; border: 1px solid rgba(32, 59, 71, .13); border-radius: var(--radius);
+    background: rgba(255, 253, 248, .7);
+}
+.filter-bar input, .filter-bar select {
+    min-height: 42px; padding: 8px 12px; border: 1px solid #c9c0b2; border-radius: 8px;
+    color: var(--ink); background: #fffefb;
+}
+.filter-bar input[type="search"] { flex: 1 1 220px; }
+.filter-bar .button { min-height: 42px; padding: 8px 16px; }
+.filter-clear { color: var(--copper-dark); font-size: .88rem; font-weight: 700; }
+.filter-clear:hover { text-decoration: underline; }
+.result-count { margin: -14px 0 24px; color: var(--muted); font-size: .85rem; }
+.pagination {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center;
+    margin-top: 42px;
+}
+.pagination a {
+    min-width: 38px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px;
+    color: var(--navy); background: rgba(255, 253, 248, .65); text-align: center; font-weight: 700;
+}
+.pagination a:hover, .pagination a.is-current { border-color: var(--navy); color: #fff; background: var(--navy); }
+.pagination a.is-current { pointer-events: none; }
+
 .error-page { display: grid; place-items: center; }
 .error-card {
     max-width: 620px; padding: 48px 34px; text-align: center;

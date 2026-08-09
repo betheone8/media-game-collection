@@ -9,20 +9,27 @@ import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.sameInstance;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -40,15 +47,53 @@ class CollectionItemControllerTests {
     private CollectionItemService service;
 
     @Test
-    void showsCollectionList() throws Exception {
-        CollectionItem item = new CollectionItem("A book", MediaType.BOOK, CollectionStatus.COMPLETED);
-        List<CollectionItem> items = List.of(item);
-        when(service.findAll()).thenReturn(items);
+    void showsCollectionListWithDefaults() throws Exception {
+        Page<CollectionItem> page = new PageImpl<>(List.of(), PageRequest.of(0, 12), 0);
+        when(service.search(isNull(), isNull(), isNull(), eq("updatedAtDesc"), eq(0))).thenReturn(page);
 
         mockMvc.perform(get("/items"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("items/list"))
-                .andExpect(model().attribute("items", sameInstance(items)));
+                .andExpect(model().attribute("page", sameInstance(page)))
+                .andExpect(model().attribute("sort", "updatedAtDesc"));
+    }
+
+    @Test
+    void showsFilteredSortedPaginatedListAndKeepsConditions() throws Exception {
+        CollectionItem item = new CollectionItem("A book", MediaType.BOOK, CollectionStatus.COMPLETED);
+        Page<CollectionItem> page = new PageImpl<>(List.of(item), PageRequest.of(1, 12), 25);
+        when(service.search("ring", MediaType.GAME, CollectionStatus.IN_PROGRESS, "ratingDesc", 1))
+                .thenReturn(page);
+
+        mockMvc.perform(get("/items")
+                        .param("keyword", "ring")
+                        .param("mediaType", "GAME")
+                        .param("collectionStatus", "IN_PROGRESS")
+                        .param("sort", "ratingDesc")
+                        .param("page", "1"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/list"))
+                .andExpect(model().attribute("page", sameInstance(page)))
+                .andExpect(model().attribute("keyword", "ring"))
+                .andExpect(model().attribute("mediaType", MediaType.GAME))
+                .andExpect(model().attribute("collectionStatus", CollectionStatus.IN_PROGRESS))
+                .andExpect(model().attribute("sort", "ratingDesc"))
+                .andExpect(content().string(containsString("keyword=ring")))
+                .andExpect(content().string(containsString("mediaType=GAME")));
+    }
+
+    @Test
+    void returnsFriendlyBadRequestForInvalidFilterEnum() throws Exception {
+        mockMvc.perform(get("/items").param("mediaType", "NOT_A_TYPE"))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("error/400"));
+    }
+
+    @Test
+    void returnsFriendlyBadRequestForInvalidPageParam() throws Exception {
+        mockMvc.perform(get("/items").param("page", "abc"))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("error/400"));
     }
 
     @Test
