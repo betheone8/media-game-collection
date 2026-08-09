@@ -121,12 +121,161 @@
             </div>
         </section>
 
+        <section class="form-section" aria-labelledby="type-detail-title">
+            <div class="form-section-heading">
+                <span>03</span>
+                <div><h2 id="type-detail-title">类型专属信息</h2><p>根据媒体类型填写对应信息，全部可留空。</p></div>
+            </div>
+
+            <div class="type-detail-panel" id="book-detail-panel"
+                 th:classappend="${itemForm.mediaType != null and itemForm.mediaType.name() == 'BOOK'} ? 'is-active' : ''">
+                <h3>书籍信息</h3>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="bookAuthor">作者</label>
+                        <input id="bookAuthor" type="text" th:field="*{bookAuthor}" maxlength="255"
+                               th:classappend="${#fields.hasErrors('bookAuthor')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('bookAuthor')}" th:errors="*{bookAuthor}">作者不正确</p>
+                    </div>
+                    <div class="field">
+                        <label for="bookPublisher">出版社</label>
+                        <input id="bookPublisher" type="text" th:field="*{bookPublisher}" maxlength="255"
+                               th:classappend="${#fields.hasErrors('bookPublisher')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('bookPublisher')}" th:errors="*{bookPublisher}">出版社不正确</p>
+                    </div>
+                    <div class="field">
+                        <label for="bookIsbn">ISBN</label>
+                        <input id="bookIsbn" type="text" th:field="*{bookIsbn}" maxlength="32"
+                               th:classappend="${#fields.hasErrors('bookIsbn')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('bookIsbn')}" th:errors="*{bookIsbn}">ISBN 不正确</p>
+                    </div>
+                    <div class="field">
+                        <label for="bookPublicationDate">出版日期</label>
+                        <input id="bookPublicationDate" type="date" th:field="*{bookPublicationDate}"
+                               th:classappend="${#fields.hasErrors('bookPublicationDate')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('bookPublicationDate')}" th:errors="*{bookPublicationDate}">出版日期不正确</p>
+                    </div>
+                    <div class="field">
+                        <label for="bookTotalPages">总页数</label>
+                        <input id="bookTotalPages" type="number" th:field="*{bookTotalPages}" min="1"
+                               th:classappend="${#fields.hasErrors('bookTotalPages')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('bookTotalPages')}" th:errors="*{bookTotalPages}">总页数不正确</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="type-detail-panel" id="screen-detail-panel"
+                 th:classappend="${itemForm.mediaType != null and (itemForm.mediaType.name() == 'MOVIE' or itemForm.mediaType.name() == 'SERIES')} ? 'is-active' : ''">
+                <h3>影视信息</h3>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="screenDirector">导演</label>
+                        <input id="screenDirector" type="text" th:field="*{screenDirector}" maxlength="255"
+                               th:classappend="${#fields.hasErrors('screenDirector')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('screenDirector')}" th:errors="*{screenDirector}">导演不正确</p>
+                    </div>
+                    <div class="field">
+                        <label for="screenReleaseDate">上映 / 首播日期</label>
+                        <input id="screenReleaseDate" type="date" th:field="*{screenReleaseDate}"
+                               th:classappend="${#fields.hasErrors('screenReleaseDate')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('screenReleaseDate')}" th:errors="*{screenReleaseDate}">日期不正确</p>
+                    </div>
+                    <div class="field">
+                        <label for="screenDurationMinutes">片长（分钟）</label>
+                        <input id="screenDurationMinutes" type="number" th:field="*{screenDurationMinutes}" min="1"
+                               th:classappend="${#fields.hasErrors('screenDurationMinutes')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('screenDurationMinutes')}" th:errors="*{screenDurationMinutes}">片长不正确</p>
+                    </div>
+                    <div class="field">
+                        <label for="screenTotalEpisodes">总集数</label>
+                        <input id="screenTotalEpisodes" type="number" th:field="*{screenTotalEpisodes}" min="1"
+                               th:classappend="${#fields.hasErrors('screenTotalEpisodes')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('screenTotalEpisodes')}" th:errors="*{screenTotalEpisodes}">总集数不正确</p>
+                    </div>
+                    <div class="field field-wide">
+                        <label for="screenCast">主要创作者 / 主演</label>
+                        <textarea id="screenCast" th:field="*{screenCast}" rows="3"
+                                  th:classappend="${#fields.hasErrors('screenCast')} ? 'is-invalid' : ''"></textarea>
+                        <p class="field-error" th:if="${#fields.hasErrors('screenCast')}" th:errors="*{screenCast}">主要创作者不正确</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="type-detail-panel" id="game-detail-panel"
+                 th:classappend="${itemForm.mediaType != null and itemForm.mediaType.name() == 'GAME'} ? 'is-active' : ''">
+                <h3>游戏信息</h3>
+                <div class="form-grid">
+                    <div class="field">
+                        <label for="gameDeveloper">开发商</label>
+                        <input id="gameDeveloper" type="text" th:field="*{gameDeveloper}" maxlength="255"
+                               th:classappend="${#fields.hasErrors('gameDeveloper')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('gameDeveloper')}" th:errors="*{gameDeveloper}">开发商不正确</p>
+                    </div>
+                    <div class="field">
+                        <label for="gamePublisher">发行商</label>
+                        <input id="gamePublisher" type="text" th:field="*{gamePublisher}" maxlength="255"
+                               th:classappend="${#fields.hasErrors('gamePublisher')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('gamePublisher')}" th:errors="*{gamePublisher}">发行商不正确</p>
+                    </div>
+                    <div class="field">
+                        <label for="gameReleaseDate">发售日期</label>
+                        <input id="gameReleaseDate" type="date" th:field="*{gameReleaseDate}"
+                               th:classappend="${#fields.hasErrors('gameReleaseDate')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('gameReleaseDate')}" th:errors="*{gameReleaseDate}">发售日期不正确</p>
+                    </div>
+                    <div class="field">
+                        <label for="gamePlaytimeHours">游玩时长（小时）</label>
+                        <input id="gamePlaytimeHours" type="number" th:field="*{gamePlaytimeHours}" min="0" step="0.1"
+                               th:classappend="${#fields.hasErrors('gamePlaytimeHours')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('gamePlaytimeHours')}" th:errors="*{gamePlaytimeHours}">游玩时长不正确</p>
+                    </div>
+                    <div class="field checkbox-field">
+                        <input id="gameCompleted" type="checkbox" th:field="*{gameCompleted}">
+                        <label for="gameCompleted">已经通关</label>
+                    </div>
+                    <div class="field checkbox-field">
+                        <input id="gameAllAchievements" type="checkbox" th:field="*{gameAllAchievements}">
+                        <label for="gameAllAchievements">已达成全成就</label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <div class="form-actions">
             <button class="button button-primary" type="submit">保存条目</button>
             <a class="button button-secondary" th:href="@{/items}">取消并返回</a>
         </div>
     </form>
 </main>
+
+<script>
+    (function () {
+        function toggleTypePanels() {
+            var select = document.getElementById('mediaType');
+            if (!select) {
+                return;
+            }
+            var value = select.value;
+            var book = document.getElementById('book-detail-panel');
+            var screen = document.getElementById('screen-detail-panel');
+            var game = document.getElementById('game-detail-panel');
+            if (book) {
+                book.classList.toggle('is-active', value === 'BOOK');
+            }
+            if (screen) {
+                screen.classList.toggle('is-active', value === 'MOVIE' || value === 'SERIES');
+            }
+            if (game) {
+                game.classList.toggle('is-active', value === 'GAME');
+            }
+        }
+        var select = document.getElementById('mediaType');
+        if (select) {
+            select.addEventListener('change', toggleTypePanels);
+        }
+        document.addEventListener('DOMContentLoaded', toggleTypePanels);
+    })();
+</script>
 
 <footer class="site-footer"><div class="shell">MediaShelf · 我的收藏书房</div></footer>
 </body>

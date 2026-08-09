@@ -193,6 +193,13 @@ button { cursor: pointer; }
 .field-error { color: var(--danger); }
 .form-actions { justify-content: flex-end; margin-top: 2px; }
 
+.type-detail-panel { display: none; margin-top: 22px; padding: 22px; border: 1px dashed var(--line); border-radius: 12px; background: rgba(244, 240, 231, .35); }
+.type-detail-panel.is-active { display: block; }
+.type-detail-panel h3 { margin: 0 0 18px; font-family: var(--font-serif); font-size: 1.25rem; }
+.checkbox-field { display: flex; align-items: center; gap: 10px; }
+.checkbox-field input { width: auto; min-height: auto; }
+.checkbox-field label { margin: 0; font-weight: 600; }
+
 .filter-bar {
     display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-bottom: 26px;
     padding: 18px; border: 1px solid rgba(32, 59, 71, .13); border-radius: var(--radius);

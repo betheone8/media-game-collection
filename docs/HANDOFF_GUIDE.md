@@ -76,14 +76,14 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.1 Git 与阶段状态
 
 - 当前分支：`main`。
-- M4 功能提交创建前，本地和 `origin/main` 均为 `616ea2777f9df1ab50eddf02eaaa0426ee6a6582`。
+- M5 功能提交创建前，本地和 `origin/main` 均为 `e5dc8187da23a2918f3d5f83631fc2102b9a5b90`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
-- M0、M1、M2、M3、M4 已完成；M5 至 M9 尚未开始；M10 为暂缓的可选增强。
+- M0 至 M5 已完成；M6 至 M9 尚未开始；M10 为暂缓的可选增强。
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
-- M4 功能提交：`feat: add search filter sort pagination`，具体 SHA 以 `git log` 和 `origin/main` 为准。
+- M5 功能提交：`feat: add type-specific details`，具体 SHA 以 `git log` 和 `origin/main` 为准。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
-- 本轮实现 M4 搜索、筛选、排序与分页，并同步更新全部交接文档。
+- 本轮实现 M5 类型专属详情，并同步更新全部交接文档。
 
 本文件所在提交会晚于上述同步基线。恢复时必须以 `git log` 和 `origin/main` 的实际结果确认最新交接文档提交，不要只依赖这里的 SHA。
 
@@ -100,6 +100,8 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 正常合法表单的公共字段 CRUD；服务端非法输入不再进入 Service。
 - 标题/原始标题关键词搜索，媒体类型与收藏状态组合筛选。
 - 评分、标题、创建/更新时间和完成日期排序，以及分页与查询条件保留。
+- `BookDetail`、`ScreenDetail`、`GameDetail` 三类类型专属详情，与 `CollectionItem` 一对一级联关联（孤儿删除）。
+- 按媒体类型动态显示的表单面板、详情页专属信息展示，以及类型切换时旧详情清除。
 
 ### 4.3 当前代码入口
 
@@ -107,6 +109,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 首页 Controller：`controller/HomeController.java`
 - CRUD Controller：`controller/CollectionItemController.java`
 - 核心实体与枚举：`domain/CollectionItem.java`、`domain/MediaType.java`、`domain/CollectionStatus.java`
+- 类型专属详情：`domain/BookDetail.java`、`domain/ScreenDetail.java`、`domain/GameDetail.java`
 - Repository：`repository/CollectionItemRepository.java`
 - Repository 动态查询：`JpaSpecificationExecutor<CollectionItem>` 与 `CollectionItemService.search(...)`
 - Service 与 404 异常：`service/CollectionItemService.java`、`service/CollectionItemNotFoundException.java`
@@ -115,7 +118,8 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 页面：`templates/index.html`、`templates/items/*.html`、`templates/fragments/header.html`
 - 错误页：`templates/error.html`、`templates/error/400.html`、`templates/error/404.html`、`templates/error/500.html`
 - 样式：`static/css/app.css`
-- 测试：应用上下文、Repository、Service、Controller 和表单校验五个测试类（36 个测试）。
+- 迁移准备脚本：`src/main/resources/db/migration/V5__add_type_detail_tables.sql`
+- 测试：应用上下文、Repository、Service、Controller 和表单校验五个测试类（46 个测试）。
 
 ### 4.4 当前 Web 路由
 
@@ -132,16 +136,16 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.5 数据库与配置
 
 - 当前开发数据库：MySQL 8.4，数据库名 `media_game_collection`。
-- 已有表：`collection_items`。
+- 已有表：`collection_items`、`book_details`、`screen_details`、`game_details`。
 - 当前仍使用 `spring.jpa.hibernate.ddl-auto=update`；Flyway 尚未引入。
 - 不得改为 `drop` 或 `create-drop`，不得清空或重建用户现有数据库。
-- M2、M3 与 M4 没有修改数据库结构。
+- M2、M3、M4 没有修改数据库结构；M5 新增三张详情表，并放置 V5 准备脚本。
 - 当前 Windows 本机在 2026-08-09 直接使用默认 JDBC URL 时出现 `Public Key Retrieval is not allowed`；这属于 KI-005 记录的本机 MySQL 认证环境差异，不是已永久解决的公共配置问题。
 - Flyway、独立测试配置和已有数据库兼容方案属于 M8，但 M5/M6 新增结构时必须提前维护可迁移性。
 
 ### 4.6 最近验证基线
 
-- 2026-08-09 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd test` 的 36 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
+- 2026-08-09 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd test` 的 46 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
 
 ```powershell
 $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
@@ -152,24 +156,26 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection?us
 - 上述 `allowPublicKeyRetrieval=true` 只适用于已确认目标为 `127.0.0.1` 的本机诊断，不得照搬到远程或生产数据库；长期方案见 KI-005。
 - 打包应用连接真实 MySQL 后，首页、列表、新增表单、CSS、创建、详情、编辑、更新、删除和删除后 404 已完成 HTTP 验收；M3 另验证了非法新增/更新的错误回显、404/400 友好页和删除后 404。
 - M4 另验证了关键词搜索、分页条件保留、组合筛选、空态和非法参数 400 页；13 条验收条目已全部删除。
-- Repository 测试事务回滚；M1 至 M4 的 HTTP 验收条目均已删除，没有遗留测试数据。
+- M5 另验证了三类详情的新增/展示/编辑回显和书籍→游戏切换一致性；验收条目已全部删除。
+- Repository 测试事务回滚；M1 至 M5 的 HTTP 验收条目均已删除，没有遗留测试数据。
 - 当前存在 Mockito/Byte Buddy 动态代理警告，但不影响 Java 21 构建。
 - Hibernate 在 `ddl-auto=update` 下可能重复输出 MySQL 枚举 `ALTER TABLE`，属于已知问题。
 
 验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
 
-## 5. 下一开发单元：M5
+## 5. 下一开发单元：M6
 
-只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才开始 M5。
+只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才开始 M6。
 
-M5 范围：
+M6 范围：
 
-- 实现 `BookDetail`、`ScreenDetail`、`GameDetail` 三类专属详情实体与关联。
-- 动态表单和详情展示，处理媒体类型切换时的数据一致性。
-- 新增表结构必须先在 `TECHNICAL_DECISIONS.md` 明确关联拥有方、级联删除和类型切换策略，并复核迁移引入时机。
-- 补充关系与业务测试。
+- 标签管理（创建、重命名、删除）与条目标签关联，并支持按标签筛选。
+- 体验记录时间线（为条目追加/查看体验记录）。
+- 阅读页数、观看集数和游戏进度规则（进度不为负且不超过总量）。
+- 新增表结构继续准备 V6 迁移脚本，并在 M8 统一收敛 Flyway。
+- 补充 Repository、Service 和 Web 测试。
 
-M5 不包含标签、进度、统计、导入导出或 Docker。M5 验收通过并完成文档、测试、提交和推送后，才能进入 M6。
+M6 不包含统计、导入导出或 Docker。M6 验收通过并完成文档、测试、提交和推送后，才能进入 M7。
 
 ## 6. 后续每个里程碑的交接更新清单
 

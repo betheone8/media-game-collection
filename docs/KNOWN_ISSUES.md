@@ -29,12 +29,12 @@
 
 - 状态：`WORKAROUND`
 - 环境：当前开发配置与已有 `media_game_collection` 数据库。
-- 现象：Hibernate 自动更新 `collection_items`，尚无可从空库重建结构的版本化迁移。
+- 现象：Hibernate 自动更新 `collection_items`，并在 M5 创建 `book_details`、`screen_details`、`game_details`；尚无可从空库重建结构的版本化迁移。
 - 预期：所有正式结构变化由 Flyway 管理，稳定配置只校验结构，并可安全兼容已有数据库。
 - 当前判断：`ddl-auto=update` 适合早期开发，但不是最终方案；不得改成 `drop` 或 `create-drop`。
-- 临时处理：每次结构变化记录实际影响，不删除或重建现有数据库。
+- 临时处理：每次结构变化记录实际影响，不删除或重建现有数据库；M5 已在 `src/main/resources/db/migration/V5__add_type_detail_tables.sql` 记录三张详情表的目标结构，但未启用 Flyway。
 - 涉及范围：JPA 映射、数据库配置及后续所有新增表。
-- 下一步：扩展类型专属表前完成结构盘点；M8 前完成安全基线设计，M8 验证空库迁移和已有库兼容。
+- 下一步：M8 启用 Flyway 时，对已有开发库先采用安全基线或兼容策略，避免 V5 与 Hibernate 已建表冲突；随后验证空库迁移和已有库兼容。
 
 ## KI-004：GitHub HTTPS 连接暂时不可用
 

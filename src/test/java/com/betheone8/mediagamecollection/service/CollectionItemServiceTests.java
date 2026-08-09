@@ -1,5 +1,6 @@
 package com.betheone8.mediagamecollection.service;
 
+import com.betheone8.mediagamecollection.domain.BookDetail;
 import com.betheone8.mediagamecollection.domain.CollectionItem;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.MediaType;
@@ -23,6 +24,8 @@ import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -89,6 +92,116 @@ class CollectionItemServiceTests {
         assertEquals(0, captor.getValue().getPageNumber());
         assertEquals("updatedAt", captor.getValue().getSort().getOrderFor("updatedAt").getProperty());
         assertEquals(Sort.Direction.DESC, captor.getValue().getSort().getOrderFor("updatedAt").getDirection());
+    }
+
+    @Test
+    void createsBookItemWithBookDetailFields() {
+        CollectionItemForm form = completeForm("Book title");
+        form.setMediaType(MediaType.BOOK);
+        form.setBookAuthor("J.R.R. Tolkien");
+        form.setBookPublisher("Allen & Unwin");
+        form.setBookIsbn("978-3-16-148410-0");
+        form.setBookPublicationDate(LocalDate.of(1954, 7, 29));
+        form.setBookTotalPages(423);
+        when(repository.save(org.mockito.ArgumentMatchers.any(CollectionItem.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.create(form);
+
+        ArgumentCaptor<CollectionItem> captor = ArgumentCaptor.forClass(CollectionItem.class);
+        verify(repository).save(captor.capture());
+        CollectionItem saved = captor.getValue();
+        assertNotNull(saved.getBookDetail());
+        assertEquals("J.R.R. Tolkien", saved.getBookDetail().getAuthor());
+        assertEquals(Integer.valueOf(423), saved.getBookDetail().getTotalPages());
+        assertNull(saved.getScreenDetail());
+        assertNull(saved.getGameDetail());
+    }
+
+    @Test
+    void createsMovieItemWithScreenDetailFields() {
+        CollectionItemForm form = completeForm("Movie title");
+        form.setMediaType(MediaType.MOVIE);
+        form.setScreenDirector("Christopher Nolan");
+        form.setScreenCast("Cillian Murphy, Emily Blunt");
+        form.setScreenReleaseDate(LocalDate.of(2023, 7, 21));
+        form.setScreenDurationMinutes(180);
+        when(repository.save(org.mockito.ArgumentMatchers.any(CollectionItem.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.create(form);
+
+        ArgumentCaptor<CollectionItem> captor = ArgumentCaptor.forClass(CollectionItem.class);
+        verify(repository).save(captor.capture());
+        CollectionItem saved = captor.getValue();
+        assertNotNull(saved.getScreenDetail());
+        assertEquals("Christopher Nolan", saved.getScreenDetail().getDirector());
+        assertEquals(Integer.valueOf(180), saved.getScreenDetail().getDurationMinutes());
+        assertNull(saved.getBookDetail());
+        assertNull(saved.getGameDetail());
+    }
+
+    @Test
+    void createsGameItemWithGameDetailFields() {
+        CollectionItemForm form = completeForm("Game title");
+        form.setGameDeveloper("FromSoftware");
+        form.setGamePublisher("Bandai Namco");
+        form.setGameReleaseDate(LocalDate.of(2022, 2, 25));
+        form.setGamePlaytimeHours(new BigDecimal("85.5"));
+        form.setGameCompleted(true);
+        form.setGameAllAchievements(false);
+        when(repository.save(org.mockito.ArgumentMatchers.any(CollectionItem.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.create(form);
+
+        ArgumentCaptor<CollectionItem> captor = ArgumentCaptor.forClass(CollectionItem.class);
+        verify(repository).save(captor.capture());
+        CollectionItem saved = captor.getValue();
+        assertNotNull(saved.getGameDetail());
+        assertEquals("FromSoftware", saved.getGameDetail().getDeveloper());
+        assertEquals(new BigDecimal("85.5"), saved.getGameDetail().getPlaytimeHours());
+        assertEquals(Boolean.TRUE, saved.getGameDetail().getCompleted());
+        assertNull(saved.getBookDetail());
+        assertNull(saved.getScreenDetail());
+    }
+
+    @Test
+    void clearsUnrelatedDetailsWhenMediaTypeChanges() {
+        CollectionItem existing = new CollectionItem("Old book", MediaType.BOOK, CollectionStatus.OWNED);
+        BookDetail bookDetail = new BookDetail(existing);
+        bookDetail.setAuthor("Old author");
+        existing.setBookDetail(bookDetail);
+
+        CollectionItemForm form = completeForm("New game");
+        form.setGameDeveloper("FromSoftware");
+        when(repository.findById(8L)).thenReturn(Optional.of(existing));
+        when(repository.save(same(existing))).thenReturn(existing);
+
+        CollectionItem result = service.update(8L, form);
+
+        assertNull(result.getBookDetail());
+        assertNotNull(result.getGameDetail());
+        assertEquals("FromSoftware", result.getGameDetail().getDeveloper());
+    }
+
+    @Test
+    void skipsDetailWhenAllTypeFieldsBlank() {
+        CollectionItemForm form = completeForm("Blank details");
+        form.setMediaType(MediaType.BOOK);
+        form.setBookAuthor("   ");
+        form.setBookPublisher(null);
+        form.setBookIsbn("");
+        form.setBookPublicationDate(null);
+        form.setBookTotalPages(null);
+        when(repository.save(org.mockito.ArgumentMatchers.any(CollectionItem.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.create(form);
+
+        ArgumentCaptor<CollectionItem> captor = ArgumentCaptor.forClass(CollectionItem.class);
+        verify(repository).save(captor.capture());
+        assertNull(captor.getValue().getBookDetail());
     }
 
     @Test

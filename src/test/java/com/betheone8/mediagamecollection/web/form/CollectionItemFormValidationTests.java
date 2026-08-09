@@ -84,6 +84,23 @@ class CollectionItemFormValidationTests {
                 .anyMatch(v -> "完成日期不能早于开始日期".equals(v.getMessage())));
     }
 
+    @Test
+    void rejectsInvalidTypeDetailNumbers() {
+        CollectionItemForm form = validForm();
+        form.setMediaType(MediaType.BOOK);
+        form.setBookTotalPages(0);
+        assertTrue(validator.validate(form).stream()
+                .anyMatch(v -> "总页数至少为 1".equals(v.getMessage())));
+
+        form.setBookTotalPages(320);
+        assertTrue(validator.validate(form).isEmpty());
+
+        form.setMediaType(MediaType.GAME);
+        form.setGamePlaytimeHours(new BigDecimal("-1"));
+        assertTrue(validator.validate(form).stream()
+                .anyMatch(v -> "游玩时长不能为负数".equals(v.getMessage())));
+    }
+
     private static CollectionItemForm validForm() {
         CollectionItemForm form = new CollectionItemForm();
         form.setTitle("Sample item");

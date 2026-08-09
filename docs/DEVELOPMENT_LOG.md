@@ -202,3 +202,28 @@
 
 - M4 已完成差异与敏感信息检查，功能提交与本文档一起创建并推送；Commit ID、远程引用和工作区状态由 Git 核验。
 - 下一个开发单元是 M5：实现 `BookDetail`、`ScreenDetail`、`GameDetail`、动态表单与详情展示，并补充关系与业务测试；新增表结构前先复核迁移引入时机。
+
+### 2026-08-09：M5 类型专属详情
+
+修改内容：
+
+- 新增 `BookDetail`（作者、出版社、ISBN、出版日期、总页数）、`ScreenDetail`（导演、主要创作者、上映/首播日期、片长、总集数）和 `GameDetail`（开发商、发行商、发售日期、游玩时长、是否通关、是否全成就）。
+- `CollectionItem` 与三类详情建立一对一关联：详情表持有 `collection_item_id` 唯一外键，`CollectionItem` 侧使用 `cascade = ALL` 与 `orphanRemoval = true`。
+- `CollectionItemForm` 增加 15 个类型专属可选字段及长度/数值校验；`from(item)` 回填已有详情。
+- `CollectionItemService` 按媒体类型应用对应详情并清除无关详情；全部类型字段留空时不创建详情记录。
+- 表单新增“类型专属信息”面板，按媒体类型显示书籍/影视/游戏字段，并用少量原生 JavaScript 做选择切换增强；详情页按类型展示专属信息。
+- 新增 `src/main/resources/db/migration/V5__add_type_detail_tables.sql` 记录三张详情表的目标结构；当前仍由 Hibernate `ddl-auto=update` 建表，Flyway 收敛按计划在 M8 完成。
+- 新增 Repository 级联/孤儿删除测试 1 个、Service 类型详情测试 5 个、Controller 详情展示/回显测试 3 个和表单数字校验测试 1 个。
+
+验证结果：
+
+- 按 KI-005 记录的本机进程级临时 URL 覆盖执行 `.\mvnw.cmd test` 通过：46 个测试，0 失败、0 错误。
+- 相同覆盖下 `.\mvnw.cmd package` 通过并成功生成可执行 JAR。
+- 真实 HTTP 验收通过：书籍（作者/ISBN/页数）、剧集（导演/主演/集数）、游戏（开发商/游玩时长/通关）均可创建并展示；编辑表单回显类型字段且面板正确激活；书籍条目切换为游戏后展示游戏信息且旧书籍信息消失；验收条目已全部删除，列表无残留。
+- Hibernate 自动创建 `book_details`、`screen_details`、`game_details` 三张表；Repository 测试验证级联保存与类型切换时的孤儿删除。
+- 仅保留 KI-001 和 KI-003 记录的已知警告；KI-003 已补充 M5 新增表与 V5 准备脚本说明。
+
+后续任务：
+
+- M5 已完成差异与敏感信息检查，功能提交与本文档一起创建并推送；Commit ID、远程引用和工作区状态由 Git 核验。
+- 下一个开发单元是 M6：标签管理与关联、按标签筛选、体验记录时间线，以及阅读页数/观看集数/游戏进度规则；新增表结构继续准备 V6 迁移脚本。

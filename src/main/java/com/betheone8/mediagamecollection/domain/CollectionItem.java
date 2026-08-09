@@ -2,6 +2,7 @@ package com.betheone8.mediagamecollection.domain;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.CheckConstraint;
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -9,6 +10,7 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Lob;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
@@ -73,6 +75,15 @@ public class CollectionItem {
 
     @Column(name = "updated_at", nullable = false)
     private LocalDateTime updatedAt;
+
+    @OneToOne(mappedBy = "collectionItem", cascade = CascadeType.ALL, orphanRemoval = true)
+    private BookDetail bookDetail;
+
+    @OneToOne(mappedBy = "collectionItem", cascade = CascadeType.ALL, orphanRemoval = true)
+    private ScreenDetail screenDetail;
+
+    @OneToOne(mappedBy = "collectionItem", cascade = CascadeType.ALL, orphanRemoval = true)
+    private GameDetail gameDetail;
 
     protected CollectionItem() {
     }
@@ -227,5 +238,38 @@ public class CollectionItem {
 
     public LocalDateTime getUpdatedAt() {
         return updatedAt;
+    }
+
+    public BookDetail getBookDetail() {
+        return bookDetail;
+    }
+
+    public void setBookDetail(BookDetail bookDetail) {
+        if (bookDetail != null) {
+            bookDetail.setCollectionItem(this);
+        }
+        this.bookDetail = bookDetail;
+    }
+
+    public ScreenDetail getScreenDetail() {
+        return screenDetail;
+    }
+
+    public void setScreenDetail(ScreenDetail screenDetail) {
+        if (screenDetail != null) {
+            screenDetail.setCollectionItem(this);
+        }
+        this.screenDetail = screenDetail;
+    }
+
+    public GameDetail getGameDetail() {
+        return gameDetail;
+    }
+
+    public void setGameDetail(GameDetail gameDetail) {
+        if (gameDetail != null) {
+            gameDetail.setCollectionItem(this);
+        }
+        this.gameDetail = gameDetail;
     }
 }

@@ -7,6 +7,8 @@ import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -54,6 +56,57 @@ public class CollectionItemForm {
     @Size(max = 10000, message = "个人感想不能超过 10000 个字符")
     private String notes;
 
+    @Size(max = 255, message = "作者不能超过 255 个字符")
+    private String bookAuthor;
+
+    @Size(max = 255, message = "出版社不能超过 255 个字符")
+    private String bookPublisher;
+
+    @Size(max = 32, message = "ISBN 不能超过 32 个字符")
+    private String bookIsbn;
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate bookPublicationDate;
+
+    @Min(value = 1, message = "总页数至少为 1")
+    @Max(value = 1000000, message = "总页数不能超过 1000000")
+    private Integer bookTotalPages;
+
+    @Size(max = 255, message = "导演不能超过 255 个字符")
+    private String screenDirector;
+
+    @Size(max = 1000, message = "主要创作者不能超过 1000 个字符")
+    private String screenCast;
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate screenReleaseDate;
+
+    @Min(value = 1, message = "片长至少为 1 分钟")
+    @Max(value = 100000, message = "片长不能超过 100000 分钟")
+    private Integer screenDurationMinutes;
+
+    @Min(value = 1, message = "总集数至少为 1")
+    @Max(value = 10000, message = "总集数不能超过 10000")
+    private Integer screenTotalEpisodes;
+
+    @Size(max = 255, message = "开发商不能超过 255 个字符")
+    private String gameDeveloper;
+
+    @Size(max = 255, message = "发行商不能超过 255 个字符")
+    private String gamePublisher;
+
+    @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
+    private LocalDate gameReleaseDate;
+
+    @DecimalMin(value = "0.0", message = "游玩时长不能为负数")
+    @DecimalMax(value = "100000.0", message = "游玩时长不能超过 100000 小时")
+    @Digits(integer = 6, fraction = 1, message = "游玩时长最多保留一位小数")
+    private BigDecimal gamePlaytimeHours;
+
+    private Boolean gameCompleted;
+
+    private Boolean gameAllAchievements;
+
     public static CollectionItemForm from(CollectionItem item) {
         CollectionItemForm form = new CollectionItemForm();
         form.setTitle(item.getTitle());
@@ -67,6 +120,28 @@ public class CollectionItemForm {
         form.setStartDate(item.getStartDate());
         form.setFinishDate(item.getFinishDate());
         form.setNotes(item.getNotes());
+        if (item.getBookDetail() != null) {
+            form.setBookAuthor(item.getBookDetail().getAuthor());
+            form.setBookPublisher(item.getBookDetail().getPublisher());
+            form.setBookIsbn(item.getBookDetail().getIsbn());
+            form.setBookPublicationDate(item.getBookDetail().getPublicationDate());
+            form.setBookTotalPages(item.getBookDetail().getTotalPages());
+        }
+        if (item.getScreenDetail() != null) {
+            form.setScreenDirector(item.getScreenDetail().getDirector());
+            form.setScreenCast(item.getScreenDetail().getCast());
+            form.setScreenReleaseDate(item.getScreenDetail().getReleaseDate());
+            form.setScreenDurationMinutes(item.getScreenDetail().getDurationMinutes());
+            form.setScreenTotalEpisodes(item.getScreenDetail().getTotalEpisodes());
+        }
+        if (item.getGameDetail() != null) {
+            form.setGameDeveloper(item.getGameDetail().getDeveloper());
+            form.setGamePublisher(item.getGameDetail().getPublisher());
+            form.setGameReleaseDate(item.getGameDetail().getReleaseDate());
+            form.setGamePlaytimeHours(item.getGameDetail().getPlaytimeHours());
+            form.setGameCompleted(item.getGameDetail().getCompleted());
+            form.setGameAllAchievements(item.getGameDetail().getAllAchievements());
+        }
         return form;
     }
 
@@ -156,6 +231,134 @@ public class CollectionItemForm {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    public String getBookAuthor() {
+        return bookAuthor;
+    }
+
+    public void setBookAuthor(String bookAuthor) {
+        this.bookAuthor = bookAuthor;
+    }
+
+    public String getBookPublisher() {
+        return bookPublisher;
+    }
+
+    public void setBookPublisher(String bookPublisher) {
+        this.bookPublisher = bookPublisher;
+    }
+
+    public String getBookIsbn() {
+        return bookIsbn;
+    }
+
+    public void setBookIsbn(String bookIsbn) {
+        this.bookIsbn = bookIsbn;
+    }
+
+    public LocalDate getBookPublicationDate() {
+        return bookPublicationDate;
+    }
+
+    public void setBookPublicationDate(LocalDate bookPublicationDate) {
+        this.bookPublicationDate = bookPublicationDate;
+    }
+
+    public Integer getBookTotalPages() {
+        return bookTotalPages;
+    }
+
+    public void setBookTotalPages(Integer bookTotalPages) {
+        this.bookTotalPages = bookTotalPages;
+    }
+
+    public String getScreenDirector() {
+        return screenDirector;
+    }
+
+    public void setScreenDirector(String screenDirector) {
+        this.screenDirector = screenDirector;
+    }
+
+    public String getScreenCast() {
+        return screenCast;
+    }
+
+    public void setScreenCast(String screenCast) {
+        this.screenCast = screenCast;
+    }
+
+    public LocalDate getScreenReleaseDate() {
+        return screenReleaseDate;
+    }
+
+    public void setScreenReleaseDate(LocalDate screenReleaseDate) {
+        this.screenReleaseDate = screenReleaseDate;
+    }
+
+    public Integer getScreenDurationMinutes() {
+        return screenDurationMinutes;
+    }
+
+    public void setScreenDurationMinutes(Integer screenDurationMinutes) {
+        this.screenDurationMinutes = screenDurationMinutes;
+    }
+
+    public Integer getScreenTotalEpisodes() {
+        return screenTotalEpisodes;
+    }
+
+    public void setScreenTotalEpisodes(Integer screenTotalEpisodes) {
+        this.screenTotalEpisodes = screenTotalEpisodes;
+    }
+
+    public String getGameDeveloper() {
+        return gameDeveloper;
+    }
+
+    public void setGameDeveloper(String gameDeveloper) {
+        this.gameDeveloper = gameDeveloper;
+    }
+
+    public String getGamePublisher() {
+        return gamePublisher;
+    }
+
+    public void setGamePublisher(String gamePublisher) {
+        this.gamePublisher = gamePublisher;
+    }
+
+    public LocalDate getGameReleaseDate() {
+        return gameReleaseDate;
+    }
+
+    public void setGameReleaseDate(LocalDate gameReleaseDate) {
+        this.gameReleaseDate = gameReleaseDate;
+    }
+
+    public BigDecimal getGamePlaytimeHours() {
+        return gamePlaytimeHours;
+    }
+
+    public void setGamePlaytimeHours(BigDecimal gamePlaytimeHours) {
+        this.gamePlaytimeHours = gamePlaytimeHours;
+    }
+
+    public Boolean getGameCompleted() {
+        return gameCompleted;
+    }
+
+    public void setGameCompleted(Boolean gameCompleted) {
+        this.gameCompleted = gameCompleted;
+    }
+
+    public Boolean getGameAllAchievements() {
+        return gameAllAchievements;
+    }
+
+    public void setGameAllAchievements(Boolean gameAllAchievements) {
+        this.gameAllAchievements = gameAllAchievements;
     }
 
     @AssertTrue(message = "完成日期不能早于开始日期")

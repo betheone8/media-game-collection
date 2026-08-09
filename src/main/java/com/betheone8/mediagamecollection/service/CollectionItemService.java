@@ -1,8 +1,11 @@
 package com.betheone8.mediagamecollection.service;
 
+import com.betheone8.mediagamecollection.domain.BookDetail;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.CollectionItem;
+import com.betheone8.mediagamecollection.domain.GameDetail;
 import com.betheone8.mediagamecollection.domain.MediaType;
+import com.betheone8.mediagamecollection.domain.ScreenDetail;
 import com.betheone8.mediagamecollection.repository.CollectionItemRepository;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import jakarta.persistence.criteria.Predicate;
@@ -65,6 +68,7 @@ public class CollectionItemService {
                 form.getCollectionStatus()
         );
         applyEditableFields(item, form);
+        applyTypeDetails(item, form);
         return repository.save(item);
     }
 
@@ -77,6 +81,7 @@ public class CollectionItemService {
         item.setMediaType(form.getMediaType());
         item.setCollectionStatus(form.getCollectionStatus());
         applyEditableFields(item, form);
+        applyTypeDetails(item, form);
         return repository.save(item);
     }
 
@@ -114,6 +119,90 @@ public class CollectionItemService {
                 && form.getFinishDate().isBefore(form.getStartDate())) {
             throw new IllegalArgumentException("finishDate must not be before startDate");
         }
+    }
+
+    private static void applyTypeDetails(CollectionItem item, CollectionItemForm form) {
+        switch (form.getMediaType()) {
+            case BOOK -> applyBookDetail(item, form);
+            case MOVIE, SERIES -> applyScreenDetail(item, form);
+            case GAME -> applyGameDetail(item, form);
+            default -> throw new IllegalArgumentException("unsupported mediaType");
+        }
+    }
+
+    private static void applyBookDetail(CollectionItem item, CollectionItemForm form) {
+        item.setScreenDetail(null);
+        item.setGameDetail(null);
+        if (isBlank(form.getBookAuthor())
+                && isBlank(form.getBookPublisher())
+                && isBlank(form.getBookIsbn())
+                && form.getBookPublicationDate() == null
+                && form.getBookTotalPages() == null) {
+            item.setBookDetail(null);
+            return;
+        }
+        BookDetail detail = item.getBookDetail();
+        if (detail == null) {
+            detail = new BookDetail(item);
+            item.setBookDetail(detail);
+        }
+        detail.setAuthor(optional(form.getBookAuthor()));
+        detail.setPublisher(optional(form.getBookPublisher()));
+        detail.setIsbn(optional(form.getBookIsbn()));
+        detail.setPublicationDate(form.getBookPublicationDate());
+        detail.setTotalPages(form.getBookTotalPages());
+    }
+
+    private static void applyScreenDetail(CollectionItem item, CollectionItemForm form) {
+        item.setBookDetail(null);
+        item.setGameDetail(null);
+        if (isBlank(form.getScreenDirector())
+                && isBlank(form.getScreenCast())
+                && form.getScreenReleaseDate() == null
+                && form.getScreenDurationMinutes() == null
+                && form.getScreenTotalEpisodes() == null) {
+            item.setScreenDetail(null);
+            return;
+        }
+        ScreenDetail detail = item.getScreenDetail();
+        if (detail == null) {
+            detail = new ScreenDetail(item);
+            item.setScreenDetail(detail);
+        }
+        detail.setDirector(optional(form.getScreenDirector()));
+        detail.setCast(optional(form.getScreenCast()));
+        detail.setReleaseDate(form.getScreenReleaseDate());
+        detail.setDurationMinutes(form.getScreenDurationMinutes());
+        detail.setTotalEpisodes(form.getScreenTotalEpisodes());
+    }
+
+    private static void applyGameDetail(CollectionItem item, CollectionItemForm form) {
+        item.setBookDetail(null);
+        item.setScreenDetail(null);
+        if (isBlank(form.getGameDeveloper())
+                && isBlank(form.getGamePublisher())
+                && form.getGameReleaseDate() == null
+                && form.getGamePlaytimeHours() == null
+                && !Boolean.TRUE.equals(form.getGameCompleted())
+                && !Boolean.TRUE.equals(form.getGameAllAchievements())) {
+            item.setGameDetail(null);
+            return;
+        }
+        GameDetail detail = item.getGameDetail();
+        if (detail == null) {
+            detail = new GameDetail(item);
+            item.setGameDetail(detail);
+        }
+        detail.setDeveloper(optional(form.getGameDeveloper()));
+        detail.setPublisher(optional(form.getGamePublisher()));
+        detail.setReleaseDate(form.getGameReleaseDate());
+        detail.setPlaytimeHours(form.getGamePlaytimeHours());
+        detail.setCompleted(form.getGameCompleted());
+        detail.setAllAchievements(form.getGameAllAchievements());
+    }
+
+    private static boolean isBlank(String value) {
+        return value == null || value.isBlank();
     }
 
     private static Specification<CollectionItem> toSpecification(

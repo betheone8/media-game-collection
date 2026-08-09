@@ -1,7 +1,9 @@
 package com.betheone8.mediagamecollection.repository;
 
+import com.betheone8.mediagamecollection.domain.BookDetail;
 import com.betheone8.mediagamecollection.domain.CollectionItem;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
+import com.betheone8.mediagamecollection.domain.GameDetail;
 import com.betheone8.mediagamecollection.domain.MediaType;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
@@ -23,6 +25,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -159,5 +162,45 @@ class CollectionItemRepositoryTests {
 
         assertEquals(0, page.getNumberOfElements());
         assertTrue(page.isEmpty());
+    }
+
+    @Test
+    void persistsAndRemovesTypeDetailsWithItem() {
+        CollectionItem book = new CollectionItem("Book with details", MediaType.BOOK, CollectionStatus.OWNED);
+        BookDetail bookDetail = new BookDetail(book);
+        bookDetail.setAuthor("J.R.R. Tolkien");
+        bookDetail.setPublisher("Allen & Unwin");
+        bookDetail.setIsbn("978-3-16-148410-0");
+        bookDetail.setPublicationDate(LocalDate.of(1954, 7, 29));
+        bookDetail.setTotalPages(423);
+        book.setBookDetail(bookDetail);
+
+        CollectionItem saved = repository.saveAndFlush(book);
+        entityManager.clear();
+
+        CollectionItem reloaded = repository.findById(saved.getId()).orElseThrow();
+
+        assertNotNull(reloaded.getBookDetail());
+        assertEquals("J.R.R. Tolkien", reloaded.getBookDetail().getAuthor());
+        assertEquals(Integer.valueOf(423), reloaded.getBookDetail().getTotalPages());
+        assertNull(reloaded.getScreenDetail());
+        assertNull(reloaded.getGameDetail());
+
+        reloaded.setMediaType(MediaType.GAME);
+        GameDetail gameDetail = new GameDetail(reloaded);
+        gameDetail.setDeveloper("FromSoftware");
+        gameDetail.setPublisher("Bandai Namco");
+        gameDetail.setCompleted(true);
+        reloaded.setGameDetail(gameDetail);
+        reloaded.setBookDetail(null);
+        repository.saveAndFlush(reloaded);
+        entityManager.clear();
+
+        CollectionItem switched = repository.findById(saved.getId()).orElseThrow();
+
+        assertNull(switched.getBookDetail());
+        assertNotNull(switched.getGameDetail());
+        assertEquals("FromSoftware", switched.getGameDetail().getDeveloper());
+        assertEquals(Boolean.TRUE, switched.getGameDetail().getCompleted());
     }
 }

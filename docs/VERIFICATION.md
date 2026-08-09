@@ -5,10 +5,10 @@
 ## 最近一次完整自动验证
 
 - 日期：2026-08-09
-- 对应阶段：M4 搜索、筛选、排序与分页；本轮新增 Specification 动态查询、Service 分页、筛选表单和分页导航
+- 对应阶段：M5 类型专属详情；本轮新增三类详情实体、一对一关联、动态表单和详情展示
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
-- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL 覆盖执行 `.\mvnw.cmd test`：通过，36 个测试，0 失败、0 错误
-- 使用相同的进程级临时 URL 覆盖执行 `.\mvnw.cmd package`：通过，36 个测试全部通过并成功生成可执行 JAR
+- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL 覆盖执行 `.\mvnw.cmd test`：通过，46 个测试，0 失败、0 错误
+- 使用相同的进程级临时 URL 覆盖执行 `.\mvnw.cmd package`：通过，46 个测试全部通过并成功生成可执行 JAR
 - 仓库中的 `application.properties` 未修改，仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL 和真实密码均未写入文件
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
@@ -24,7 +24,8 @@
 | V-011 | 表单 Bean Validation 与跨字段规则 | `CollectionItemFormValidationTests`（5 个测试） | 通过 |
 | V-012 | 400/404/500 友好错误页 | `CollectionItemControllerTests` 错误页断言及真实 HTTP 404/400 | 通过 |
 | V-006 | 搜索、筛选、排序与分页 | `CollectionItemRepositoryTests`（3 个新增）、`CollectionItemServiceTests`（2 个新增）、`CollectionItemControllerTests`（4 个新增）及真实 HTTP 分页 | 通过 |
-| V-007 | 类型详情、标签、进度与体验记录 | M5/M6 测试 | 未开始 |
+| V-007 | 标签、进度与体验记录 | M6 测试 | 未开始 |
+| V-013 | 类型专属详情持久化、切换与展示 | `CollectionItemRepositoryTests`（级联/孤儿删除）、`CollectionItemServiceTests`（5 个新增）、`CollectionItemControllerTests`（3 个新增）及真实 HTTP | 通过 |
 | V-008 | 仪表盘和统计聚合 | M7 查询与页面测试 | 未开始 |
 | V-009 | Flyway 空库与已有库兼容 | M8 迁移测试 | 未开始 |
 | V-010 | JSON/CSV 往返和 Docker | M9 集成验证 | 未开始 |
@@ -36,6 +37,8 @@
 - M2 使用打包 JAR 和真实 MySQL 验证 `GET /`、`GET /items`、`GET /items/new`、CSS、创建、详情、编辑、更新、删除以及删除后 404；最终列表不再包含验收条目。
 - M3 使用打包 JAR 和真实 MySQL 验证：非法新增/更新返回 200 且保留输入并显示错误汇总；合法新增重定向到详情；不存在条目返回 404 友好页；畸形 ID 返回 400 友好页；删除后详情 404；验收条目已删除，列表无残留。
 - M4 使用打包 JAR 和真实 MySQL 验证：创建 13 条临时条目后，关键词搜索返回结果并显示分页，第 2 页保留关键词与排序；类型/状态组合筛选生效；无结果显示空态与清除条件；非法枚举和非法页码返回 400 友好页；验收后 13 条全部删除。
+- M5 使用打包 JAR 和真实 MySQL 验证：书籍、剧集、游戏三类详情均可创建并展示；编辑表单回显类型专属字段且面板正确激活；书籍切换为游戏后游戏信息展示且旧书籍信息消失；验收条目已全部删除。
+- Hibernate 已创建 `book_details`、`screen_details`、`game_details`；Repository 测试验证级联保存与类型切换孤儿删除；目标结构准备脚本位于 `src/main/resources/db/migration/V5__add_type_detail_tables.sql`。
 - 2026-08-09 的交接检查点在当前本机需要 KI-005 记录的进程级 URL 覆盖才能运行数据库相关测试；这证明代码在该连接方式下仍通过，但不等于默认公共配置已经解决不同 MySQL 认证环境的兼容性。
 - 第一次运行脚本在 HTTP 业务操作前因 PowerShell 保留变量名停止；第二次因 Servlet URL 重写格式的过严断言在创建后停止。两个应用进程均已停止，遗留的 ID 12 条目随后通过删除接口清理，最终兼容 URL 重写的完整验收通过。
 - `collection_items` 当前由 Hibernate `ddl-auto=update` 建立；Flyway 尚未引入，见 [KI-003](KNOWN_ISSUES.md#ki-003数据库结构仍由-ddl-autoupdate-管理)。
@@ -43,8 +46,8 @@
 
 ## 第一版验收状态
 
-- 已验证：基础工程、MySQL 安全配置、M1 持久化模型、M2 公共字段 CRUD 页面流程、M3 服务端校验与错误处理，以及 M4 搜索、筛选、排序与分页。
-- 尚未验证：M5 至 M9 的类型详情、标签与体验记录、统计、迁移、导入导出和 Docker。
+- 已验证：基础工程、MySQL 安全配置、M1 持久化模型、M2 公共字段 CRUD 页面流程、M3 服务端校验与错误处理、M4 搜索筛选分页，以及 M5 类型专属详情。
+- 尚未验证：M6 至 M9 的标签与体验记录、统计、迁移、导入导出和 Docker。
 - 必须由用户参与的最终验收：主要中文页面的浏览器观感和实际使用流程。
 
 ## 更新规则

@@ -1,5 +1,6 @@
 package com.betheone8.mediagamecollection.controller;
 
+import com.betheone8.mediagamecollection.domain.BookDetail;
 import com.betheone8.mediagamecollection.domain.CollectionItem;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.MediaType;
@@ -127,6 +128,29 @@ class CollectionItemControllerTests {
     }
 
     @Test
+    void createsBookItemWithTypeDetails() throws Exception {
+        CollectionItem created = mock(CollectionItem.class);
+        when(created.getId()).thenReturn(31L);
+        when(service.create(any(CollectionItemForm.class))).thenReturn(created);
+
+        mockMvc.perform(post("/items")
+                        .param("title", "A book")
+                        .param("mediaType", "BOOK")
+                        .param("collectionStatus", "COMPLETED")
+                        .param("bookAuthor", "J.R.R. Tolkien")
+                        .param("bookIsbn", "978-3-16-148410-0")
+                        .param("bookTotalPages", "423"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/items/31"));
+
+        verify(service).create(org.mockito.ArgumentMatchers.argThat(form ->
+                "A book".equals(form.getTitle())
+                        && "J.R.R. Tolkien".equals(form.getBookAuthor())
+                        && Integer.valueOf(423).equals(form.getBookTotalPages())
+        ));
+    }
+
+    @Test
     void showsItemDetail() throws Exception {
         CollectionItem item = new CollectionItem("A movie", MediaType.MOVIE, CollectionStatus.OWNED);
         when(service.getById(22L)).thenReturn(item);
@@ -135,6 +159,23 @@ class CollectionItemControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("items/detail"))
                 .andExpect(model().attribute("item", sameInstance(item)));
+    }
+
+    @Test
+    void showsBookDetailOnItemDetailPage() throws Exception {
+        CollectionItem item = new CollectionItem("A book", MediaType.BOOK, CollectionStatus.COMPLETED);
+        BookDetail detail = new BookDetail(item);
+        detail.setAuthor("J.R.R. Tolkien");
+        detail.setPublisher("Allen & Unwin");
+        detail.setTotalPages(423);
+        item.setBookDetail(detail);
+        when(service.getById(22L)).thenReturn(item);
+
+        mockMvc.perform(get("/items/22"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/detail"))
+                .andExpect(content().string(containsString("J.R.R. Tolkien")))
+                .andExpect(content().string(containsString("423")));
     }
 
     @Test
@@ -149,6 +190,23 @@ class CollectionItemControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("items/form"))
                 .andExpect(model().attribute("itemForm", sameInstance(form)));
+    }
+
+    @Test
+    void showsPopulatedBookDetailForm() throws Exception {
+        CollectionItemForm form = new CollectionItemForm();
+        form.setTitle("Edit book");
+        form.setMediaType(MediaType.BOOK);
+        form.setCollectionStatus(CollectionStatus.COMPLETED);
+        form.setBookAuthor("Ursula K. Le Guin");
+        form.setBookTotalPages(320);
+        when(service.getForm(23L)).thenReturn(form);
+
+        mockMvc.perform(get("/items/23/edit"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/form"))
+                .andExpect(content().string(containsString("Ursula K. Le Guin")))
+                .andExpect(content().string(containsString("book-detail-panel")));
     }
 
     @Test
