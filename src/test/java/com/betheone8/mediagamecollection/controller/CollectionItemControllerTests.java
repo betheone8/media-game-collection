@@ -14,9 +14,13 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
 
+import static org.hamcrest.Matchers.equalTo;
+import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.sameInstance;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -124,6 +128,53 @@ class CollectionItemControllerTests {
     }
 
     @Test
+    void rejectsInvalidCreateFormAndKeepsEnteredValues() throws Exception {
+        mockMvc.perform(post("/items")
+                        .param("title", "   ")
+                        .param("mediaType", "MOVIE")
+                        .param("collectionStatus", "COMPLETED")
+                        .param("rating", "10.55")
+                        .param("coverUrl", "not-a-valid-url")
+                        .param("description", "keep me"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/form"))
+                .andExpect(model().attributeHasFieldErrors("itemForm", "title", "rating", "coverUrl"))
+                .andExpect(model().attribute("itemForm", hasProperty("description", equalTo("keep me"))));
+
+        verify(service, never()).create(any(CollectionItemForm.class));
+    }
+
+    @Test
+    void rejectsFinishDateBeforeStartDateWithGlobalError() throws Exception {
+        mockMvc.perform(post("/items")
+                        .param("title", "Valid title")
+                        .param("mediaType", "BOOK")
+                        .param("collectionStatus", "COMPLETED")
+                        .param("startDate", "2026-03-10")
+                        .param("finishDate", "2026-03-09"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/form"))
+                .andExpect(model().attributeHasFieldErrorCode("itemForm", "dateRangeValid", "AssertTrue"));
+
+        verify(service, never()).create(any(CollectionItemForm.class));
+    }
+
+    @Test
+    void rejectsInvalidUpdateFormAndKeepsEnteredValues() throws Exception {
+        mockMvc.perform(post("/items/24")
+                        .param("title", "")
+                        .param("mediaType", "SERIES")
+                        .param("collectionStatus", "WISHLIST")
+                        .param("notes", "keep me"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/form"))
+                .andExpect(model().attributeHasFieldErrors("itemForm", "title"))
+                .andExpect(model().attribute("itemForm", hasProperty("notes", equalTo("keep me"))));
+
+        verify(service, never()).update(anyLong(), any(CollectionItemForm.class));
+    }
+
+    @Test
     void deletesItemAndRedirectsToList() throws Exception {
         mockMvc.perform(post("/items/25/delete"))
                 .andExpect(status().is3xxRedirection())
@@ -137,6 +188,14 @@ class CollectionItemControllerTests {
         when(service.getById(404L)).thenThrow(new CollectionItemNotFoundException(404L));
 
         mockMvc.perform(get("/items/404"))
-                .andExpect(status().isNotFound());
+                .andExpect(status().isNotFound())
+                .andExpect(view().name("error/404"));
+    }
+
+    @Test
+    void returnsFriendlyBadRequestPageForMalformedId() throws Exception {
+        mockMvc.perform(get("/items/not-a-number"))
+                .andExpect(status().isBadRequest())
+                .andExpect(view().name("error/400"));
     }
 }

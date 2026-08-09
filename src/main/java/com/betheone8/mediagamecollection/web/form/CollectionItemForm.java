@@ -3,6 +3,14 @@ package com.betheone8.mediagamecollection.web.form;
 import com.betheone8.mediagamecollection.domain.CollectionItem;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.MediaType;
+import jakarta.validation.constraints.AssertTrue;
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import org.hibernate.validator.constraints.URL;
 import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
@@ -10,19 +18,40 @@ import java.time.LocalDate;
 
 public class CollectionItemForm {
 
+    @NotBlank(message = "标题不能为空")
+    @Size(max = 255, message = "标题不能超过 255 个字符")
     private String title;
+
+    @Size(max = 255, message = "原始标题不能超过 255 个字符")
     private String originalTitle;
+
+    @NotNull(message = "请选择媒体类型")
     private MediaType mediaType;
+
+    @NotNull(message = "请选择收藏状态")
     private CollectionStatus collectionStatus;
+
+    @Size(max = 1000, message = "封面 URL 不能超过 1000 个字符")
+    @URL(message = "封面 URL 格式不正确")
     private String coverUrl;
+
+    @Size(max = 10000, message = "作品简介不能超过 10000 个字符")
     private String description;
+
+    @DecimalMin(value = "0.0", message = "评分不能低于 0.0")
+    @DecimalMax(value = "10.0", message = "评分不能高于 10.0")
+    @Digits(integer = 2, fraction = 1, message = "评分最多保留一位小数")
     private BigDecimal rating;
+
+    @Size(max = 255, message = "平台信息不能超过 255 个字符")
     private String platform;
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate startDate;
 
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
     private LocalDate finishDate;
+
+    @Size(max = 10000, message = "个人感想不能超过 10000 个字符")
     private String notes;
 
     public static CollectionItemForm from(CollectionItem item) {
@@ -127,5 +156,10 @@ public class CollectionItemForm {
 
     public void setNotes(String notes) {
         this.notes = notes;
+    }
+
+    @AssertTrue(message = "完成日期不能早于开始日期")
+    public boolean isDateRangeValid() {
+        return finishDate == null || startDate == null || !finishDate.isBefore(startDate);
     }
 }

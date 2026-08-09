@@ -24,8 +24,8 @@
         <div class="form-alert" role="alert" th:if="${#fields.hasAnyErrors()}">
             <strong>请检查表单中的内容</strong>
             <p>有些信息还不完整或格式不正确，修改后再保存。</p>
-            <ul th:if="${#fields.hasGlobalErrors()}">
-                <li th:each="error : ${#fields.globalErrors()}" th:text="${error.defaultMessage}">表单错误</li>
+            <ul>
+                <li th:each="error : ${#fields.allErrors()}" th:text="${error}">表单错误</li>
             </ul>
         </div>
 
@@ -110,6 +110,7 @@
                     <input id="finishDate" type="date" th:field="*{finishDate}"
                            th:classappend="${#fields.hasErrors('finishDate')} ? 'is-invalid' : ''">
                     <p class="field-error" th:if="${#fields.hasErrors('finishDate')}" th:errors="*{finishDate}">完成日期不正确</p>
+                    <p class="field-error" th:if="${#fields.hasErrors('dateRangeValid')}" th:errors="*{dateRangeValid}">完成日期不能早于开始日期</p>
                 </div>
                 <div class="field field-wide">
                     <label for="notes">个人感想</label>

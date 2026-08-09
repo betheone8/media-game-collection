@@ -5,8 +5,10 @@ import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.MediaType;
 import com.betheone8.mediagamecollection.service.CollectionItemService;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
+import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -38,9 +40,15 @@ public class CollectionItemController {
 
     @PostMapping
     public String create(
-            @ModelAttribute("itemForm") CollectionItemForm form,
+            @Valid @ModelAttribute("itemForm") CollectionItemForm form,
+            BindingResult bindingResult,
+            Model model,
             RedirectAttributes redirectAttributes
     ) {
+        if (bindingResult.hasErrors()) {
+            prepareForm(model, form, "新增收藏", "/items");
+            return "items/form";
+        }
         CollectionItem created = service.create(form);
         redirectAttributes.addFlashAttribute("successMessage", "收藏条目已新增");
         return "redirect:/items/" + created.getId();
@@ -61,9 +69,15 @@ public class CollectionItemController {
     @PostMapping("/{id}")
     public String update(
             @PathVariable Long id,
-            @ModelAttribute("itemForm") CollectionItemForm form,
+            @Valid @ModelAttribute("itemForm") CollectionItemForm form,
+            BindingResult bindingResult,
+            Model model,
             RedirectAttributes redirectAttributes
     ) {
+        if (bindingResult.hasErrors()) {
+            prepareForm(model, form, "编辑收藏", "/items/" + id);
+            return "items/form";
+        }
         service.update(id, form);
         redirectAttributes.addFlashAttribute("successMessage", "收藏条目已更新");
         return "redirect:/items/" + id;

@@ -35,6 +35,7 @@ public class CollectionItemService {
 
     @Transactional
     public CollectionItem create(CollectionItemForm form) {
+        requireValidDateRange(form);
         CollectionItem item = new CollectionItem(
                 required(form.getTitle()),
                 form.getMediaType(),
@@ -46,6 +47,7 @@ public class CollectionItemService {
 
     @Transactional
     public CollectionItem update(Long id, CollectionItemForm form) {
+        requireValidDateRange(form);
         CollectionItem item = repository.findById(id)
                 .orElseThrow(() -> new CollectionItemNotFoundException(id));
         item.setTitle(required(form.getTitle()));
@@ -82,5 +84,12 @@ public class CollectionItemService {
             return null;
         }
         return value.trim();
+    }
+
+    private static void requireValidDateRange(CollectionItemForm form) {
+        if (form.getStartDate() != null && form.getFinishDate() != null
+                && form.getFinishDate().isBefore(form.getStartDate())) {
+            throw new IllegalArgumentException("finishDate must not be before startDate");
+        }
     }
 }

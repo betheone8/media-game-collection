@@ -193,6 +193,16 @@ button { cursor: pointer; }
 .field-error { color: var(--danger); }
 .form-actions { justify-content: flex-end; margin-top: 2px; }
 
+.error-page { display: grid; place-items: center; }
+.error-card {
+    max-width: 620px; padding: 48px 34px; text-align: center;
+    border: 1px solid rgba(32, 59, 71, .13); border-radius: var(--radius);
+    background: rgba(255, 253, 248, .78); box-shadow: var(--shadow);
+}
+.error-card h1 { margin: 0; font-family: var(--font-serif); font-size: clamp(2rem, 5vw, 3.4rem); }
+.error-card p { margin: 12px 0 26px; color: var(--muted); }
+.error-card .button { margin-inline: 4px; }
+
 .site-footer { padding-block: 25px; border-top: 1px solid rgba(32, 59, 71, .1); color: var(--muted); font-size: .8rem; text-align: center; }
 
 @media (max-width: 940px) {

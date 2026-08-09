@@ -151,3 +151,30 @@
 - 本日志所在文档提交创建后应通过普通快进推送同步到 `origin/main`；具体 Commit ID、远程引用和工作区状态由 Git 核验，不用递归文档提交记录自身 SHA。
 - 新平台接手时先使用 `HANDOFF_GUIDE.md` 中的只读提示词恢复上下文。
 - 用户明确恢复开发后，再从 M3 校验与异常处理开始；不得在本轮继续业务开发。
+
+### 2026-08-09：M3 校验与异常处理
+
+修改内容：
+
+- 在 `pom.xml` 引入 `spring-boot-starter-validation`。
+- 为 `CollectionItemForm` 添加 `@NotBlank`、`@Size`、`@NotNull`、`@URL`、`@DecimalMin/Max`、`@Digits` 和跨字段 `@AssertTrue`（完成日期不能早于开始日期）。
+- Controller 的创建与更新方法改为 `@Valid` + `BindingResult`，校验失败时保留已填输入并重渲染表单。
+- 表单页顶部用 `#fields.allErrors()` 汇总全部错误，并在完成日期字段下展示跨字段错误。
+- 新增 `GlobalExceptionHandler`，统一处理 404、参数类型错误、静态资源缺失和未预期异常，返回 400/404/500 友好错误页。
+- 新增 `error/400.html`、`error/404.html`、`error/500.html` 和兜底 `error.html`，并补充错误页样式。
+- `CollectionItemService` 在创建和更新前对完成日期早于开始日期做防御性复核。
+- 新增 `CollectionItemFormValidationTests`（5 个测试）；Controller 测试新增错误回显、跨字段错误、畸形 ID 400 和 404 视图断言（新增 4 个测试）；Service 测试新增 2 个日期规则测试。
+- 本阶段未修改数据库表、列或约束，也未实现搜索、分页或类型专属模型。
+
+验证结果：
+
+- 按 KI-005 记录的本机进程级临时 URL 覆盖执行 `.\mvnw.cmd test` 通过：28 个测试，0 失败、0 错误。
+- 相同覆盖下 `.\mvnw.cmd package` 通过并成功生成可执行 JAR。
+- 真实 HTTP 验收通过：新增表单 200；非法新增 200 且保留输入并显示错误汇总；合法新增重定向到详情；详情 200；不存在条目 404 友好页；畸形 ID 400 友好页；非法更新 200 且保留输入；删除后详情 404；列表无验收残留。
+- 验收条目已删除；`collection_items` 未新增残留数据。
+- 仅保留 KI-001 记录的 Mockito/Byte Buddy 警告和 KI-003 记录的 Hibernate 枚举重复 DDL 输出。
+
+后续任务：
+
+- M3 已完成差异与敏感信息检查，功能提交与本文档一起创建并推送；Commit ID、远程引用和工作区状态由 Git 核验。
+- 下一个开发单元是 M4：标题与创作者关键词搜索、类型/状态筛选、排序、分页和条件保留，并补充 Repository、Service、Web 测试。

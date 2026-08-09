@@ -1,0 +1,94 @@
+package com.betheone8.mediagamecollection.web.form;
+
+import com.betheone8.mediagamecollection.domain.CollectionStatus;
+import com.betheone8.mediagamecollection.domain.MediaType;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class CollectionItemFormValidationTests {
+
+    private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
+
+    @Test
+    void acceptsCompleteValidForm() {
+        assertTrue(validator.validate(validForm()).isEmpty());
+    }
+
+    @Test
+    void rejectsBlankTitleAndMissingRequiredEnums() {
+        CollectionItemForm form = validForm();
+        form.setTitle("   ");
+        form.setMediaType(null);
+        form.setCollectionStatus(null);
+
+        Set<ConstraintViolation<CollectionItemForm>> violations = validator.validate(form);
+
+        assertEquals(3, violations.size());
+        assertTrue(violations.stream().anyMatch(v -> "标题不能为空".equals(v.getMessage())));
+        assertTrue(violations.stream().anyMatch(v -> "请选择媒体类型".equals(v.getMessage())));
+        assertTrue(violations.stream().anyMatch(v -> "请选择收藏状态".equals(v.getMessage())));
+    }
+
+    @Test
+    void rejectsRatingsOutsideRangeOrWithTooManyDecimalPlaces() {
+        CollectionItemForm form = validForm();
+        form.setRating(new BigDecimal("10.55"));
+        assertTrue(validator.validate(form).stream()
+                .anyMatch(v -> "评分最多保留一位小数".equals(v.getMessage())));
+
+        form.setRating(new BigDecimal("9.5"));
+        assertTrue(validator.validate(form).isEmpty());
+
+        form.setRating(new BigDecimal("10.0"));
+        assertTrue(validator.validate(form).isEmpty());
+
+        form.setRating(new BigDecimal("-0.1"));
+        assertTrue(validator.validate(form).stream()
+                .anyMatch(v -> "评分不能低于 0.0".equals(v.getMessage())));
+
+        form.setRating(new BigDecimal("10.1"));
+        assertTrue(validator.validate(form).stream()
+                .anyMatch(v -> "评分不能高于 10.0".equals(v.getMessage())));
+    }
+
+    @Test
+    void rejectsMalformedCoverUrlButAllowsBlank() {
+        CollectionItemForm form = validForm();
+        form.setCoverUrl("not-a-valid-url");
+        assertTrue(validator.validate(form).stream()
+                .anyMatch(v -> "封面 URL 格式不正确".equals(v.getMessage())));
+
+        form.setCoverUrl("");
+        assertTrue(validator.validate(form).isEmpty());
+
+        form.setCoverUrl(null);
+        assertTrue(validator.validate(form).isEmpty());
+    }
+
+    @Test
+    void rejectsFinishDateBeforeStartDate() {
+        CollectionItemForm form = validForm();
+        form.setStartDate(LocalDate.of(2026, 5, 2));
+        form.setFinishDate(LocalDate.of(2026, 5, 1));
+
+        assertTrue(validator.validate(form).stream()
+                .anyMatch(v -> "完成日期不能早于开始日期".equals(v.getMessage())));
+    }
+
+    private static CollectionItemForm validForm() {
+        CollectionItemForm form = new CollectionItemForm();
+        form.setTitle("Sample item");
+        form.setMediaType(MediaType.BOOK);
+        form.setCollectionStatus(CollectionStatus.IN_PROGRESS);
+        return form;
+    }
+}

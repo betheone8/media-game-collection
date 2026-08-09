@@ -76,13 +76,14 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.1 Git 与阶段状态
 
 - 当前分支：`main`。
-- 本轮交接文档开始前，本地和 `origin/main` 均为 `925e84d9080ecb115b49a1a096fec1dbd4261be8`。
+- M3 功能提交创建前，本地和 `origin/main` 均为 `b17351cfc7a9834b98df5e49ce619ac5b66feb48`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
-- M0、M1、M2 已完成；M3 至 M9 尚未开始；M10 为暂缓的可选增强。
+- M0、M1、M2、M3 已完成；M4 至 M9 尚未开始；M10 为暂缓的可选增强。
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
+- M3 功能提交：`feat: add validation and error handling`，具体 SHA 以 `git log` 和 `origin/main` 为准。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
-- 本轮只完善交接文档和日志，不实现 M3 业务代码。
+- 本轮实现 M3 校验与异常处理，并同步更新全部交接文档。
 
 本文件所在提交会晚于上述同步基线。恢复时必须以 `git log` 和 `origin/main` 的实际结果确认最新交接文档提交，不要只依赖这里的 SHA。
 
@@ -94,7 +95,9 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - Service、Form DTO 和 Controller 分层。
 - 收藏列表、新增、详情、编辑和删除流程。
 - 中文枚举显示、公共导航、响应式页面、封面占位、空状态和删除确认。
-- 正常合法表单的公共字段 CRUD；服务端非法输入处理属于 M3。
+- 表单 Bean Validation（标题、枚举、长度、URL、评分和跨字段日期）与校验失败时的输入保留和错误回显。
+- 统一异常处理以及 400、404、500 友好错误页。
+- 正常合法表单的公共字段 CRUD；服务端非法输入不再进入 Service。
 
 ### 4.3 当前代码入口
 
@@ -105,9 +108,11 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - Repository：`repository/CollectionItemRepository.java`
 - Service 与 404 异常：`service/CollectionItemService.java`、`service/CollectionItemNotFoundException.java`
 - 表单 DTO：`web/form/CollectionItemForm.java`
+- 全局异常处理：`web/error/GlobalExceptionHandler.java`
 - 页面：`templates/index.html`、`templates/items/*.html`、`templates/fragments/header.html`
+- 错误页：`templates/error.html`、`templates/error/400.html`、`templates/error/404.html`、`templates/error/500.html`
 - 样式：`static/css/app.css`
-- 测试：应用上下文、Repository、Service 和 Controller 四个测试类。
+- 测试：应用上下文、Repository、Service、Controller 和表单校验五个测试类。
 
 ### 4.4 当前 Web 路由
 
@@ -119,6 +124,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - `GET /items/{id}/edit`：编辑表单。
 - `POST /items/{id}`：更新条目。
 - `POST /items/{id}/delete`：删除条目。
+- `GET /items` 支持 M4 起的 `keyword`、`mediaType`、`collectionStatus`、`sort`、`page` 查询参数。
 
 ### 4.5 数据库与配置
 
@@ -126,14 +132,13 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 已有表：`collection_items`。
 - 当前仍使用 `spring.jpa.hibernate.ddl-auto=update`；Flyway 尚未引入。
 - 不得改为 `drop` 或 `create-drop`，不得清空或重建用户现有数据库。
-- M2 没有修改数据库结构。
+- M2 与 M3 没有修改数据库结构。
 - 当前 Windows 本机在 2026-08-09 直接使用默认 JDBC URL 时出现 `Public Key Retrieval is not allowed`；这属于 KI-005 记录的本机 MySQL 认证环境差异，不是已永久解决的公共配置问题。
 - Flyway、独立测试配置和已有数据库兼容方案属于 M8，但 M5/M6 新增结构时必须提前维护可迁移性。
 
 ### 4.6 最近验证基线
 
-- 2026-08-09 直接执行 `.\mvnw.cmd test`：因当前本机 MySQL 报告 `Public Key Retrieval is not allowed` 而未通过；14 个非数据库测试通过，3 个数据库相关测试未完成。
-- 仅在当前 PowerShell 进程对本机回环数据库临时设置以下 URL 后，`.\mvnw.cmd test` 的 17 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
+- 2026-08-09 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd test` 的 28 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
 
 ```powershell
 $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
@@ -142,27 +147,26 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection?us
 ```
 
 - 上述 `allowPublicKeyRetrieval=true` 只适用于已确认目标为 `127.0.0.1` 的本机诊断，不得照搬到远程或生产数据库；长期方案见 KI-005。
-- 打包应用连接真实 MySQL 后，首页、列表、新增表单、CSS、创建、详情、编辑、更新、删除和删除后 404 已完成 HTTP 验收。
-- Repository 测试事务回滚；HTTP 验收条目已删除，没有遗留本轮测试数据。
+- 打包应用连接真实 MySQL 后，首页、列表、新增表单、CSS、创建、详情、编辑、更新、删除和删除后 404 已完成 HTTP 验收；M3 另验证了非法新增/更新的错误回显、404/400 友好页和删除后 404。
+- Repository 测试事务回滚；M1 至 M3 的 HTTP 验收条目均已删除，没有遗留测试数据。
 - 当前存在 Mockito/Byte Buddy 动态代理警告，但不影响 Java 21 构建。
 - Hibernate 在 `ddl-auto=update` 下可能重复输出 MySQL 枚举 `ALTER TABLE`，属于已知问题。
 
 验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
 
-## 5. 下一开发单元：M3
+## 5. 下一开发单元：M4
 
-只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才开始 M3。
+只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才开始 M4。
 
-M3 范围：
+M4 范围：
 
-- 添加 Spring Boot Validation starter，使用 `jakarta.validation.*`。
-- 为 `CollectionItemForm` 添加标题、枚举、长度、URL 和评分等 Bean Validation。
-- 实现完成日期不能早于开始日期等跨字段规则。
-- Controller 使用 `@Valid` 和 `BindingResult`，校验失败时保留输入并重新补全表单模型。
-- 提供统一异常处理以及 400、404、500 友好错误页面。
-- 补充 Service 业务规则测试和 Web 错误回显测试。
+- 标题/原始标题关键词搜索。
+- 媒体类型、收藏状态筛选，以及多条件组合。
+- 按评分、标题、创建时间、更新时间、完成日期等字段排序。
+- 分页与查询条件保留（翻页不丢条件）。
+- 补充 Repository 查询、Service 分页和 Web 页面测试。
 
-M3 不包含搜索、分页、类型专属详情、标签、统计、导入导出或 Docker。M3 验收通过并完成文档、测试、提交和推送后，才能进入 M4。
+M4 不包含类型专属详情、标签、统计、导入导出或 Docker；标签筛选需在 M6 标签功能落地后扩展。M4 验收通过并完成文档、测试、提交和推送后，才能进入 M5。
 
 ## 6. 后续每个里程碑的交接更新清单
 

@@ -68,6 +68,17 @@
 - 影响：运行和现有集成测试需要设置 `MYSQL_PASSWORD`；示例只使用虚构占位符。
 - 调整条件：未来部署环境提供密钥管理能力时可以替换注入机制，但仓库仍不得保存真实值。
 
+## TD-007：表单校验集中在 Form DTO，服务层做防御性复核
+
+- 日期：2026-08-09
+- 状态：`ACCEPTED`
+- 背景：M3 需要标题、枚举、长度、URL、评分和完成/开始日期跨字段规则，且校验失败时必须在页面保留输入并显示原因。
+- 考虑方案：Controller 内手写校验；只依赖数据库约束；使用 Bean Validation 与 `BindingResult`。
+- 决策：使用 `jakarta.validation` 在 `CollectionItemForm` 声明规则；Controller 用 `@Valid` + `BindingResult`，失败时重渲染表单；`CollectionItemService` 对“完成日期不能早于开始日期”做防御性复核。
+- 理由：声明式规则集中在表单模型，错误回显自然；服务层不依赖 Web 层也能保护业务不变量。
+- 影响：新增 `spring-boot-starter-validation`；非法输入不再进入 Service；统一异常处理覆盖 400/404/500 友好错误页。
+- 调整条件：M5 类型专属字段加入表单时，可拆分为分组校验或专属子 DTO。
+
 ## 待决策事项
 
 以下问题尚未进入实现阶段，不应被视为最终方案：

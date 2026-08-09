@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>出错了｜MediaShelf</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader('')}"></div>
+
+<main class="shell page-main error-page">
+    <section class="error-card">
+        <p class="eyebrow">Error</p>
+        <h1>出错了</h1>
+        <p th:text="${message ?: '发生了意外错误，请稍后重试。'}">发生了意外错误，请稍后重试。</p>
+        <a class="button button-primary" th:href="@{/items}">返回收藏库</a>
+        <a class="button button-secondary" th:href="@{/}">回到首页</a>
+    </section>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 我的收藏书房</div></footer>
+</body>
+</html>

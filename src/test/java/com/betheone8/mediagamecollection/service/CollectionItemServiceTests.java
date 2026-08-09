@@ -21,7 +21,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.same;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -111,6 +113,28 @@ class CollectionItemServiceTests {
         service.delete(9L);
 
         verify(repository).delete(same(item));
+    }
+
+    @Test
+    void rejectsCreateWhenFinishDateIsBeforeStartDate() {
+        CollectionItemForm form = completeForm("Bad dates");
+        form.setStartDate(LocalDate.of(2026, 5, 2));
+        form.setFinishDate(LocalDate.of(2026, 5, 1));
+
+        assertThrows(IllegalArgumentException.class, () -> service.create(form));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void rejectsUpdateWhenFinishDateIsBeforeStartDate() {
+        CollectionItemForm form = completeForm("Bad dates");
+        form.setStartDate(LocalDate.of(2026, 5, 2));
+        form.setFinishDate(LocalDate.of(2026, 5, 1));
+
+        assertThrows(IllegalArgumentException.class, () -> service.update(8L, form));
+
+        verify(repository, never()).save(any());
     }
 
     @Test
