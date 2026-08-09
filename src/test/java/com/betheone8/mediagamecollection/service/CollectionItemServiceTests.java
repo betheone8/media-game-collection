@@ -3,8 +3,11 @@ package com.betheone8.mediagamecollection.service;
 import com.betheone8.mediagamecollection.domain.BookDetail;
 import com.betheone8.mediagamecollection.domain.CollectionItem;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
+import com.betheone8.mediagamecollection.domain.ExperienceLog;
 import com.betheone8.mediagamecollection.domain.MediaType;
+import com.betheone8.mediagamecollection.domain.Tag;
 import com.betheone8.mediagamecollection.repository.CollectionItemRepository;
+import com.betheone8.mediagamecollection.repository.TagRepository;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -21,6 +24,7 @@ import org.springframework.data.jpa.domain.Specification;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Set;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -40,6 +44,9 @@ class CollectionItemServiceTests {
 
     @Mock
     private CollectionItemRepository repository;
+
+    @Mock
+    private TagRepository tagRepository;
 
     @InjectMocks
     private CollectionItemService service;
@@ -175,7 +182,7 @@ class CollectionItemServiceTests {
 
         CollectionItemForm form = completeForm("New game");
         form.setGameDeveloper("FromSoftware");
-        when(repository.findById(8L)).thenReturn(Optional.of(existing));
+        when(repository.findWithDetailsById(8L)).thenReturn(Optional.of(existing));
         when(repository.save(same(existing))).thenReturn(existing);
 
         CollectionItem result = service.update(8L, form);
@@ -205,9 +212,94 @@ class CollectionItemServiceTests {
     }
 
     @Test
+    void appliesSelectedTagsWhenCreating() {
+        Tag first = new Tag("favorite");
+        Tag second = new Tag("to-read");
+        CollectionItemForm form = completeForm("Tagged item");
+        form.setSelectedTagIds(Set.of(1L, 2L));
+        when(tagRepository.findAllById(Set.of(1L, 2L))).thenReturn(List.of(first, second));
+        when(repository.save(org.mockito.ArgumentMatchers.any(CollectionItem.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        service.create(form);
+
+        ArgumentCaptor<CollectionItem> captor = ArgumentCaptor.forClass(CollectionItem.class);
+        verify(repository).save(captor.capture());
+        assertEquals(2, captor.getValue().getTags().size());
+    }
+
+    @Test
+    void clearsTagsWhenNoneSelectedOnUpdate() {
+        CollectionItem existing = new CollectionItem("Existing", MediaType.BOOK, CollectionStatus.OWNED);
+        existing.addTag(new Tag("old"));
+        CollectionItemForm form = completeForm("Updated");
+        form.setSelectedTagIds(Set.of());
+        when(repository.findWithDetailsById(8L)).thenReturn(Optional.of(existing));
+        when(repository.save(same(existing))).thenReturn(existing);
+
+        CollectionItem result = service.update(8L, form);
+
+        assertEquals(0, result.getTags().size());
+    }
+
+    @Test
+    void addsExperienceLogToExistingItem() {
+        CollectionItem item = new CollectionItem("Item", MediaType.GAME, CollectionStatus.IN_PROGRESS);
+        when(repository.findWithDetailsById(7L)).thenReturn(Optional.of(item));
+        when(repository.save(same(item))).thenReturn(item);
+
+        service.addExperienceLog(7L, "Great experience");
+
+        assertEquals(1, item.getExperienceLogs().size());
+        assertEquals("Great experience", item.getExperienceLogs().get(0).getContent());
+        verify(repository).save(same(item));
+    }
+
+    @Test
+    void rejectsBlankExperienceLog() {
+        assertThrows(IllegalArgumentException.class, () -> service.addExperienceLog(7L, "   "));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void rejectsBookProgressBeyondTotalPages() {
+        CollectionItemForm form = completeForm("Bad book progress");
+        form.setMediaType(MediaType.BOOK);
+        form.setBookTotalPages(100);
+        form.setBookCurrentPages(101);
+
+        assertThrows(IllegalArgumentException.class, () -> service.create(form));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void rejectsScreenProgressBeyondTotalEpisodes() {
+        CollectionItemForm form = completeForm("Bad screen progress");
+        form.setMediaType(MediaType.SERIES);
+        form.setScreenTotalEpisodes(10);
+        form.setScreenCurrentEpisode(11);
+
+        assertThrows(IllegalArgumentException.class, () -> service.create(form));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
+    void rejectsGameProgressOutOfRange() {
+        CollectionItemForm form = completeForm("Bad game progress");
+        form.setGameProgressPercent(101);
+
+        assertThrows(IllegalArgumentException.class, () -> service.create(form));
+
+        verify(repository, never()).save(any());
+    }
+
+    @Test
     void getsExistingItemAndMapsItToAnEditForm() {
         CollectionItem item = completeItem("Existing title");
-        when(repository.findById(7L)).thenReturn(Optional.of(item));
+        when(repository.findWithDetailsById(7L)).thenReturn(Optional.of(item));
 
         assertSame(item, service.getById(7L));
 
@@ -223,7 +315,7 @@ class CollectionItemServiceTests {
         assertEquals(LocalDate.of(2026, 1, 2), form.getStartDate());
         assertEquals(LocalDate.of(2026, 1, 3), form.getFinishDate());
         assertEquals("Notes", form.getNotes());
-        verify(repository, org.mockito.Mockito.times(2)).findById(7L);
+        verify(repository, org.mockito.Mockito.times(2)).findWithDetailsById(7L);
     }
 
     @Test
@@ -249,7 +341,7 @@ class CollectionItemServiceTests {
                 CollectionStatus.WISHLIST
         );
         CollectionItemForm form = completeForm("Updated title");
-        when(repository.findById(8L)).thenReturn(Optional.of(existing));
+        when(repository.findWithDetailsById(8L)).thenReturn(Optional.of(existing));
         when(repository.save(same(existing))).thenReturn(existing);
 
         CollectionItem result = service.update(8L, form);
@@ -262,7 +354,7 @@ class CollectionItemServiceTests {
     @Test
     void deletesTheExistingItem() {
         CollectionItem item = new CollectionItem("Delete me", MediaType.SERIES, CollectionStatus.DROPPED);
-        when(repository.findById(9L)).thenReturn(Optional.of(item));
+        when(repository.findWithDetailsById(9L)).thenReturn(Optional.of(item));
 
         service.delete(9L);
 
@@ -293,7 +385,7 @@ class CollectionItemServiceTests {
 
     @Test
     void throwsDomainExceptionWhenItemDoesNotExist() {
-        when(repository.findById(404L)).thenReturn(Optional.empty());
+        when(repository.findWithDetailsById(404L)).thenReturn(Optional.empty());
 
         CollectionItemNotFoundException exception = assertThrows(
                 CollectionItemNotFoundException.class,

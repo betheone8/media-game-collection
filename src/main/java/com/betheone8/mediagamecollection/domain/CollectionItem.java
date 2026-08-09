@@ -9,14 +9,23 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.Lob;
+import jakarta.persistence.JoinTable;
+import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.PreUpdate;
 import jakarta.persistence.Table;
 
+import java.util.ArrayList;
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+import java.util.Set;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Objects;
@@ -84,6 +93,18 @@ public class CollectionItem {
 
     @OneToOne(mappedBy = "collectionItem", cascade = CascadeType.ALL, orphanRemoval = true)
     private GameDetail gameDetail;
+
+    @ManyToMany
+    @JoinTable(
+            name = "collection_item_tags",
+            joinColumns = @JoinColumn(name = "collection_item_id"),
+            inverseJoinColumns = @JoinColumn(name = "tag_id")
+    )
+    private Set<Tag> tags = new LinkedHashSet<>();
+
+    @OneToMany(mappedBy = "collectionItem", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("recordedAt DESC")
+    private List<ExperienceLog> experienceLogs = new ArrayList<>();
 
     protected CollectionItem() {
     }
@@ -271,5 +292,37 @@ public class CollectionItem {
             gameDetail.setCollectionItem(this);
         }
         this.gameDetail = gameDetail;
+    }
+
+    public Set<Tag> getTags() {
+        return tags;
+    }
+
+    public void addTag(Tag tag) {
+        tags.add(tag);
+    }
+
+    public void removeTag(Tag tag) {
+        tags.remove(tag);
+    }
+
+    public void replaceTags(Set<Tag> newTags) {
+        tags.clear();
+        if (newTags != null) {
+            tags.addAll(newTags);
+        }
+    }
+
+    public List<ExperienceLog> getExperienceLogs() {
+        return experienceLogs;
+    }
+
+    public void addExperienceLog(ExperienceLog log) {
+        log.setCollectionItem(this);
+        experienceLogs.add(log);
+    }
+
+    public void removeExperienceLog(Long logId) {
+        experienceLogs.removeIf(log -> log.getId() != null && log.getId().equals(logId));
     }
 }

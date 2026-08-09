@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>标签管理｜MediaShelf</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader('tags')}"></div>
+
+<main class="shell page-main">
+    <div class="page-heading page-heading-split">
+        <div>
+            <p class="eyebrow">Tags</p>
+            <h1>标签管理</h1>
+            <p>用自定义标签整理不同维度的收藏。</p>
+        </div>
+        <a class="button button-primary" th:href="@{/tags/new}">＋ 新建标签</a>
+    </div>
+
+    <div class="flash-message" role="status" th:if="${successMessage}" th:text="${successMessage}">
+        操作成功
+    </div>
+
+    <section class="empty-state" th:if="${#lists.isEmpty(tags)}" aria-labelledby="empty-tag-title">
+        <div class="empty-symbol" aria-hidden="true">◇</div>
+        <h2 id="empty-tag-title">还没有标签</h2>
+        <p>创建标签后，可以在收藏条目上勾选使用。</p>
+        <a class="button button-primary" th:href="@{/tags/new}">创建第一个标签</a>
+    </section>
+
+    <section class="tag-list" th:unless="${#lists.isEmpty(tags)}" aria-label="标签列表">
+        <article class="tag-row" th:each="tag : ${tags}">
+            <div>
+                <h2 th:text="${tag.name}">标签名称</h2>
+                <p>ID <span th:text="${tag.id}">0</span></p>
+            </div>
+            <div class="tag-actions">
+                <a class="button button-secondary" th:href="@{/tags/{id}/edit(id=${tag.id})}">编辑</a>
+                <form th:action="@{/tags/{id}/delete(id=${tag.id})}" method="post"
+                      onsubmit="return confirm('确定要删除这个标签吗？收藏条目中的关联也会被移除。');">
+                    <button class="button button-danger" type="submit">删除</button>
+                </form>
+            </div>
+        </article>
+    </section>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 我的收藏书房</div></footer>
+</body>
+</html>

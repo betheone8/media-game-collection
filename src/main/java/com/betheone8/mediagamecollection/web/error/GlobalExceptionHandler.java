@@ -1,6 +1,7 @@
 package com.betheone8.mediagamecollection.web.error;
 
 import com.betheone8.mediagamecollection.service.CollectionItemNotFoundException;
+import com.betheone8.mediagamecollection.service.TagNotFoundException;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -13,6 +14,11 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(CollectionItemNotFoundException.class)
     public ModelAndView handleNotFound(CollectionItemNotFoundException exception) {
+        return errorView(HttpStatus.NOT_FOUND, "404", "页面不存在", exception.getMessage());
+    }
+
+    @ExceptionHandler(TagNotFoundException.class)
+    public ModelAndView handleTagNotFound(TagNotFoundException exception) {
         return errorView(HttpStatus.NOT_FOUND, "404", "页面不存在", exception.getMessage());
     }
 

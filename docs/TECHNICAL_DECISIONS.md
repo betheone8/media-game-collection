@@ -101,11 +101,21 @@
 - 影响：`collection_items` 查询会左连接三张详情表；详情全空时不创建记录；M6 若新增体验记录与标签，采用多对多/一对多关联，不受本决策影响。
 - 调整条件：若查询性能成为问题，可将详情加载改为按需 `@EntityGraph`；数据库迁移在 M8 用 Flyway 收敛，目标结构见 `V5__add_type_detail_tables.sql`。
 
+## TD-010：标签多对多、体验记录一对多，集合按需 EntityGraph 抓取
+
+- 日期：2026-08-09
+- 状态：`ACCEPTED`
+- 背景：M6 需要标签管理、按标签筛选和体验记录时间线；`open-in-view=false` 下懒加载集合会在视图层抛异常。
+- 考虑方案：集合全部 `EAGER`；在查询层用 `@EntityGraph` 按需抓取；在视图中开启 OSIV。
+- 决策：`CollectionItem` 与 `Tag` 使用多对多关联（`CollectionItem` 为拥有方）；与 `ExperienceLog` 使用一对多级联+孤儿删除；`CollectionItemRepository.findWithDetailsById` 用 `@EntityGraph(attributePaths = {"tags", "experienceLogs"})` 按需抓取，详情/编辑/更新/删除统一走该方法。
+- 理由：列表分页查询不会因 EAGER 集合触发内存分页；详情场景显式抓取所需集合；删除条目时标签关联行和体验记录自动清理。
+- 影响：标签名称唯一由数据库唯一约束与 Controller 重名检查双重保证；体验记录可按条删除；进度规则在表单和服务层双重校验。
+- 调整条件：M7 聚合统计若需要按标签计数，可增加专用聚合查询；M8 Flyway 收敛时目标结构见 `V6__add_tags_progress_experience.sql`。
+
 ## 待决策事项
 
 以下问题尚未进入实现阶段，不应被视为最终方案：
 
-- M6：标签名称唯一性、体验记录删除策略以及不同媒体的统一进度表示。
 - M8：Flyway 对现有开发数据库的安全基线方案，以及独立测试数据库选择。
 - M9：导入重复识别规则、冲突处理方式、CSV 库和数据版本格式。
 - M7/M9：图表与 Docker 相关依赖的最小选择。

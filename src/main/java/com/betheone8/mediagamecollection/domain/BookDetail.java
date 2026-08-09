@@ -38,6 +38,9 @@ public class BookDetail {
     @Column(name = "total_pages")
     private Integer totalPages;
 
+    @Column(name = "current_pages")
+    private Integer currentPages;
+
     protected BookDetail() {
     }
 
@@ -95,5 +98,13 @@ public class BookDetail {
 
     public void setTotalPages(Integer totalPages) {
         this.totalPages = totalPages;
+    }
+
+    public Integer getCurrentPages() {
+        return currentPages;
+    }
+
+    public void setCurrentPages(Integer currentPages) {
+        this.currentPages = currentPages;
     }
 }

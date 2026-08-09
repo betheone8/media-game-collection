@@ -35,6 +35,11 @@
             <option th:each="status : ${collectionStatuses}" th:value="${status}" th:text="${status.displayName}"
                     th:selected="${collectionStatus == status}">想要体验</option>
         </select>
+        <select name="tagId" aria-label="标签">
+            <option value="">全部标签</option>
+            <option th:each="tag : ${allTags}" th:value="${tag.id}" th:text="${tag.name}"
+                    th:selected="${tagId == tag.id}">标签</option>
+        </select>
         <select name="sort" aria-label="排序方式">
             <option value="updatedAtDesc" th:selected="${sort == 'updatedAtDesc'}">最近更新</option>
             <option value="createdAtDesc" th:selected="${sort == 'createdAtDesc'}">最近加入</option>
@@ -44,18 +49,18 @@
         </select>
         <button class="button button-primary" type="submit">筛选</button>
         <a class="filter-clear" th:href="@{/items}"
-           th:if="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null} or ${sort != 'updatedAtDesc'}">清除条件</a>
+           th:if="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null} or ${tagId != null} or ${sort != 'updatedAtDesc'}">清除条件</a>
     </form>
 
     <section class="empty-state" th:if="${#lists.isEmpty(items)}" aria-labelledby="empty-title">
         <div class="empty-symbol" aria-hidden="true">◇</div>
         <h2 id="empty-title"
-            th:text="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null} ? '没有找到匹配的收藏' : '书架还是空的'">书架还是空的</h2>
-        <p th:text="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null} ? '没有符合当前条件的条目，试试调整关键词或筛选条件。' : '从一本想读的书、一部喜欢的电影，或一场难忘的游戏开始吧。'">从一本想读的书开始吧。</p>
+            th:text="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null} or ${tagId != null} ? '没有找到匹配的收藏' : '书架还是空的'">书架还是空的</h2>
+        <p th:text="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null} or ${tagId != null} ? '没有符合当前条件的条目，试试调整关键词或筛选条件。' : '从一本想读的书、一部喜欢的电影，或一场难忘的游戏开始吧。'">从一本想读的书开始吧。</p>
         <a class="button button-primary" th:href="@{/items}"
-           th:if="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null}">清除筛选条件</a>
+           th:if="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null} or ${tagId != null}">清除筛选条件</a>
         <a class="button button-primary" th:href="@{/items/new}"
-           th:unless="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null}">添加第一条收藏</a>
+           th:unless="${keyword != null and !#strings.isEmpty(keyword)} or ${mediaType != null} or ${collectionStatus != null} or ${tagId != null}">添加第一条收藏</a>
     </section>
 
     <p class="result-count" th:if="${not #lists.isEmpty(items)}">共 <span th:text="${page.totalElements}">0</span> 条收藏</p>
@@ -92,13 +97,13 @@
 
     <nav class="pagination" th:if="${page.totalPages > 1}" aria-label="分页">
         <a th:if="${page.number > 0}"
-           th:href="@{/items(keyword=${keyword ?: ''}, mediaType=${mediaType ?: ''}, collectionStatus=${collectionStatus ?: ''}, sort=${sort}, page=${page.number - 1})}">上一页</a>
+           th:href="@{/items(keyword=${keyword ?: ''}, mediaType=${mediaType ?: ''}, collectionStatus=${collectionStatus ?: ''}, tagId=${tagId ?: ''}, sort=${sort}, page=${page.number - 1})}">上一页</a>
         <a th:each="p : ${pageNumbers}"
-           th:href="@{/items(keyword=${keyword ?: ''}, mediaType=${mediaType ?: ''}, collectionStatus=${collectionStatus ?: ''}, sort=${sort}, page=${p})}"
+           th:href="@{/items(keyword=${keyword ?: ''}, mediaType=${mediaType ?: ''}, collectionStatus=${collectionStatus ?: ''}, tagId=${tagId ?: ''}, sort=${sort}, page=${p})}"
            th:classappend="${p == page.number} ? 'is-current'"
            th:text="${p + 1}">1</a>
         <a th:if="${page.number + 1 < page.totalPages}"
-           th:href="@{/items(keyword=${keyword ?: ''}, mediaType=${mediaType ?: ''}, collectionStatus=${collectionStatus ?: ''}, sort=${sort}, page=${page.number + 1})}">下一页</a>
+           th:href="@{/items(keyword=${keyword ?: ''}, mediaType=${mediaType ?: ''}, collectionStatus=${collectionStatus ?: ''}, tagId=${tagId ?: ''}, sort=${sort}, page=${page.number + 1})}">下一页</a>
     </nav>
 </main>
 

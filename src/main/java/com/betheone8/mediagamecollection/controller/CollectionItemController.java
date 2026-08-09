@@ -4,6 +4,7 @@ import com.betheone8.mediagamecollection.domain.CollectionItem;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.MediaType;
 import com.betheone8.mediagamecollection.service.CollectionItemService;
+import com.betheone8.mediagamecollection.service.TagService;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
@@ -26,9 +27,11 @@ import java.util.stream.IntStream;
 public class CollectionItemController {
 
     private final CollectionItemService service;
+    private final TagService tagService;
 
-    public CollectionItemController(CollectionItemService service) {
+    public CollectionItemController(CollectionItemService service, TagService tagService) {
         this.service = service;
+        this.tagService = tagService;
     }
 
     @GetMapping
@@ -36,20 +39,23 @@ public class CollectionItemController {
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) MediaType mediaType,
             @RequestParam(required = false) CollectionStatus collectionStatus,
+            @RequestParam(required = false) Long tagId,
             @RequestParam(defaultValue = "updatedAtDesc") String sort,
             @RequestParam(defaultValue = "0") int page,
             Model model
     ) {
-        Page<CollectionItem> result = service.search(keyword, mediaType, collectionStatus, sort, page);
+        Page<CollectionItem> result = service.search(keyword, mediaType, collectionStatus, tagId, sort, page);
         model.addAttribute("items", result.getContent());
         model.addAttribute("page", result);
         model.addAttribute("pageNumbers", pageNumbers(result.getTotalPages(), result.getNumber()));
         model.addAttribute("keyword", keyword);
         model.addAttribute("mediaType", mediaType);
         model.addAttribute("collectionStatus", collectionStatus);
+        model.addAttribute("tagId", tagId);
         model.addAttribute("sort", sort);
         model.addAttribute("mediaTypes", MediaType.values());
         model.addAttribute("collectionStatuses", CollectionStatus.values());
+        model.addAttribute("allTags", tagService.findAll());
         return "items/list";
     }
 
@@ -111,7 +117,33 @@ public class CollectionItemController {
         return "redirect:/items";
     }
 
-    private static void prepareForm(
+    @PostMapping("/{id}/logs")
+    public String addExperienceLog(
+            @PathVariable Long id,
+            @RequestParam("content") String content,
+            RedirectAttributes redirectAttributes
+    ) {
+        if (content == null || content.isBlank()) {
+            redirectAttributes.addFlashAttribute("errorMessage", "请填写记录内容");
+            return "redirect:/items/" + id;
+        }
+        service.addExperienceLog(id, content);
+        redirectAttributes.addFlashAttribute("successMessage", "体验记录已添加");
+        return "redirect:/items/" + id;
+    }
+
+    @PostMapping("/{id}/logs/{logId}/delete")
+    public String deleteExperienceLog(
+            @PathVariable Long id,
+            @PathVariable Long logId,
+            RedirectAttributes redirectAttributes
+    ) {
+        service.deleteExperienceLog(id, logId);
+        redirectAttributes.addFlashAttribute("successMessage", "体验记录已删除");
+        return "redirect:/items/" + id;
+    }
+
+    private void prepareForm(
             Model model,
             CollectionItemForm form,
             String pageTitle,
@@ -122,6 +154,7 @@ public class CollectionItemController {
         model.addAttribute("collectionStatuses", CollectionStatus.values());
         model.addAttribute("pageTitle", pageTitle);
         model.addAttribute("formAction", formAction);
+        model.addAttribute("allTags", tagService.findAll());
     }
 
     private static List<Integer> pageNumbers(int totalPages, int currentPage) {

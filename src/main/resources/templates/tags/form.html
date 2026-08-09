@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${pageTitle}｜MediaShelf|">标签表单｜MediaShelf</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader('tags')}"></div>
+
+<main class="shell page-main form-page">
+    <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="@{/tags}">标签管理</a><span aria-hidden="true">/</span><span th:text="${pageTitle}">新建标签</span>
+    </nav>
+
+    <div class="page-heading">
+        <p class="eyebrow">Tag editor</p>
+        <h1 th:text="${pageTitle}">新建标签</h1>
+        <p>名称会用于收藏条目的勾选和筛选。</p>
+    </div>
+
+    <form class="item-form" th:action="${formAction}" th:object="${tagForm}" method="post">
+        <div class="form-alert" role="alert" th:if="${#fields.hasAnyErrors()}">
+            <strong>请检查表单中的内容</strong>
+            <ul>
+                <li th:each="error : ${#fields.allErrors()}" th:text="${error}">表单错误</li>
+            </ul>
+        </div>
+
+        <section class="form-section">
+            <div class="form-section-heading">
+                <span>01</span>
+                <div><h2>标签信息</h2><p>带 * 的项目为必填项。</p></div>
+            </div>
+            <div class="form-grid">
+                <div class="field field-wide">
+                    <label for="name">标签名称 <span aria-hidden="true">*</span></label>
+                    <input id="name" type="text" th:field="*{name}" maxlength="50" required autocomplete="off"
+                           th:classappend="${#fields.hasErrors('name')} ? 'is-invalid' : ''">
+                    <p class="field-error" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">请输入标签名称</p>
+                </div>
+            </div>
+        </section>
+
+        <div class="form-actions">
+            <button class="button button-primary" type="submit">保存标签</button>
+            <a class="button button-secondary" th:href="@{/tags}">取消并返回</a>
+        </div>
+    </form>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 我的收藏书房</div></footer>
+</body>
+</html>

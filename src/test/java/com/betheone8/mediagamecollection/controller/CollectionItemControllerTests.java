@@ -3,11 +3,15 @@ package com.betheone8.mediagamecollection.controller;
 import com.betheone8.mediagamecollection.domain.BookDetail;
 import com.betheone8.mediagamecollection.domain.CollectionItem;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
+import com.betheone8.mediagamecollection.domain.ExperienceLog;
 import com.betheone8.mediagamecollection.domain.MediaType;
+import com.betheone8.mediagamecollection.domain.Tag;
 import com.betheone8.mediagamecollection.service.CollectionItemNotFoundException;
 import com.betheone8.mediagamecollection.service.CollectionItemService;
+import com.betheone8.mediagamecollection.service.TagService;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.data.domain.Page;
@@ -17,6 +21,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.List;
+import java.util.Set;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
@@ -24,6 +29,7 @@ import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.sameInstance;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
@@ -47,10 +53,18 @@ class CollectionItemControllerTests {
     @MockitoBean
     private CollectionItemService service;
 
+    @MockitoBean
+    private TagService tagService;
+
+    @BeforeEach
+    void setUpTags() {
+        when(tagService.findAll()).thenReturn(List.of());
+    }
+
     @Test
     void showsCollectionListWithDefaults() throws Exception {
         Page<CollectionItem> page = new PageImpl<>(List.of(), PageRequest.of(0, 12), 0);
-        when(service.search(isNull(), isNull(), isNull(), eq("updatedAtDesc"), eq(0))).thenReturn(page);
+        when(service.search(isNull(), isNull(), isNull(), isNull(), eq("updatedAtDesc"), eq(0))).thenReturn(page);
 
         mockMvc.perform(get("/items"))
                 .andExpect(status().isOk())
@@ -63,7 +77,14 @@ class CollectionItemControllerTests {
     void showsFilteredSortedPaginatedListAndKeepsConditions() throws Exception {
         CollectionItem item = new CollectionItem("A book", MediaType.BOOK, CollectionStatus.COMPLETED);
         Page<CollectionItem> page = new PageImpl<>(List.of(item), PageRequest.of(1, 12), 25);
-        when(service.search("ring", MediaType.GAME, CollectionStatus.IN_PROGRESS, "ratingDesc", 1))
+        when(service.search(
+                eq("ring"),
+                eq(MediaType.GAME),
+                eq(CollectionStatus.IN_PROGRESS),
+                isNull(),
+                eq("ratingDesc"),
+                eq(1)
+        ))
                 .thenReturn(page);
 
         mockMvc.perform(get("/items")
@@ -81,6 +102,17 @@ class CollectionItemControllerTests {
                 .andExpect(model().attribute("sort", "ratingDesc"))
                 .andExpect(content().string(containsString("keyword=ring")))
                 .andExpect(content().string(containsString("mediaType=GAME")));
+    }
+
+    @Test
+    void showsFilteredListByTagId() throws Exception {
+        Page<CollectionItem> page = new PageImpl<>(List.of(), PageRequest.of(0, 12), 0);
+        when(service.search(isNull(), isNull(), isNull(), eq(5L), eq("updatedAtDesc"), eq(0))).thenReturn(page);
+
+        mockMvc.perform(get("/items").param("tagId", "5"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/list"))
+                .andExpect(model().attribute("tagId", 5L));
     }
 
     @Test
@@ -179,6 +211,44 @@ class CollectionItemControllerTests {
     }
 
     @Test
+    void showsExperienceLogsOnDetailPage() throws Exception {
+        CollectionItem item = new CollectionItem("Log item", MediaType.BOOK, CollectionStatus.COMPLETED);
+        item.addExperienceLog(new ExperienceLog(item, "Great experience"));
+        when(service.getById(22L)).thenReturn(item);
+
+        mockMvc.perform(get("/items/22"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Great experience")));
+    }
+
+    @Test
+    void addsExperienceLogAndRedirectsToDetail() throws Exception {
+        mockMvc.perform(post("/items/22/logs").param("content", "Nice one"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/items/22"));
+
+        verify(service).addExperienceLog(22L, "Nice one");
+    }
+
+    @Test
+    void rejectsBlankExperienceLogAndRedirects() throws Exception {
+        mockMvc.perform(post("/items/22/logs").param("content", "   "))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/items/22"));
+
+        verify(service, never()).addExperienceLog(anyLong(), anyString());
+    }
+
+    @Test
+    void deletesExperienceLogAndRedirectsToDetail() throws Exception {
+        mockMvc.perform(post("/items/22/logs/3/delete"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/items/22"));
+
+        verify(service).deleteExperienceLog(22L, 3L);
+    }
+
+    @Test
     void showsPopulatedEditForm() throws Exception {
         CollectionItemForm form = new CollectionItemForm();
         form.setTitle("Edit me");
@@ -200,13 +270,16 @@ class CollectionItemControllerTests {
         form.setCollectionStatus(CollectionStatus.COMPLETED);
         form.setBookAuthor("Ursula K. Le Guin");
         form.setBookTotalPages(320);
+        form.setSelectedTagIds(Set.of(1L));
         when(service.getForm(23L)).thenReturn(form);
+        when(tagService.findAll()).thenReturn(List.of(new Tag("favorite")));
 
         mockMvc.perform(get("/items/23/edit"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("items/form"))
                 .andExpect(content().string(containsString("Ursula K. Le Guin")))
-                .andExpect(content().string(containsString("book-detail-panel")));
+                .andExpect(content().string(containsString("book-detail-panel")))
+                .andExpect(content().string(containsString("favorite")));
     }
 
     @Test

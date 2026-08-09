@@ -101,6 +101,27 @@ class CollectionItemFormValidationTests {
                 .anyMatch(v -> "游玩时长不能为负数".equals(v.getMessage())));
     }
 
+    @Test
+    void rejectsProgressBeyondTotals() {
+        CollectionItemForm form = validForm();
+        form.setMediaType(MediaType.BOOK);
+        form.setBookTotalPages(100);
+        form.setBookCurrentPages(101);
+        assertTrue(validator.validate(form).stream()
+                .anyMatch(v -> "当前阅读页数不能超过总页数".equals(v.getMessage())));
+
+        form.setMediaType(MediaType.SERIES);
+        form.setScreenTotalEpisodes(10);
+        form.setScreenCurrentEpisode(11);
+        assertTrue(validator.validate(form).stream()
+                .anyMatch(v -> "当前观看集数不能超过总集数".equals(v.getMessage())));
+
+        form.setMediaType(MediaType.GAME);
+        form.setGameProgressPercent(101);
+        assertTrue(validator.validate(form).stream()
+                .anyMatch(v -> "游戏进度不能超过 100%".equals(v.getMessage())));
+    }
+
     private static CollectionItemForm validForm() {
         CollectionItemForm form = new CollectionItemForm();
         form.setTitle("Sample item");

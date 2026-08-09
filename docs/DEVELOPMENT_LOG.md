@@ -227,3 +227,30 @@
 
 - M5 已完成差异与敏感信息检查，功能提交与本文档一起创建并推送；Commit ID、远程引用和工作区状态由 Git 核验。
 - 下一个开发单元是 M6：标签管理与关联、按标签筛选、体验记录时间线，以及阅读页数/观看集数/游戏进度规则；新增表结构继续准备 V6 迁移脚本。
+
+### 2026-08-09：M6 标签、进度与体验记录
+
+修改内容：
+
+- 新增 `Tag` 实体（名称唯一约束）和 `ExperienceLog` 实体（内容与记录时间），`CollectionItem` 增加多对多标签关联和一对多体验记录（级联、孤儿删除、按时间倒序）。
+- 新增 `TagRepository`、`TagService`、`TagNotFoundException`、`TagController` 和标签管理页面（列表、新建、编辑、删除、重名表单错误）。
+- 条目表单新增标签勾选区；`CollectionItemService` 保存时按选中 ID 映射标签，未选时清空。
+- 收藏库列表新增 `tagId` 筛选参数，Specification 通过标签关联过滤并去重，翻页保留标签条件。
+- 详情页新增标签展示、体验记录时间线（添加/删除）和进度展示；新增 `/items/{id}/logs` 与 `/items/{id}/logs/{logId}/delete` 路由。
+- `BookDetail` 增加当前页数、`ScreenDetail` 增加当前集数、`GameDetail` 增加进度百分比；表单和服务层双重校验“进度不为负且不超过总量/100%”。
+- `CollectionItemRepository` 新增 `findWithDetailsById`（EntityGraph 抓取标签与体验记录），避免 `open-in-view=false` 下的懒加载异常。
+- 新增 `src/main/resources/db/migration/V6__add_tags_progress_experience.sql` 记录标签、关联表、体验记录表和进度列的目标结构。
+- 新增 Repository 标签/日志级联测试 1 个、Service 标签/日志/进度测试 9 个、Controller 标签筛选/日志测试 10 个、TagController 测试 6 个、TagService 测试 4 个和表单进度校验测试 1 个。
+
+验证结果：
+
+- 按 KI-005 记录的本机进程级临时 URL 覆盖执行 `.\mvnw.cmd test` 通过：70 个测试，0 失败、0 错误。
+- 相同覆盖下 `.\mvnw.cmd package` 通过并成功生成可执行 JAR。
+- 真实 HTTP 验收通过：标签创建、重名错误、删除及条目标签展示；条目进度回显；体验记录添加与删除；按标签筛选；删除标签后条目关联同步移除；验收条目与标签已全部清理。
+- Hibernate 自动创建 `tags`、`collection_item_tags`、`experience_logs` 并为三张详情表补充进度列；Repository 测试验证标签/日志随条目级联清理。
+- 仅保留 KI-001 和 KI-003 记录的已知警告；KI-003 已补充 M6 新增表与 V6 准备脚本说明。
+
+后续任务：
+
+- M6 已完成差异与敏感信息检查，功能提交与本文档一起创建并推送；Commit ID、远程引用和工作区状态由 Git 核验。
+- 下一个开发单元是 M7：首页仪表盘与统计（类型/状态/评分/平台分布、年度完成趋势、最近动态），所有展示值来自数据库真实聚合，并补充聚合查询与页面测试。

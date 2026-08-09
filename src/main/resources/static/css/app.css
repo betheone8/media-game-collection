@@ -225,6 +225,40 @@ button { cursor: pointer; }
 .pagination a:hover, .pagination a.is-current { border-color: var(--navy); color: #fff; background: var(--navy); }
 .pagination a.is-current { pointer-events: none; }
 
+.tag-picker { display: flex; flex-wrap: wrap; gap: 10px; }
+.tag-option {
+    display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px;
+    border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 253, 248, .65);
+    font-size: .88rem; cursor: pointer;
+}
+.tag-option input { width: auto; min-height: auto; }
+.tag-option:has(input:checked) { border-color: var(--navy); color: #fff; background: var(--navy); }
+.item-tags { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+.tag-chip { padding: 4px 11px; border-radius: 999px; color: #3d6252; background: #e1eee8; font-size: .76rem; font-weight: 700; }
+
+.tag-list { display: grid; gap: 12px; }
+.tag-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    padding: 18px 22px; border: 1px solid rgba(32, 59, 71, .12); border-radius: 13px;
+    background: rgba(255, 253, 248, .7);
+}
+.tag-row h2 { margin: 0; font-family: var(--font-serif); font-size: 1.25rem; }
+.tag-row p { margin: 2px 0 0; color: var(--muted); font-size: .78rem; }
+.tag-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tag-actions form { margin: 0; }
+
+.flash-error { border-color: rgba(155, 63, 58, .3); color: #7d2f2b; background: #f6e6e4; }
+.button-small { min-height: 32px; padding: 5px 11px; font-size: .8rem; }
+
+.timeline { display: grid; gap: 14px; }
+.timeline-item { padding: 14px 16px; border: 1px solid var(--line); border-radius: 11px; background: rgba(255, 253, 248, .65); }
+.timeline-item time { color: var(--muted); font-size: .78rem; }
+.timeline-item p { margin: 4px 0 10px; white-space: pre-wrap; }
+.timeline-item form { margin: 0; }
+.log-form { display: grid; gap: 10px; }
+.log-form textarea { width: 100%; padding: 11px 12px; border: 1px solid #c9c0b2; border-radius: 8px; resize: vertical; background: #fffefb; }
+.log-form .button { justify-self: start; }
+
 .error-page { display: grid; place-items: center; }
 .error-card {
     max-width: 620px; padding: 48px 34px; text-align: center;

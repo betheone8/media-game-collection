@@ -3,12 +3,16 @@ package com.betheone8.mediagamecollection.service;
 import com.betheone8.mediagamecollection.domain.BookDetail;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.CollectionItem;
+import com.betheone8.mediagamecollection.domain.ExperienceLog;
 import com.betheone8.mediagamecollection.domain.GameDetail;
 import com.betheone8.mediagamecollection.domain.MediaType;
 import com.betheone8.mediagamecollection.domain.ScreenDetail;
+import com.betheone8.mediagamecollection.domain.Tag;
 import com.betheone8.mediagamecollection.repository.CollectionItemRepository;
+import com.betheone8.mediagamecollection.repository.TagRepository;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import jakarta.persistence.criteria.Predicate;
+import jakarta.persistence.criteria.Join;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +22,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 
 @Service
 public class CollectionItemService {
@@ -26,9 +32,11 @@ public class CollectionItemService {
     private static final int PAGE_SIZE = 12;
 
     private final CollectionItemRepository repository;
+    private final TagRepository tagRepository;
 
-    public CollectionItemService(CollectionItemRepository repository) {
+    public CollectionItemService(CollectionItemRepository repository, TagRepository tagRepository) {
         this.repository = repository;
+        this.tagRepository = tagRepository;
     }
 
     @Transactional(readOnly = true)
@@ -44,13 +52,28 @@ public class CollectionItemService {
             String sort,
             int page
     ) {
+        return search(keyword, mediaType, collectionStatus, null, sort, page);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<CollectionItem> search(
+            String keyword,
+            MediaType mediaType,
+            CollectionStatus collectionStatus,
+            Long tagId,
+            String sort,
+            int page
+    ) {
         Pageable pageable = PageRequest.of(Math.max(page, 0), PAGE_SIZE, toSort(sort));
-        return repository.findAll(toSpecification(keyword, mediaType, collectionStatus), pageable);
+        return repository.findAll(
+                toSpecification(keyword, mediaType, collectionStatus, tagId),
+                pageable
+        );
     }
 
     @Transactional(readOnly = true)
     public CollectionItem getById(Long id) {
-        return repository.findById(id)
+        return repository.findWithDetailsById(id)
                 .orElseThrow(() -> new CollectionItemNotFoundException(id));
     }
 
@@ -69,25 +92,44 @@ public class CollectionItemService {
         );
         applyEditableFields(item, form);
         applyTypeDetails(item, form);
+        applyTags(item, form);
         return repository.save(item);
     }
 
     @Transactional
     public CollectionItem update(Long id, CollectionItemForm form) {
         requireValidDateRange(form);
-        CollectionItem item = repository.findById(id)
+        CollectionItem item = repository.findWithDetailsById(id)
                 .orElseThrow(() -> new CollectionItemNotFoundException(id));
         item.setTitle(required(form.getTitle()));
         item.setMediaType(form.getMediaType());
         item.setCollectionStatus(form.getCollectionStatus());
         applyEditableFields(item, form);
         applyTypeDetails(item, form);
+        applyTags(item, form);
         return repository.save(item);
     }
 
     @Transactional
+    public void addExperienceLog(Long itemId, String content) {
+        if (content == null || content.isBlank()) {
+            throw new IllegalArgumentException("experience log content must not be blank");
+        }
+        CollectionItem item = getById(itemId);
+        item.addExperienceLog(new ExperienceLog(item, content));
+        repository.save(item);
+    }
+
+    @Transactional
+    public void deleteExperienceLog(Long itemId, Long logId) {
+        CollectionItem item = getById(itemId);
+        item.removeExperienceLog(logId);
+        repository.save(item);
+    }
+
+    @Transactional
     public void delete(Long id) {
-        CollectionItem item = repository.findById(id)
+        CollectionItem item = repository.findWithDetailsById(id)
                 .orElseThrow(() -> new CollectionItemNotFoundException(id));
         repository.delete(item);
     }
@@ -137,10 +179,12 @@ public class CollectionItemService {
                 && isBlank(form.getBookPublisher())
                 && isBlank(form.getBookIsbn())
                 && form.getBookPublicationDate() == null
-                && form.getBookTotalPages() == null) {
+                && form.getBookTotalPages() == null
+                && form.getBookCurrentPages() == null) {
             item.setBookDetail(null);
             return;
         }
+        requireBookProgress(form);
         BookDetail detail = item.getBookDetail();
         if (detail == null) {
             detail = new BookDetail(item);
@@ -151,6 +195,7 @@ public class CollectionItemService {
         detail.setIsbn(optional(form.getBookIsbn()));
         detail.setPublicationDate(form.getBookPublicationDate());
         detail.setTotalPages(form.getBookTotalPages());
+        detail.setCurrentPages(form.getBookCurrentPages());
     }
 
     private static void applyScreenDetail(CollectionItem item, CollectionItemForm form) {
@@ -160,10 +205,12 @@ public class CollectionItemService {
                 && isBlank(form.getScreenCast())
                 && form.getScreenReleaseDate() == null
                 && form.getScreenDurationMinutes() == null
-                && form.getScreenTotalEpisodes() == null) {
+                && form.getScreenTotalEpisodes() == null
+                && form.getScreenCurrentEpisode() == null) {
             item.setScreenDetail(null);
             return;
         }
+        requireScreenProgress(form);
         ScreenDetail detail = item.getScreenDetail();
         if (detail == null) {
             detail = new ScreenDetail(item);
@@ -174,6 +221,7 @@ public class CollectionItemService {
         detail.setReleaseDate(form.getScreenReleaseDate());
         detail.setDurationMinutes(form.getScreenDurationMinutes());
         detail.setTotalEpisodes(form.getScreenTotalEpisodes());
+        detail.setCurrentEpisode(form.getScreenCurrentEpisode());
     }
 
     private static void applyGameDetail(CollectionItem item, CollectionItemForm form) {
@@ -184,10 +232,12 @@ public class CollectionItemService {
                 && form.getGameReleaseDate() == null
                 && form.getGamePlaytimeHours() == null
                 && !Boolean.TRUE.equals(form.getGameCompleted())
-                && !Boolean.TRUE.equals(form.getGameAllAchievements())) {
+                && !Boolean.TRUE.equals(form.getGameAllAchievements())
+                && form.getGameProgressPercent() == null) {
             item.setGameDetail(null);
             return;
         }
+        requireGameProgress(form);
         GameDetail detail = item.getGameDetail();
         if (detail == null) {
             detail = new GameDetail(item);
@@ -199,6 +249,36 @@ public class CollectionItemService {
         detail.setPlaytimeHours(form.getGamePlaytimeHours());
         detail.setCompleted(form.getGameCompleted());
         detail.setAllAchievements(form.getGameAllAchievements());
+        detail.setProgressPercent(form.getGameProgressPercent());
+    }
+
+    private static void requireBookProgress(CollectionItemForm form) {
+        if (form.getBookCurrentPages() != null && form.getBookTotalPages() != null
+                && form.getBookCurrentPages() > form.getBookTotalPages()) {
+            throw new IllegalArgumentException("currentPages must not exceed totalPages");
+        }
+    }
+
+    private static void requireScreenProgress(CollectionItemForm form) {
+        if (form.getScreenCurrentEpisode() != null && form.getScreenTotalEpisodes() != null
+                && form.getScreenCurrentEpisode() > form.getScreenTotalEpisodes()) {
+            throw new IllegalArgumentException("currentEpisode must not exceed totalEpisodes");
+        }
+    }
+
+    private static void requireGameProgress(CollectionItemForm form) {
+        if (form.getGameProgressPercent() != null
+                && (form.getGameProgressPercent() < 0 || form.getGameProgressPercent() > 100)) {
+            throw new IllegalArgumentException("progressPercent must be between 0 and 100");
+        }
+    }
+
+    private void applyTags(CollectionItem item, CollectionItemForm form) {
+        Set<Long> ids = form.getSelectedTagIds();
+        Set<Tag> tags = ids == null || ids.isEmpty()
+                ? new LinkedHashSet<>()
+                : new LinkedHashSet<>(tagRepository.findAllById(ids));
+        item.replaceTags(tags);
     }
 
     private static boolean isBlank(String value) {
@@ -208,7 +288,8 @@ public class CollectionItemService {
     private static Specification<CollectionItem> toSpecification(
             String keyword,
             MediaType mediaType,
-            CollectionStatus collectionStatus
+            CollectionStatus collectionStatus,
+            Long tagId
     ) {
         return (root, query, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
@@ -224,6 +305,11 @@ public class CollectionItemService {
             }
             if (collectionStatus != null) {
                 predicates.add(criteriaBuilder.equal(root.get("collectionStatus"), collectionStatus));
+            }
+            if (tagId != null) {
+                Join<CollectionItem, Tag> tags = root.join("tags");
+                predicates.add(criteriaBuilder.equal(tags.get("id"), tagId));
+                query.distinct(true);
             }
             return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
         };

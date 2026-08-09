@@ -39,6 +39,9 @@ public class ScreenDetail {
     @Column(name = "total_episodes")
     private Integer totalEpisodes;
 
+    @Column(name = "current_episode")
+    private Integer currentEpisode;
+
     protected ScreenDetail() {
     }
 
@@ -96,5 +99,13 @@ public class ScreenDetail {
 
     public void setTotalEpisodes(Integer totalEpisodes) {
         this.totalEpisodes = totalEpisodes;
+    }
+
+    public Integer getCurrentEpisode() {
+        return currentEpisode;
+    }
+
+    public void setCurrentEpisode(Integer currentEpisode) {
+        this.currentEpisode = currentEpisode;
     }
 }

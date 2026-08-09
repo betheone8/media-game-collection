@@ -161,6 +161,13 @@
                                th:classappend="${#fields.hasErrors('bookTotalPages')} ? 'is-invalid' : ''">
                         <p class="field-error" th:if="${#fields.hasErrors('bookTotalPages')}" th:errors="*{bookTotalPages}">总页数不正确</p>
                     </div>
+                    <div class="field">
+                        <label for="bookCurrentPages">当前阅读页数</label>
+                        <input id="bookCurrentPages" type="number" th:field="*{bookCurrentPages}" min="0"
+                               th:classappend="${#fields.hasErrors('bookCurrentPages')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('bookCurrentPages')}" th:errors="*{bookCurrentPages}">当前页数不正确</p>
+                        <p class="field-error" th:if="${#fields.hasErrors('bookProgressValid')}" th:errors="*{bookProgressValid}">当前阅读页数不能超过总页数</p>
+                    </div>
                 </div>
             </div>
 
@@ -191,6 +198,13 @@
                         <input id="screenTotalEpisodes" type="number" th:field="*{screenTotalEpisodes}" min="1"
                                th:classappend="${#fields.hasErrors('screenTotalEpisodes')} ? 'is-invalid' : ''">
                         <p class="field-error" th:if="${#fields.hasErrors('screenTotalEpisodes')}" th:errors="*{screenTotalEpisodes}">总集数不正确</p>
+                    </div>
+                    <div class="field">
+                        <label for="screenCurrentEpisode">当前观看集数</label>
+                        <input id="screenCurrentEpisode" type="number" th:field="*{screenCurrentEpisode}" min="0"
+                               th:classappend="${#fields.hasErrors('screenCurrentEpisode')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('screenCurrentEpisode')}" th:errors="*{screenCurrentEpisode}">当前集数不正确</p>
+                        <p class="field-error" th:if="${#fields.hasErrors('screenProgressValid')}" th:errors="*{screenProgressValid}">当前观看集数不能超过总集数</p>
                     </div>
                     <div class="field field-wide">
                         <label for="screenCast">主要创作者 / 主演</label>
@@ -229,6 +243,12 @@
                                th:classappend="${#fields.hasErrors('gamePlaytimeHours')} ? 'is-invalid' : ''">
                         <p class="field-error" th:if="${#fields.hasErrors('gamePlaytimeHours')}" th:errors="*{gamePlaytimeHours}">游玩时长不正确</p>
                     </div>
+                    <div class="field">
+                        <label for="gameProgressPercent">游戏进度（%）</label>
+                        <input id="gameProgressPercent" type="number" th:field="*{gameProgressPercent}" min="0" max="100"
+                               th:classappend="${#fields.hasErrors('gameProgressPercent')} ? 'is-invalid' : ''">
+                        <p class="field-error" th:if="${#fields.hasErrors('gameProgressPercent')}" th:errors="*{gameProgressPercent}">进度应在 0 到 100 之间</p>
+                    </div>
                     <div class="field checkbox-field">
                         <input id="gameCompleted" type="checkbox" th:field="*{gameCompleted}">
                         <label for="gameCompleted">已经通关</label>
@@ -239,6 +259,20 @@
                     </div>
                 </div>
             </div>
+        </section>
+
+        <section class="form-section" aria-labelledby="tag-section-title">
+            <div class="form-section-heading">
+                <span>04</span>
+                <div><h2 id="tag-section-title">标签</h2><p>可选，创建后可在收藏库按标签筛选。</p></div>
+            </div>
+            <div class="tag-picker" th:if="${!#lists.isEmpty(allTags)}">
+                <label class="tag-option" th:each="tag : ${allTags}">
+                    <input type="checkbox" th:field="*{selectedTagIds}" th:value="${tag.id}">
+                    <span th:text="${tag.name}">标签</span>
+                </label>
+            </div>
+            <p class="field-hint" th:if="${#lists.isEmpty(allTags)}">还没有标签，<a th:href="@{/tags/new}">先去创建标签</a>。</p>
         </section>
 
         <div class="form-actions">

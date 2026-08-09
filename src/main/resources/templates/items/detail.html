@@ -13,6 +13,9 @@
     <div class="flash-message" role="status" th:if="${successMessage}" th:text="${successMessage}">
         操作成功
     </div>
+    <div class="flash-message flash-error" role="alert" th:if="${errorMessage}" th:text="${errorMessage}">
+        操作失败
+    </div>
 
     <nav class="breadcrumb" aria-label="面包屑">
         <a th:href="@{/items}">收藏库</a><span aria-hidden="true">/</span><span th:text="${item.title}">条目详情</span>
@@ -37,6 +40,9 @@
                       th:classappend="${'status-' + #strings.toLowerCase(item.collectionStatus.name())}"
                       th:text="${item.collectionStatus.displayName}">进行中</span>
             </div>
+            <div class="item-tags" th:if="${item.tags != null and !#sets.isEmpty(item.tags)}">
+                <span class="tag-chip" th:each="tag : ${item.tags}" th:text="${tag.name}">标签</span>
+            </div>
             <h1 th:text="${item.title}">条目标题</h1>
             <p class="detail-original" th:if="${item.originalTitle != null and !#strings.isEmpty(item.originalTitle)}"
                th:text="${item.originalTitle}">原始标题</p>
@@ -58,6 +64,7 @@
                     <div th:if="${item.bookDetail.isbn != null and !#strings.isEmpty(item.bookDetail.isbn)}"><dt>ISBN</dt><dd th:text="${item.bookDetail.isbn}">ISBN</dd></div>
                     <div th:if="${item.bookDetail.publicationDate != null}"><dt>出版日期</dt><dd th:text="${item.bookDetail.publicationDate}">2026-01-01</dd></div>
                     <div th:if="${item.bookDetail.totalPages != null}"><dt>总页数</dt><dd th:text="${item.bookDetail.totalPages}">0</dd></div>
+                    <div th:if="${item.bookDetail.currentPages != null}"><dt>阅读进度</dt><dd th:text="|已读 ${item.bookDetail.currentPages} 页|">0 页</dd></div>
                 </dl>
             </section>
 
@@ -69,6 +76,7 @@
                     <div th:if="${item.screenDetail.releaseDate != null}"><dt>上映 / 首播日期</dt><dd th:text="${item.screenDetail.releaseDate}">2026-01-01</dd></div>
                     <div th:if="${item.screenDetail.durationMinutes != null}"><dt>片长</dt><dd th:text="|${item.screenDetail.durationMinutes} 分钟|">0 分钟</dd></div>
                     <div th:if="${item.screenDetail.totalEpisodes != null}"><dt>总集数</dt><dd th:text="|${item.screenDetail.totalEpisodes} 集|">0 集</dd></div>
+                    <div th:if="${item.screenDetail.currentEpisode != null}"><dt>观看进度</dt><dd th:text="|看到第 ${item.screenDetail.currentEpisode} 集|">0 集</dd></div>
                 </dl>
                 <p class="long-copy" th:if="${item.screenDetail.cast != null and !#strings.isEmpty(item.screenDetail.cast)}"
                    th:text="${item.screenDetail.cast}">主要创作者 / 主演</p>
@@ -83,6 +91,7 @@
                     <div th:if="${item.gameDetail.playtimeHours != null}"><dt>游玩时长</dt><dd th:text="|${item.gameDetail.playtimeHours} 小时|">0 小时</dd></div>
                     <div th:if="${item.gameDetail.completed != null}"><dt>通关状态</dt><dd th:text="${item.gameDetail.completed} ? '已通关' : '未通关'">未通关</dd></div>
                     <div th:if="${item.gameDetail.allAchievements != null}"><dt>成就状态</dt><dd th:text="${item.gameDetail.allAchievements} ? '已达成全成就' : '未达成全成就'">未达成全成就</dd></div>
+                    <div th:if="${item.gameDetail.progressPercent != null}"><dt>游戏进度</dt><dd th:text="|${item.gameDetail.progressPercent}%|">0%</dd></div>
                 </dl>
             </section>
 
@@ -93,6 +102,28 @@
             <section class="detail-section notes-section" th:if="${item.notes != null and !#strings.isEmpty(item.notes)}">
                 <h2>个人感想</h2>
                 <p class="long-copy" th:text="${item.notes}">个人感想</p>
+            </section>
+
+            <section class="detail-section notes-section"
+                     th:if="${item.experienceLogs != null and !#lists.isEmpty(item.experienceLogs)}">
+                <h2>体验记录</h2>
+                <div class="timeline">
+                    <article class="timeline-item" th:each="log : ${item.experienceLogs}">
+                        <time th:text="${#temporals.format(log.recordedAt, 'yyyy-MM-dd HH:mm')}">2026-01-01 12:00</time>
+                        <p th:text="${log.content}">记录内容</p>
+                        <form th:action="@{/items/{id}/logs/{logId}/delete(id=${item.id}, logId=${log.id})}" method="post">
+                            <button class="button button-secondary button-small" type="submit">删除</button>
+                        </form>
+                    </article>
+                </div>
+            </section>
+
+            <section class="detail-section notes-section">
+                <h2>添加体验记录</h2>
+                <form class="log-form" th:action="@{/items/{id}/logs(id=${item.id})}" method="post">
+                    <textarea name="content" rows="3" placeholder="写下此刻的感受或进度……" required></textarea>
+                    <button class="button button-primary" type="submit">保存记录</button>
+                </form>
             </section>
 
             <div class="detail-actions">

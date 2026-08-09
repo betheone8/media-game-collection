@@ -3,6 +3,7 @@ package com.betheone8.mediagamecollection.web.form;
 import com.betheone8.mediagamecollection.domain.CollectionItem;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.MediaType;
+import com.betheone8.mediagamecollection.domain.Tag;
 import jakarta.validation.constraints.AssertTrue;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
@@ -17,6 +18,9 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.LinkedHashSet;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 public class CollectionItemForm {
 
@@ -107,6 +111,20 @@ public class CollectionItemForm {
 
     private Boolean gameAllAchievements;
 
+    private Set<Long> selectedTagIds = new LinkedHashSet<>();
+
+    @Min(value = 0, message = "当前阅读页数不能为负数")
+    @Max(value = 1000000, message = "当前阅读页数不能超过 1000000")
+    private Integer bookCurrentPages;
+
+    @Min(value = 0, message = "当前观看集数不能为负数")
+    @Max(value = 10000, message = "当前观看集数不能超过 10000")
+    private Integer screenCurrentEpisode;
+
+    @Min(value = 0, message = "游戏进度不能小于 0%")
+    @Max(value = 100, message = "游戏进度不能超过 100%")
+    private Integer gameProgressPercent;
+
     public static CollectionItemForm from(CollectionItem item) {
         CollectionItemForm form = new CollectionItemForm();
         form.setTitle(item.getTitle());
@@ -141,6 +159,16 @@ public class CollectionItemForm {
             form.setGamePlaytimeHours(item.getGameDetail().getPlaytimeHours());
             form.setGameCompleted(item.getGameDetail().getCompleted());
             form.setGameAllAchievements(item.getGameDetail().getAllAchievements());
+            form.setGameProgressPercent(item.getGameDetail().getProgressPercent());
+        }
+        form.setSelectedTagIds(item.getTags().stream()
+                .map(Tag::getId)
+                .collect(Collectors.toCollection(LinkedHashSet::new)));
+        if (item.getBookDetail() != null) {
+            form.setBookCurrentPages(item.getBookDetail().getCurrentPages());
+        }
+        if (item.getScreenDetail() != null) {
+            form.setScreenCurrentEpisode(item.getScreenDetail().getCurrentEpisode());
         }
         return form;
     }
@@ -359,6 +387,49 @@ public class CollectionItemForm {
 
     public void setGameAllAchievements(Boolean gameAllAchievements) {
         this.gameAllAchievements = gameAllAchievements;
+    }
+
+    public Set<Long> getSelectedTagIds() {
+        return selectedTagIds;
+    }
+
+    public void setSelectedTagIds(Set<Long> selectedTagIds) {
+        this.selectedTagIds = selectedTagIds == null ? new LinkedHashSet<>() : selectedTagIds;
+    }
+
+    public Integer getBookCurrentPages() {
+        return bookCurrentPages;
+    }
+
+    public void setBookCurrentPages(Integer bookCurrentPages) {
+        this.bookCurrentPages = bookCurrentPages;
+    }
+
+    public Integer getScreenCurrentEpisode() {
+        return screenCurrentEpisode;
+    }
+
+    public void setScreenCurrentEpisode(Integer screenCurrentEpisode) {
+        this.screenCurrentEpisode = screenCurrentEpisode;
+    }
+
+    public Integer getGameProgressPercent() {
+        return gameProgressPercent;
+    }
+
+    public void setGameProgressPercent(Integer gameProgressPercent) {
+        this.gameProgressPercent = gameProgressPercent;
+    }
+
+    @AssertTrue(message = "当前阅读页数不能超过总页数")
+    public boolean isBookProgressValid() {
+        return bookCurrentPages == null || bookTotalPages == null || bookCurrentPages <= bookTotalPages;
+    }
+
+    @AssertTrue(message = "当前观看集数不能超过总集数")
+    public boolean isScreenProgressValid() {
+        return screenCurrentEpisode == null || screenTotalEpisodes == null
+                || screenCurrentEpisode <= screenTotalEpisodes;
     }
 
     @AssertTrue(message = "完成日期不能早于开始日期")

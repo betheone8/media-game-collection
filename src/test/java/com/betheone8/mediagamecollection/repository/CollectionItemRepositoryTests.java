@@ -5,6 +5,9 @@ import com.betheone8.mediagamecollection.domain.CollectionItem;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.GameDetail;
 import com.betheone8.mediagamecollection.domain.MediaType;
+import com.betheone8.mediagamecollection.domain.ExperienceLog;
+import com.betheone8.mediagamecollection.domain.Tag;
+import com.betheone8.mediagamecollection.repository.TagRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.Predicate;
@@ -36,6 +39,9 @@ class CollectionItemRepositoryTests {
 
     @Autowired
     private CollectionItemRepository repository;
+
+    @Autowired
+    private TagRepository tagRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -202,5 +208,36 @@ class CollectionItemRepositoryTests {
         assertNotNull(switched.getGameDetail());
         assertEquals("FromSoftware", switched.getGameDetail().getDeveloper());
         assertEquals(Boolean.TRUE, switched.getGameDetail().getCompleted());
+    }
+
+    @Test
+    void persistsTagsAndExperienceLogsAndCleansThemWithItem() {
+        Tag tag = new Tag("favorite");
+        tagRepository.saveAndFlush(tag);
+        CollectionItem item = new CollectionItem("Tagged game", MediaType.GAME, CollectionStatus.IN_PROGRESS);
+        item.addTag(tag);
+        item.addExperienceLog(new ExperienceLog(item, "Great experience"));
+
+        CollectionItem saved = repository.saveAndFlush(item);
+        Long savedId = saved.getId();
+        entityManager.clear();
+
+        CollectionItem reloaded = repository.findById(savedId).orElseThrow();
+
+        assertEquals(1, reloaded.getTags().size());
+        assertEquals("favorite", reloaded.getTags().iterator().next().getName());
+        assertEquals(1, reloaded.getExperienceLogs().size());
+        assertEquals("Great experience", reloaded.getExperienceLogs().get(0).getContent());
+
+        repository.delete(reloaded);
+        repository.flush();
+        entityManager.clear();
+
+        assertTrue(repository.findById(savedId).isEmpty());
+        Long logCount = entityManager.createQuery(
+                "select count(l) from ExperienceLog l where l.collectionItem.id = :itemId",
+                Long.class
+        ).setParameter("itemId", savedId).getSingleResult();
+        assertEquals(0L, logCount);
     }
 }

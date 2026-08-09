@@ -42,6 +42,9 @@ public class GameDetail {
     @Column(name = "all_achievements", columnDefinition = "tinyint(1)")
     private Boolean allAchievements;
 
+    @Column(name = "progress_percent")
+    private Integer progressPercent;
+
     protected GameDetail() {
     }
 
@@ -107,5 +110,13 @@ public class GameDetail {
 
     public void setAllAchievements(Boolean allAchievements) {
         this.allAchievements = allAchievements;
+    }
+
+    public Integer getProgressPercent() {
+        return progressPercent;
+    }
+
+    public void setProgressPercent(Integer progressPercent) {
+        this.progressPercent = progressPercent;
     }
 }
