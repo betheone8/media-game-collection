@@ -82,6 +82,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
 - M9 功能提交：`feat: add backup import export and docker setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
+- 推送状态：截至 2026-08-09，M9 提交 `608aa0cf497c0f451261a55d78cd3956b2e711f6` 已本地创建；GitHub 连接重置/超时导致推送未完成，`origin/main` 仍为 `ba09940e65c19f6cf35576ca99c8978e1454af68`。恢复命令：`git push origin main`；不得强推或改写历史。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
 - 本轮实现 M9 数据管理与发布准备，并同步更新全部交接文档。
 

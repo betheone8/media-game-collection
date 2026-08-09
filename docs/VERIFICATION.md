@@ -78,7 +78,7 @@
 | 14 | 新电脑可按 README 配置和运行 | 通过 | README 流程在本机（开发库/测试库）完整执行；Docker 路径待验证 |
 | 15 | 数据库密码和密钥未进入 Git | 通过 | 敏感信息扫描与 `git diff` 检查 |
 | 16 | 所有项目文档与实际代码状态一致 | 通过 | M9 全量更新 CURRENT_STATUS/PROJECT_PLAN/LOG/KNOWN/TD/VERIFICATION/HANDOFF |
-| 17 | 本地分支与 `origin/main` 同步 | 提交推送后核验 | `git rev-parse HEAD` 与 `git rev-parse origin/main` |
+| 17 | 本地分支与 `origin/main` 同步 | 待推送（网络失败） | 本地 `608aa0c` 已提交；`origin/main` 仍为 `ba09940`；恢复命令 `git push origin main`（KI-004） |
 | 18 | 最终工作区干净 | 提交后核验 | `git status --short` |
 
 ## 更新规则
