@@ -8,6 +8,7 @@ import com.betheone8.mediagamecollection.domain.MediaType;
 import com.betheone8.mediagamecollection.domain.ExperienceLog;
 import com.betheone8.mediagamecollection.domain.Tag;
 import com.betheone8.mediagamecollection.repository.TagRepository;
+import com.betheone8.mediagamecollection.repository.ExperienceLogRepository;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.Predicate;
@@ -42,6 +43,9 @@ class CollectionItemRepositoryTests {
 
     @Autowired
     private TagRepository tagRepository;
+
+    @Autowired
+    private ExperienceLogRepository experienceLogRepository;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -239,5 +243,41 @@ class CollectionItemRepositoryTests {
                 Long.class
         ).setParameter("itemId", savedId).getSingleResult();
         assertEquals(0L, logCount);
+    }
+
+    @Test
+    void countsAndAggregatesForDashboard() {
+        CollectionItem book = new CollectionItem("Count Book", MediaType.BOOK, CollectionStatus.COMPLETED);
+        book.setRating(new BigDecimal("9.5"));
+        book.setPlatform("PC");
+        book.setFinishDate(LocalDate.of(2026, 3, 1));
+        book.addExperienceLog(new ExperienceLog(book, "First log"));
+        CollectionItem movie = new CollectionItem("Count Movie", MediaType.MOVIE, CollectionStatus.COMPLETED);
+        movie.setRating(new BigDecimal("6.5"));
+        movie.setPlatform("PC");
+        movie.setFinishDate(LocalDate.of(2026, 5, 1));
+        movie.addExperienceLog(new ExperienceLog(movie, "Second log"));
+        CollectionItem game = new CollectionItem("Count Game", MediaType.GAME, CollectionStatus.IN_PROGRESS);
+        game.setRating(new BigDecimal("4.5"));
+        game.setPlatform("Steam");
+        repository.saveAll(List.of(book, movie, game));
+
+        assertEquals(1L, repository.countByMediaType(MediaType.BOOK));
+        assertEquals(2L, repository.countByCollectionStatus(CollectionStatus.COMPLETED));
+        assertEquals(3, repository.findAllRatings().size());
+        assertEquals(2L, repository.findAllPlatforms().stream().filter("PC"::equals).count());
+
+        List<Object[]> yearly = repository.countCompletedByYear();
+        assertEquals(1, yearly.size());
+        assertEquals(2026, ((Number) yearly.get(0)[0]).intValue());
+        assertEquals(2L, ((Number) yearly.get(0)[1]).longValue());
+
+        assertEquals(3, repository.findTop5ByOrderByCreatedAtDesc().size());
+        assertEquals(2, repository.findTop5ByFinishDateIsNotNullOrderByFinishDateDesc().size());
+        List<ExperienceLog> recentLogs = experienceLogRepository.findTop5ByOrderByRecordedAtDesc();
+        assertEquals(2, recentLogs.size());
+        assertTrue(recentLogs.stream()
+                .map(log -> log.getCollectionItem().getTitle())
+                .allMatch(title -> "Count Book".equals(title) || "Count Movie".equals(title)));
     }
 }

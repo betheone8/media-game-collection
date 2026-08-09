@@ -5,10 +5,10 @@
 ## 最近一次完整自动验证
 
 - 日期：2026-08-09
-- 对应阶段：M6 标签、进度与体验记录；本轮新增标签管理、多对多关联、体验记录时间线和进度规则
+- 对应阶段：M7 仪表盘与统计；本轮新增聚合查询、统计服务和首页收藏概览
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
-- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL 覆盖执行 `.\mvnw.cmd test`：通过，70 个测试，0 失败、0 错误
-- 使用相同的进程级临时 URL 覆盖执行 `.\mvnw.cmd package`：通过，70 个测试全部通过并成功生成可执行 JAR
+- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL 覆盖执行 `.\mvnw.cmd test`：通过，74 个测试，0 失败、0 错误
+- 使用相同的进程级临时 URL 覆盖执行 `.\mvnw.cmd package`：通过，74 个测试全部通过并成功生成可执行 JAR
 - 仓库中的 `application.properties` 未修改，仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL 和真实密码均未写入文件
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
@@ -26,7 +26,7 @@
 | V-006 | 搜索、筛选、排序与分页 | `CollectionItemRepositoryTests`（3 个新增）、`CollectionItemServiceTests`（2 个新增）、`CollectionItemControllerTests`（4 个新增）及真实 HTTP 分页 | 通过 |
 | V-007 | 标签、进度与体验记录 | `CollectionItemRepositoryTests`（级联清理）、`CollectionItemServiceTests`、`TagServiceTests`、`TagControllerTests`、`CollectionItemControllerTests` 及真实 HTTP | 通过 |
 | V-013 | 类型专属详情持久化、切换与展示 | `CollectionItemRepositoryTests`（级联/孤儿删除）、`CollectionItemServiceTests`（5 个新增）、`CollectionItemControllerTests`（3 个新增）及真实 HTTP | 通过 |
-| V-008 | 仪表盘和统计聚合 | M7 查询与页面测试 | 未开始 |
+| V-008 | 仪表盘和统计聚合 | `CollectionItemRepositoryTests`（聚合）、`StatsServiceTests`、`HomeControllerTests` 及真实 HTTP | 通过 |
 | V-009 | Flyway 空库与已有库兼容 | M8 迁移测试 | 未开始 |
 | V-010 | JSON/CSV 往返和 Docker | M9 集成验证 | 未开始 |
 
@@ -39,6 +39,7 @@
 - M4 使用打包 JAR 和真实 MySQL 验证：创建 13 条临时条目后，关键词搜索返回结果并显示分页，第 2 页保留关键词与排序；类型/状态组合筛选生效；无结果显示空态与清除条件；非法枚举和非法页码返回 400 友好页；验收后 13 条全部删除。
 - M5 使用打包 JAR 和真实 MySQL 验证：书籍、剧集、游戏三类详情均可创建并展示；编辑表单回显类型专属字段且面板正确激活；书籍切换为游戏后游戏信息展示且旧书籍信息消失；验收条目已全部删除。
 - M6 使用打包 JAR 和真实 MySQL 验证：标签创建、重名错误、删除及条目关联展示；条目进度回显；体验记录添加与删除；按标签筛选；删除标签后条目关联同步移除；验收条目与标签已全部清理。
+- M7 使用打包 JAR 和真实 MySQL 验证：创建三条不同类型/状态/评分/平台/完成日期的临时条目并添加体验记录后，首页显示仪表盘、统计卡片、最近条目、年度完成年份和最近体验记录；清理后页面恢复正常空态/概览。
 - Hibernate 已创建 `book_details`、`screen_details`、`game_details`；Repository 测试验证级联保存与类型切换孤儿删除；目标结构准备脚本位于 `src/main/resources/db/migration/V5__add_type_detail_tables.sql`。
 - Hibernate 已创建 `tags`、`collection_item_tags`、`experience_logs` 并为详情表补充进度列；目标结构准备脚本位于 `src/main/resources/db/migration/V6__add_tags_progress_experience.sql`。
 - 2026-08-09 的交接检查点在当前本机需要 KI-005 记录的进程级 URL 覆盖才能运行数据库相关测试；这证明代码在该连接方式下仍通过，但不等于默认公共配置已经解决不同 MySQL 认证环境的兼容性。
@@ -48,8 +49,8 @@
 
 ## 第一版验收状态
 
-- 已验证：基础工程、MySQL 安全配置、M1 持久化模型、M2 公共字段 CRUD 页面流程、M3 服务端校验与错误处理、M4 搜索筛选分页、M5 类型专属详情，以及 M6 标签、进度与体验记录。
-- 尚未验证：M7 至 M9 的统计、迁移、导入导出和 Docker。
+- 已验证：基础工程、MySQL 安全配置、M1 持久化模型、M2 公共字段 CRUD 页面流程、M3 服务端校验与错误处理、M4 搜索筛选分页、M5 类型专属详情、M6 标签进度与体验记录，以及 M7 仪表盘统计。
+- 尚未验证：M8 至 M9 的迁移、导入导出和 Docker。
 - 必须由用户参与的最终验收：主要中文页面的浏览器观感和实际使用流程。
 
 ## 更新规则

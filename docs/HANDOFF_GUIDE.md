@@ -76,14 +76,14 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.1 Git 与阶段状态
 
 - 当前分支：`main`。
-- M6 功能提交创建前，本地和 `origin/main` 均为 `9f02d9bb30fc6240ffd738cd932cb3722d1fc143`。
+- M7 功能提交创建前，本地和 `origin/main` 均为 `af872c4a0e533aacbe65d52064e659b345d5c26d`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
-- M0 至 M6 已完成；M7 至 M9 尚未开始；M10 为暂缓的可选增强。
+- M0 至 M7 已完成；M8 至 M9 尚未开始；M10 为暂缓的可选增强。
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
-- M6 功能提交：`feat: add tags progress experience logs`，具体 SHA 以 `git log` 和 `origin/main` 为准。
+- M7 功能提交：`feat: add dashboard stats`，具体 SHA 以 `git log` 和 `origin/main` 为准。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
-- 本轮实现 M6 标签、进度与体验记录，并同步更新全部交接文档。
+- 本轮实现 M7 仪表盘与统计，并同步更新全部交接文档。
 
 本文件所在提交会晚于上述同步基线。恢复时必须以 `git log` 和 `origin/main` 的实际结果确认最新交接文档提交，不要只依赖这里的 SHA。
 
@@ -104,6 +104,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 按媒体类型动态显示的表单面板、详情页专属信息展示，以及类型切换时旧详情清除。
 - 标签管理（新建、编辑、删除、重名校验）与条目标签多对多关联，收藏库支持按标签筛选。
 - 体验记录时间线（添加、删除、条目级联清理）以及阅读页数/观看集数/游戏进度规则。
+- 首页仪表盘：收藏总数、类型/状态/评分分布、常用平台、年度完成趋势和最近动态，全部来自数据库真实聚合。
 
 ### 4.3 当前代码入口
 
@@ -114,6 +115,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 类型专属详情：`domain/BookDetail.java`、`domain/ScreenDetail.java`、`domain/GameDetail.java`
 - 标签与体验记录：`domain/Tag.java`、`domain/ExperienceLog.java`
 - Repository：`repository/CollectionItemRepository.java`
+- 统计查询：`repository/ExperienceLogRepository.java`、`service/StatsService.java` 及 `DashboardStats`/`RatingBucket`/`PlatformCount`/`YearlyCount`
 - 标签 Repository 与 Service：`repository/TagRepository.java`、`service/TagService.java`、`service/TagNotFoundException.java`
 - Repository 动态查询：`JpaSpecificationExecutor<CollectionItem>` 与 `CollectionItemService.search(...)`
 - Service 与 404 异常：`service/CollectionItemService.java`、`service/CollectionItemNotFoundException.java`
@@ -122,14 +124,15 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 全局异常处理：`web/error/GlobalExceptionHandler.java`
 - 页面：`templates/index.html`、`templates/items/*.html`、`templates/fragments/header.html`
 - 标签页面：`templates/tags/*.html`
+- 首页仪表盘：`templates/index.html` 的“收藏概览”区块（纯 CSS 条形）
 - 错误页：`templates/error.html`、`templates/error/400.html`、`templates/error/404.html`、`templates/error/500.html`
 - 样式：`static/css/app.css`
 - 迁移准备脚本：`src/main/resources/db/migration/V5__add_type_detail_tables.sql`、`V6__add_tags_progress_experience.sql`
-- 测试：应用上下文、Repository、Service、Controller、TagController、TagService 和表单校验（70 个测试）。
+- 测试：应用上下文、Repository、Service、Controller、HomeController、TagController、TagService 和表单校验（74 个测试）。
 
 ### 4.4 当前 Web 路由
 
-- `GET /`：首页。
+- `GET /`：首页（M7 起由 `StatsService` 提供仪表盘聚合统计）。
 - `GET /items`：收藏列表。
 - `GET /items/new`：新增表单。
 - `POST /items`：创建条目。
@@ -154,7 +157,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 
 ### 4.6 最近验证基线
 
-- 2026-08-09 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd test` 的 70 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
+- 2026-08-09 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd test` 的 74 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
 
 ```powershell
 $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
@@ -167,24 +170,24 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection?us
 - M4 另验证了关键词搜索、分页条件保留、组合筛选、空态和非法参数 400 页；13 条验收条目已全部删除。
 - M5 另验证了三类详情的新增/展示/编辑回显和书籍→游戏切换一致性；验收条目已全部删除。
 - M6 另验证了标签增删/重名、条目打标签、进度回显、体验记录增删和按标签筛选；验收条目与标签已全部删除。
-- Repository 测试事务回滚；M1 至 M6 的 HTTP 验收条目均已删除，没有遗留测试数据。
+- M7 另验证了仪表盘统计卡片、最近条目/年份/体验记录与空态；验收条目已全部删除。
+- Repository 测试事务回滚；M1 至 M7 的 HTTP 验收条目均已删除，没有遗留测试数据。
 - 当前存在 Mockito/Byte Buddy 动态代理警告，但不影响 Java 21 构建。
 - Hibernate 在 `ddl-auto=update` 下可能重复输出 MySQL 枚举 `ALTER TABLE`，属于已知问题。
 
 验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
 
-## 5. 下一开发单元：M7
+## 5. 下一开发单元：M8
 
-只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才开始 M7。
+只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才开始 M8。
 
-M7 范围：
+M8 范围：
 
-- 首页仪表盘：收藏总数与类型/状态分布、评分/平台分布、年度完成趋势。
-- 最近添加、最近完成和最近体验记录。
-- 所有展示值来自数据库真实聚合查询，空数据状态可用。
-- 图表不引入前后端分离框架，补充聚合查询与页面测试。
+- 盘点已有数据库，采用安全基线或兼容策略引入 Flyway；空库可从零迁移，已有库不静默删数据。
+- 建立独立测试配置，完善 Repository、Service、Web 和关键集成测试。
+- 整理日志、异常记录、配置和 README 安装/运行/测试说明。
 
-M7 不包含导入导出或 Docker。M7 验收通过并完成文档、测试、提交和推送后，才能进入 M8。
+M8 不包含导入导出或 Docker。M8 验收通过并完成文档、测试、提交和推送后，才能进入 M9。
 
 ## 6. 后续每个里程碑的交接更新清单
 
