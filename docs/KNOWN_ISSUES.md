@@ -38,7 +38,7 @@
 
 ## KI-004：GitHub HTTPS 连接暂时不可用
 
-- 状态：`OPEN`
+- 状态：`RESOLVED`
 - 环境：2026-08-08，本地 `main` 向 `https://github.com/betheone8/media-game-collection` 推送。
 - 现象：`git push origin main` 多次返回 443 连接超时或连接重置，只读 `git ls-remote` 同样失败。
 - 预期：通过正常快进推送将本地已验证提交同步到 `origin/main`。
@@ -46,5 +46,17 @@
 - 已采取措施：核对远程地址、分支关系和本地提交，进行间隔重试；未强推、未改写历史、未切换分支。
 - 解决结果：网络恢复窗口内的第 4 次有限重试成功，将 `74d8579..b28eee9` 正常快进推送至 `origin/main`；随后确认本地与远程引用一致。
 - 复发记录：M2 提交 `52045d5` 创建后，正常推送连续出现 DNS 解析失败、443 超时和连接重置；10 次短间隔 TCP 探测均不可达。
-- 当前影响：M2 功能、测试、构建和运行验收均已完成，但本地提交尚未同步到 `origin/main`；M3 未开始。
-- 后续处理：网络恢复后先正常执行 `git push origin main` 并核对引用；持续失败时保留干净检查点，不使用强推、变基或历史改写绕过。推送成功后再次标记为 `RESOLVED`。
+- 最终解决：2026-08-09 网络恢复后，`fbf2ec7..925e84d` 已通过普通快进推送同步到 `origin/main`，随后确认本地和远程引用一致。
+- 当前影响：无；M2 已在远程可用，M3 仍未开始。
+- 后续处理：若再次出现同类问题，先保存干净检查点并记录本地/远程差异，有限重试普通推送；不得使用强推、变基或历史改写绕过。
+
+## KI-005：本机 MySQL 公钥检索认证要求
+
+- 状态：`WORKAROUND`
+- 环境：2026-08-09，Java 21、MySQL 8.4，默认开发数据源指向本机 `127.0.0.1:3306`。
+- 现象：`MYSQL_PASSWORD` 已存在且 MySQL 端口可连接，但直接执行 `.\mvnw.cmd test` 时，应用上下文与 Repository 测试因 `Public Key Retrieval is not allowed` 无法建立 JDBC 连接；不连接数据库的 14 个 Service/Controller 测试仍通过。
+- 当前判断：这是当前本机 MySQL 账号认证方式与 JDBC URL 传输选项之间的环境差异，不是本轮 Markdown 文档变更导致的代码回归。2026-08-08 同一仓库默认配置曾完整通过，因此新平台不能假定所有 MySQL 安装都具有相同认证行为。
+- 临时验证：仅在当前 PowerShell 进程设置 `SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/media_game_collection?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8` 后，`.\mvnw.cmd test` 的 17 个测试和 `.\mvnw.cmd package` 均通过。
+- 安全边界：没有把该临时 URL 或数据库密码写入仓库；`allowPublicKeyRetrieval=true` 只用于本机回环地址的诊断与验证，不能自动复制到远程或生产数据库配置。
+- 涉及范围：应用上下文测试、Repository 测试、本机开发启动和数据库连接文档。
+- 下一步：在用户明确授权配置或测试工程任务时，评估 MySQL 账号认证插件、TLS/服务端公钥配置或独立测试数据库方案；确定安全的长期方案前，不修改公共 `application.properties`。

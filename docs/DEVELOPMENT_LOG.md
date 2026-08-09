@@ -126,3 +126,28 @@
 - M2 已完成差异与敏感信息检查，并提交为 `52045d51c8a4a6303cffa738950c4cd22b2a66a8`（`feat: add collection item CRUD workflow`）。
 - 向 `origin/main` 正常推送时多次发生 GitHub DNS 解析、443 超时或连接重置；本地当前领先远程，未强推、未改写历史、未合并，也未开始 M3。
 - 网络恢复后先推送并核对远程；用户恢复开发时再进入 M3，引入 Bean Validation，实现日期与评分等规则、错误回显、统一异常处理和友好错误页。
+
+### 2026-08-09：M2 远程同步与跨平台交接体系
+
+修改内容：
+
+- GitHub 网络恢复后，将 M2 功能提交 `52045d5` 和交付检查点 `925e84d` 从 `fbf2ec7` 正常快进推送到 `origin/main`。
+- 新增 `docs/HANDOFF_GUIDE.md`，详细记录仓库获取方式、文档读取顺序、首轮核验命令、当前代码入口、路由、数据库、验证基线、下一阶段边界和可复制的接手提示词。
+- 更新 `AGENTS.md`，要求后续每个阶段性完成都同步维护交接摘要，并明确 `HANDOFF_GUIDE.md`、`CURRENT_STATUS.md` 和 `DEVELOPMENT_LOG.md` 的不同职责。
+- 更新当前状态、项目计划和已知问题，记录 M2 已远程同步、GitHub 网络问题已解决以及 M3 尚未开始。
+- 本轮没有修改业务代码、测试代码、公共配置或数据库结构。
+
+验证结果：
+
+- 直接执行 `.\mvnw.cmd test` 时，本机 MySQL 返回 `Public Key Retrieval is not allowed`：14 个不连接数据库的 Service/Controller 测试通过，应用上下文 1 个测试和 Repository 2 个测试因数据源初始化错误未完成。
+- 已确认 `MYSQL_PASSWORD` 环境变量存在且 MySQL 3306 端口可连接；没有读取或输出密码值。
+- 仅在当前 PowerShell 进程临时设置包含 `allowPublicKeyRetrieval=true` 的本机 `SPRING_DATASOURCE_URL` 后，`.\mvnw.cmd test` 通过：17 个测试，0 失败、0 错误。
+- 使用同一进程级临时 URL 覆盖执行 `.\mvnw.cmd package` 通过：17 个测试全部通过并成功生成可执行 JAR。
+- 没有将临时 URL 写入公共配置；`application.properties` 仍只使用 `spring.datasource.password=${MYSQL_PASSWORD}` 占位符。该环境差异已登记为 KI-005，长期方案留待明确授权的配置或测试工程任务。
+- `git diff --check` 通过；检查时仅有 `AGENTS.md` 与 `docs/` 文档变更，未跟踪敏感路径为 0，高置信秘密模式命中为 0，密码占位符精确匹配为 1。
+
+后续任务：
+
+- 本日志所在文档提交创建后应通过普通快进推送同步到 `origin/main`；具体 Commit ID、远程引用和工作区状态由 Git 核验，不用递归文档提交记录自身 SHA。
+- 新平台接手时先使用 `HANDOFF_GUIDE.md` 中的只读提示词恢复上下文。
+- 用户明确恢复开发后，再从 M3 校验与异常处理开始；不得在本轮继续业务开发。

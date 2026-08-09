@@ -5,7 +5,7 @@
 ## 开始任务前
 
 1. 确认当前工作目录、Git 分支和 `git status`，了解工作区是否存在未提交修改。
-2. 阅读 `AGENTS.md`、`docs/PROJECT_PLAN.md` 和 `docs/DEVELOPMENT_LOG.md`，确认当前阶段、既有技术决策和下一项任务。
+2. 阅读 `AGENTS.md`、`docs/HANDOFF_GUIDE.md`、`docs/CURRENT_STATUS.md`、`docs/PROJECT_PLAN.md` 和 `docs/DEVELOPMENT_LOG.md`，确认交接方式、当前阶段、既有技术决策和下一项任务。
 3. 检查与任务相关的现有代码和测试，不假设文件不存在，也不盲目替换已有实现。
 4. 如果发现用户留下的无关修改，必须保留；无法安全避开时先停止并说明情况。
 
@@ -41,8 +41,8 @@
 
 ## 文档职责与事实来源
 
-1. 恢复工作时，除本文件外依次读取 `docs/CURRENT_STATUS.md`、`docs/PROJECT_PLAN.md`、`docs/DEVELOPMENT_LOG.md`、`docs/KNOWN_ISSUES.md`、与当前任务相关的 `docs/TECHNICAL_DECISIONS.md`，以及 `docs/VERIFICATION.md`。
-2. 各文档保持单一职责：项目路线图以 `PROJECT_PLAN.md` 为准，产品行为以 `PRODUCT_DESIGN.md` 为准，当前快照以 `CURRENT_STATUS.md` 为准，历史过程以 `DEVELOPMENT_LOG.md` 为准，架构理由以 `TECHNICAL_DECISIONS.md` 为准，未解决问题以 `KNOWN_ISSUES.md` 为准，验证证据以 `VERIFICATION.md` 为准。
+1. 恢复工作时，除本文件外依次读取 `docs/HANDOFF_GUIDE.md`、`docs/CURRENT_STATUS.md`、`docs/PROJECT_PLAN.md`、`docs/DEVELOPMENT_LOG.md`、`docs/KNOWN_ISSUES.md`、与当前任务相关的 `docs/TECHNICAL_DECISIONS.md`，以及 `docs/VERIFICATION.md`；涉及产品行为时再读取 `docs/PRODUCT_DESIGN.md`。
+2. 各文档保持单一职责：跨平台接手方法和入口摘要以 `HANDOFF_GUIDE.md` 为准，项目路线图以 `PROJECT_PLAN.md` 为准，产品行为以 `PRODUCT_DESIGN.md` 为准，当前快照以 `CURRENT_STATUS.md` 为准，历史过程以 `DEVELOPMENT_LOG.md` 为准，架构理由以 `TECHNICAL_DECISIONS.md` 为准，未解决问题以 `KNOWN_ISSUES.md` 为准，验证证据以 `VERIFICATION.md` 为准。
 3. 不在多个文档中复制长段相同内容；需要关联时使用文档链接、决策编号、问题编号或验证编号。
 4. 文档不能替代事实核验。若文档与 Git、代码、测试或数据库状态冲突，以可复核的实际状态为准，并先修正文档。
 5. 不得虚构完成进度、测试结果、Commit ID、推送状态、数据库状态或页面验收结果；“已实现”和“已验证”必须明确区分。
@@ -61,3 +61,12 @@
 1. 每个里程碑提交应同时包含与其代码状态对应的计划、当前状态、开发日志和必要的验证记录更新，使提交可以独立理解和恢复。
 2. 阶段性提交前必须运行该阶段相关测试及 Maven 构建，检查完整差异、暂存清单和敏感信息；只有验证通过后才可正常推送。
 3. 当前状态文件无法在同一提交内记录该提交自身的 Commit ID 时，应在下一里程碑开始时及时刷新；不要为每个微小状态变化制造无意义的递归文档提交。
+
+## 跨智能体与跨平台交接
+
+1. 每个阶段性任务完成时，都必须同步更新 `HANDOFF_GUIDE.md` 中的当前交接摘要，至少写明已完成范围、未完成范围、准确下一步、验证基线、数据库影响、Git 同步状态和阻塞项。
+2. `CURRENT_STATUS.md` 保存简洁实时快照，`DEVELOPMENT_LOG.md` 保存详细历史，`HANDOFF_GUIDE.md` 负责告诉没有聊天上下文的新智能体如何读取、核验和继续；三者不可互相替代。
+3. 交接内容必须足够让被动大模型在只获得仓库后完成恢复，不依赖聊天记录、口头记忆或原平台专用能力。
+4. 交接前必须确认新平台获得的是包含 `.git` 的完整本地仓库，或已经从同步到最新提交的远程仓库克隆；不得默认未推送提交会自动出现在新平台。
+5. 交接摘要必须给出可复制的首轮核验命令、文档读取顺序、禁止操作和下一开发单元边界。
+6. 后续每个里程碑的代码、测试和文档应一同提交并正常推送；如果推送失败，必须在交接文档中明确本地与远程的差异以及恢复命令。

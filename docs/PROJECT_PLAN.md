@@ -112,7 +112,8 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 ## 当前进度与下一步
 
 - M1 已通过验证并以 `74d8579` 推送至 `origin/main`。
-- M2 Service、Form/DTO、Controller、Thymeleaf CRUD 页面和分层测试已经完成，并通过真实 MySQL HTTP 增删改查验收。
+- M2 Service、Form/DTO、Controller、Thymeleaf CRUD 页面和分层测试已经完成，通过真实 MySQL HTTP 增删改查验收，并以 `52045d5` 与交付检查点 `925e84d` 推送至 `origin/main`。
+- 已建立 `HANDOFF_GUIDE.md`，后续每个阶段性完成都必须同步维护跨智能体/平台交接摘要。
 - 下一开发单元是 M3 Bean Validation、跨字段业务规则、统一异常处理和友好错误页，准确断点见 [CURRENT_STATUS.md](CURRENT_STATUS.md)。
 
 ## 计划变更记录

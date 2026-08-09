@@ -4,11 +4,13 @@
 
 ## 最近一次完整自动验证
 
-- 日期：2026-08-08
-- 对应阶段：M2 基础 CRUD
+- 日期：2026-08-09
+- 对应阶段：M2 远程同步与跨平台交接文档检查点；本轮未改业务代码、测试代码、公共配置或数据库结构
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
-- `.\mvnw.cmd test`：通过，共 17 个测试，0 失败、0 错误
-- `.\mvnw.cmd package`：通过，成功生成可执行 JAR
+- 直接执行 `.\mvnw.cmd test`：未通过。MySQL 拒绝 JDBC 连接并报告 `Public Key Retrieval is not allowed`；14 个不连接数据库的 Service/Controller 测试通过，应用上下文 1 个测试和 Repository 2 个测试因数据源初始化错误未完成，详见 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求)
+- 临时在当前 PowerShell 进程以 `SPRING_DATASOURCE_URL` 覆盖本机连接 URL，并仅对 `127.0.0.1` 加入 `allowPublicKeyRetrieval=true` 后，`.\mvnw.cmd test` 通过：17 个测试，0 失败、0 错误
+- 使用相同的进程级临时 URL 覆盖执行 `.\mvnw.cmd package`：通过，17 个测试全部通过并成功生成可执行 JAR
+- 仓库中的 `application.properties` 未修改，仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL 和真实密码均未写入文件
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
 ## 分层覆盖矩阵
@@ -31,6 +33,7 @@
 - M0 曾验证 Spring Boot 成功启动、JPA/Hikari 连接 MySQL，`GET /` 返回 HTTP 200，Thymeleaf 显示中文测试首页。
 - M1 Repository 测试使用事务回滚；验证结束时 `collection_items` 记录数为 0，未残留测试行。
 - M2 使用打包 JAR 和真实 MySQL 验证 `GET /`、`GET /items`、`GET /items/new`、CSS、创建、详情、编辑、更新、删除以及删除后 404；最终列表不再包含验收条目。
+- 2026-08-09 的交接检查点在当前本机需要 KI-005 记录的进程级 URL 覆盖才能运行数据库相关测试；这证明代码在该连接方式下仍通过，但不等于默认公共配置已经解决不同 MySQL 认证环境的兼容性。
 - 第一次运行脚本在 HTTP 业务操作前因 PowerShell 保留变量名停止；第二次因 Servlet URL 重写格式的过严断言在创建后停止。两个应用进程均已停止，遗留的 ID 12 条目随后通过删除接口清理，最终兼容 URL 重写的完整验收通过。
 - `collection_items` 当前由 Hibernate `ddl-auto=update` 建立；Flyway 尚未引入，见 [KI-003](KNOWN_ISSUES.md#ki-003数据库结构仍由-ddl-autoupdate-管理)。
 - M1 提交 `74d8579619b96de76eed9cda08f73ac0c94a95ab` 前未重新执行浏览器验收；该提交的交付重点是持久化模型。

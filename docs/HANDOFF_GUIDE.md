@@ -1,0 +1,254 @@
+# 跨智能体与跨平台交接指南
+
+本文件用于让没有当前聊天上下文的编程智能体、IDE 助手或其他开发平台可靠接手 MediaShelf。它说明如何进入项目、按什么顺序读取信息、如何核验文档与事实、当前交接基线以及每个后续里程碑应留下什么记录。
+
+本文件不是产品需求、实时状态或历史日志的替代品。产品行为、实时状态、历史、技术决策、问题和验证证据分别由对应文档维护；新智能体必须按本指南读取并用 Git、代码、测试和数据库事实进行校准。
+
+## 1. 获取正确的仓库
+
+首选方式是从已经同步到最新提交的 GitHub 仓库克隆：
+
+```text
+https://github.com/betheone8/media-game-collection
+```
+
+如果本地存在尚未推送的提交，应使用以下任一方式交接：
+
+1. 先在原环境正常推送，再在新环境克隆。
+2. 复制整个 `media-game-collection` 目录，必须包含隐藏的 `.git` 目录。
+3. 使用包含完整引用的 Git bundle，再在新环境恢复。
+
+不得只复制 `src` 或文档目录，因为这样会丢失分支、提交历史、远程关系和未推送提交。不得把 `target/`、`.env`、`application-local.properties`、日志、IDE 缓存或真实密码作为交接材料。
+
+## 2. 新智能体的固定读取顺序
+
+新智能体进入仓库后必须依次执行：
+
+1. 读取根目录 `AGENTS.md`，确认项目级约束。
+2. 读取本文件，理解交接协议和当前摘要。
+3. 读取 `CURRENT_STATUS.md`，获得当前分支、里程碑、阻塞和准确下一步。
+4. 读取 `PROJECT_PLAN.md`，确认 M0 至 M9 路线、依赖和验收边界。
+5. 读取 `DEVELOPMENT_LOG.md`，了解已经实际发生的修改、测试和 Git 历史。
+6. 读取 `KNOWN_ISSUES.md`，避免重复调查已知问题或误把临时方案当最终方案。
+7. 读取与当前任务相关的 `TECHNICAL_DECISIONS.md` 条目。
+8. 读取 `VERIFICATION.md`，确认哪些行为有证据、哪些仍未验证。
+9. 涉及产品行为、页面、字段或验收标准时读取 `PRODUCT_DESIGN.md`。
+10. 检查与下一任务相关的实际代码和测试。
+
+文档发生冲突时，不能凭文档猜测。优先级为：
+
+1. 实际 Git 状态和提交内容。
+2. 当前代码、配置和测试。
+3. 可复核的数据库与运行结果。
+4. `CURRENT_STATUS.md` 等项目文档。
+5. 聊天记录或模型记忆。
+
+发现不一致时，先停止扩大开发范围，记录证据并修正文档，再继续下一开发单元。
+
+## 3. 首轮只读核验命令
+
+在 PowerShell 中从仓库根目录执行：
+
+```powershell
+Get-Location
+git status --short --branch
+git log -8 --oneline --decorate
+git remote -v
+git rev-parse HEAD
+git rev-parse origin/main
+Get-Content -Raw -Encoding UTF8 AGENTS.md
+Get-Content -Raw -Encoding UTF8 docs/HANDOFF_GUIDE.md
+Get-Content -Raw -Encoding UTF8 docs/CURRENT_STATUS.md
+```
+
+然后确认敏感配置仍使用占位符，只报告是否匹配，不输出环境变量值：
+
+```powershell
+Select-String -Path src/main/resources/application.properties -SimpleMatch 'spring.datasource.password=${MYSQL_PASSWORD}'
+```
+
+如果 `git status` 显示用户修改，不得覆盖、删除、重置或自动格式化。先确认这些修改是否属于当前任务；无法安全避开时向用户报告。
+
+## 4. 当前交接摘要
+
+更新时间：2026-08-09。
+
+### 4.1 Git 与阶段状态
+
+- 当前分支：`main`。
+- 本轮交接文档开始前，本地和 `origin/main` 均为 `925e84d9080ecb115b49a1a096fec1dbd4261be8`。
+- 远程仓库：`https://github.com/betheone8/media-game-collection`。
+- M0、M1、M2 已完成；M3 至 M9 尚未开始；M10 为暂缓的可选增强。
+- M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
+- M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
+- 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
+- 本轮只完善交接文档和日志，不实现 M3 业务代码。
+
+本文件所在提交会晚于上述同步基线。恢复时必须以 `git log` 和 `origin/main` 的实际结果确认最新交接文档提交，不要只依赖这里的 SHA。
+
+### 4.2 已完成能力
+
+- Java 21、Spring Boot 4.1.0、Spring MVC、Thymeleaf、Spring Data JPA、MySQL 和 Maven Wrapper 基础工程。
+- 数据库密码通过 `MYSQL_PASSWORD` 注入，仓库只保存 `${MYSQL_PASSWORD}`。
+- `CollectionItem` 公共实体、媒体类型和收藏状态枚举、Repository 与真实 MySQL 持久化测试。
+- Service、Form DTO 和 Controller 分层。
+- 收藏列表、新增、详情、编辑和删除流程。
+- 中文枚举显示、公共导航、响应式页面、封面占位、空状态和删除确认。
+- 正常合法表单的公共字段 CRUD；服务端非法输入处理属于 M3。
+
+### 4.3 当前代码入口
+
+- 应用入口：`src/main/java/com/betheone8/mediagamecollection/MediaGameCollectionApplication.java`
+- 首页 Controller：`controller/HomeController.java`
+- CRUD Controller：`controller/CollectionItemController.java`
+- 核心实体与枚举：`domain/CollectionItem.java`、`domain/MediaType.java`、`domain/CollectionStatus.java`
+- Repository：`repository/CollectionItemRepository.java`
+- Service 与 404 异常：`service/CollectionItemService.java`、`service/CollectionItemNotFoundException.java`
+- 表单 DTO：`web/form/CollectionItemForm.java`
+- 页面：`templates/index.html`、`templates/items/*.html`、`templates/fragments/header.html`
+- 样式：`static/css/app.css`
+- 测试：应用上下文、Repository、Service 和 Controller 四个测试类。
+
+### 4.4 当前 Web 路由
+
+- `GET /`：首页。
+- `GET /items`：收藏列表。
+- `GET /items/new`：新增表单。
+- `POST /items`：创建条目。
+- `GET /items/{id}`：条目详情。
+- `GET /items/{id}/edit`：编辑表单。
+- `POST /items/{id}`：更新条目。
+- `POST /items/{id}/delete`：删除条目。
+
+### 4.5 数据库与配置
+
+- 当前开发数据库：MySQL 8.4，数据库名 `media_game_collection`。
+- 已有表：`collection_items`。
+- 当前仍使用 `spring.jpa.hibernate.ddl-auto=update`；Flyway 尚未引入。
+- 不得改为 `drop` 或 `create-drop`，不得清空或重建用户现有数据库。
+- M2 没有修改数据库结构。
+- 当前 Windows 本机在 2026-08-09 直接使用默认 JDBC URL 时出现 `Public Key Retrieval is not allowed`；这属于 KI-005 记录的本机 MySQL 认证环境差异，不是已永久解决的公共配置问题。
+- Flyway、独立测试配置和已有数据库兼容方案属于 M8，但 M5/M6 新增结构时必须提前维护可迁移性。
+
+### 4.6 最近验证基线
+
+- 2026-08-09 直接执行 `.\mvnw.cmd test`：因当前本机 MySQL 报告 `Public Key Retrieval is not allowed` 而未通过；14 个非数据库测试通过，3 个数据库相关测试未完成。
+- 仅在当前 PowerShell 进程对本机回环数据库临时设置以下 URL 后，`.\mvnw.cmd test` 的 17 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
+
+```powershell
+$env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
+.\mvnw.cmd test
+.\mvnw.cmd package
+```
+
+- 上述 `allowPublicKeyRetrieval=true` 只适用于已确认目标为 `127.0.0.1` 的本机诊断，不得照搬到远程或生产数据库；长期方案见 KI-005。
+- 打包应用连接真实 MySQL 后，首页、列表、新增表单、CSS、创建、详情、编辑、更新、删除和删除后 404 已完成 HTTP 验收。
+- Repository 测试事务回滚；HTTP 验收条目已删除，没有遗留本轮测试数据。
+- 当前存在 Mockito/Byte Buddy 动态代理警告，但不影响 Java 21 构建。
+- Hibernate 在 `ddl-auto=update` 下可能重复输出 MySQL 枚举 `ALTER TABLE`，属于已知问题。
+
+验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
+
+## 5. 下一开发单元：M3
+
+只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才开始 M3。
+
+M3 范围：
+
+- 添加 Spring Boot Validation starter，使用 `jakarta.validation.*`。
+- 为 `CollectionItemForm` 添加标题、枚举、长度、URL 和评分等 Bean Validation。
+- 实现完成日期不能早于开始日期等跨字段规则。
+- Controller 使用 `@Valid` 和 `BindingResult`，校验失败时保留输入并重新补全表单模型。
+- 提供统一异常处理以及 400、404、500 友好错误页面。
+- 补充 Service 业务规则测试和 Web 错误回显测试。
+
+M3 不包含搜索、分页、类型专属详情、标签、统计、导入导出或 Docker。M3 验收通过并完成文档、测试、提交和推送后，才能进入 M4。
+
+## 6. 后续每个里程碑的交接更新清单
+
+每个阶段性任务完成时，至少更新：
+
+1. `CURRENT_STATUS.md`：当前分支、同步基线、工作区、已完成内容、阻塞和准确下一步。
+2. `PROJECT_PLAN.md`：阶段状态、完成度、验收结果和下一里程碑。
+3. `DEVELOPMENT_LOG.md`：实际修改文件或模块、测试结果、运行验收、数据库影响、提交和推送结果。
+4. `VERIFICATION.md`：新增测试覆盖、命令结果、HTTP/数据库/Docker 等证据和最终验收矩阵。
+5. `KNOWN_ISSUES.md`：新增、复发或解决的问题。
+6. `TECHNICAL_DECISIONS.md`：只有出现会影响后续维护的重要设计选择时更新。
+7. 本文件第 4 节：更新交接摘要、代码入口、验证基线、Git 同步状态和下一开发单元。
+
+每次交接必须明确区分：
+
+- 已实现且已验证。
+- 已实现但尚未验证。
+- 已提交但尚未推送。
+- 尚未实现。
+- 被外部条件阻塞。
+
+不得用“代码已经写完”替代测试、构建、运行或数据库证据。
+
+## 7. 阶段完成的标准流程
+
+1. 只完成当前独立开发单元。
+2. 运行相关定向测试。
+3. 运行 `.\mvnw.cmd test`。
+4. 运行 `.\mvnw.cmd package`。
+5. 根据风险启动应用并验证关键 HTTP 页面或数据库行为。
+6. 清理或回滚验证数据。
+7. 更新本节列出的所有相关文档。
+8. 检查 `git status`、完整 `git diff`、暂存文件和敏感信息。
+9. 创建单一目的的阶段提交。
+10. 正常推送到 `origin/main`；禁止强推和改写历史。
+11. 核对本地 HEAD 与 `origin/main`。
+12. 记录提交 ID、推送结果和下一开发单元，再在用户要求的检查点停止或继续。
+
+## 8. 禁止操作
+
+新智能体未经用户明确授权不得：
+
+- 使用 `git push --force`、`git reset --hard`、变基或历史改写解决同步问题。
+- 删除、覆盖或自动格式化与当前任务无关的修改。
+- 输出、索要、保存或提交真实数据库密码、访问令牌和密钥。
+- 提交 `.env`、`application-local.properties`、`target/`、日志、IDE 文件或机器专属配置。
+- 擅自更换 Java/Spring MVC/Thymeleaf/MySQL 技术栈。
+- 在一个里程碑中顺带实现后续阶段功能。
+- 把未运行测试的代码标记为完成。
+
+## 9. 可直接交给被动大模型的首轮提示词
+
+```text
+请接手当前 media-game-collection 仓库。本轮先只恢复上下文和核验状态，不修改文件、不开发功能、不提交、不推送。
+
+请严格执行：
+1. 运行 git status --short --branch、git log -8 --oneline --decorate、git remote -v、git rev-parse HEAD 和 git rev-parse origin/main。
+2. 依次完整读取 AGENTS.md、docs/HANDOFF_GUIDE.md、docs/CURRENT_STATUS.md、docs/PROJECT_PLAN.md、docs/DEVELOPMENT_LOG.md、docs/KNOWN_ISSUES.md、docs/TECHNICAL_DECISIONS.md、docs/VERIFICATION.md；涉及产品行为时再读 docs/PRODUCT_DESIGN.md。
+3. 检查 application.properties 仍使用 spring.datasource.password=${MYSQL_PASSWORD}，不要输出、索要或保存真实值。
+4. 检查与下一任务相关的源代码、模板和测试。
+5. 测试前读取 KNOWN_ISSUES.md 的 KI-002、KI-003 和 KI-005；若出现 Public Key Retrieval is not allowed，不要擅自永久修改公共配置，只报告环境差异并按 KI-005 的安全边界处理。
+6. 以 Git、代码、测试和数据库事实为准；如果文档不一致，先列出差异，不要自行覆盖。
+7. 不得强推、硬重置、变基、切换分支、修改历史或删除用户修改。
+8. 用中文报告：当前分支与 HEAD、远程同步关系、工作区、已完成里程碑、最近验证、数据库与敏感配置状态、已知问题、下一独立任务及建议验证命令。
+
+确认恢复无误后停止，等待我决定是否开始下一开发单元。
+```
+
+如果需要直接授权下一阶段，可在上述提示词后追加：
+
+```text
+状态核验无误后，严格按照 PROJECT_PLAN.md 和 CURRENT_STATUS.md 只实现下一独立开发单元。完成测试、构建、运行验收、文档更新、差异与敏感信息检查后，创建清晰的阶段提交并正常推送 origin/main；不得顺带开发后续里程碑。
+```
+
+## 10. 交接验收
+
+一次合格交接应让新智能体能够回答并用证据证明：
+
+- 当前代码来自哪个分支和提交。
+- 本地是否与远程同步。
+- 工作区是否有未提交修改。
+- 哪些里程碑已验证，哪些仅计划中。
+- 数据库结构由什么机制管理，是否存在数据风险。
+- 密码如何注入，哪些本地文件禁止提交。
+- 最近测试和运行验收是什么。
+- 当前已知问题是什么。
+- 下一任务的准确范围、禁止范围和验证命令是什么。
+
+如果其中任何一项无法回答，说明交接信息仍不完整，应先补齐文档或事实核验，不应直接开始业务开发。
