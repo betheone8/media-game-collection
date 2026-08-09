@@ -1,6 +1,6 @@
 # MediaShelf · 个人媒体收藏库
 
-MediaShelf 是面向个人长期使用的书籍、电影、剧集与游戏统一收藏库。第一版为服务端渲染的单体 Web 应用，支持条目管理、类型专属详情、标签、进度、体验记录、搜索筛选分页、首页统计，以及 JSON/CSV 备份（M9）。
+MediaShelf 是面向个人长期使用的书籍、电影、剧集与游戏统一收藏库。第一版为服务端渲染的单体 Web 应用，支持条目管理、类型专属详情、标签、进度、体验记录、搜索筛选分页、首页统计、JSON/CSV 备份与 Docker 本地运行。
 
 ## 技术栈
 
@@ -8,6 +8,7 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集与游戏统一
 - Spring Boot 4.1.0（Spring MVC、Thymeleaf、Spring Data JPA、Validation）
 - MySQL 8.4
 - Flyway（数据库迁移）
+- Apache Commons CSV（导入导出）
 - Maven Wrapper、JUnit / Spring Boot Test
 
 ## 环境要求
@@ -59,6 +60,28 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection?us
 
 不要把该临时 URL 写入公共或远程数据库配置。
 
+## Docker 运行（可选）
+
+需要已安装 Docker 与 Docker Compose。先准备环境变量文件：
+
+```powershell
+Copy-Item .env.example .env
+# 编辑 .env，把 MYSQL_PASSWORD 改成实际数据库密码
+```
+
+然后构建并启动（首次会自动下载 MySQL 8.4 与应用构建镜像）：
+
+```powershell
+docker compose up --build
+```
+
+访问 `http://127.0.0.1:8080/`。MySQL 数据保存在 Docker 卷 `mysql_data` 中：
+
+- `docker compose down`：停止服务，保留数据。
+- `docker compose down -v`：停止并删除卷数据，无法恢复，仅在确认不需要时使用。
+
+应用内的 Flyway 会在 MySQL 首次启动后自动创建完整表结构；数据库密码只通过 `.env` 注入容器，`.env` 不会提交到 Git。
+
 ## 测试
 
 自动测试使用独立的 `media_game_collection_test` 数据库（`src/test/resources/application-test.properties`），Flyway 会在空测试库上从零迁移；建议使用 `clean test` 避免 `target/` 残留旧资源：
@@ -78,6 +101,7 @@ $env:MYSQL_PASSWORD='你的数据库密码'
 - `GET /items/new`、`POST /items`、`GET /items/{id}`、`GET /items/{id}/edit`、`POST /items/{id}`、`POST /items/{id}/delete`：条目管理。
 - `POST /items/{id}/logs`、`POST /items/{id}/logs/{logId}/delete`：体验记录。
 - `GET /tags` 及 `/tags/new`、`/tags/{id}/edit`、`/tags/{id}/delete`：标签管理。
+- `GET /data`：数据管理（JSON/CSV 导出、备份导入）；`GET /data/export/json`、`GET /data/export/csv` 下载备份；`POST /data/import` 上传导入。
 
 ## 项目结构
 
@@ -94,7 +118,12 @@ src/main/resources
 ├── templates         # Thymeleaf 页面
 └── static/css        # 样式
 docs/                 # 项目计划、状态、交接、验证等文档
+Dockerfile            # 应用构建镜像
+docker-compose.yml    # MySQL + 应用本地编排
+.env.example          # 环境变量示例（真实 .env 不提交）
 ```
+
+完整功能与备份说明见 `docs/USER_GUIDE.md`。
 
 ## 安全说明
 

@@ -20,6 +20,8 @@ public interface CollectionItemRepository extends JpaRepository<CollectionItem, 
 
     List<CollectionItem> findAllByTags_Id(Long tagId);
 
+    boolean existsByMediaTypeAndTitle(MediaType mediaType, String title);
+
     long countByMediaType(MediaType mediaType);
 
     long countByCollectionStatus(CollectionStatus collectionStatus);

@@ -5,10 +5,10 @@
 ## 最近一次完整自动验证
 
 - 日期：2026-08-09
-- 对应阶段：M8 工程化完善；本轮引入 Flyway 正式迁移、独立测试配置与 README
+- 对应阶段：M9 数据管理与发布准备；本轮引入 JSON/CSV 导入导出、Docker 配置与使用说明
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
-- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL（指向独立测试库 `media_game_collection_test`）执行 `.\mvnw.cmd clean test`：通过，74 个测试，0 失败、0 错误；Flyway 从零迁移 V1–V3 成功
-- 使用相同的进程级临时 URL 覆盖执行 `.\mvnw.cmd package`：通过，74 个测试全部通过并成功生成可执行 JAR
+- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL（指向独立测试库 `media_game_collection_test`）执行 `.\mvnw.cmd clean test`：通过，87 个测试，0 失败、0 错误；Flyway 校验与迁移正常
+- 使用相同的进程级临时 URL 覆盖执行 `.\mvnw.cmd package`：通过，87 个测试全部通过并成功生成可执行 JAR
 - 仓库中的 `application.properties` 仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL 和真实密码均未写入文件
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
@@ -28,7 +28,7 @@
 | V-013 | 类型专属详情持久化、切换与展示 | `CollectionItemRepositoryTests`（级联/孤儿删除）、`CollectionItemServiceTests`（5 个新增）、`CollectionItemControllerTests`（3 个新增）及真实 HTTP | 通过 |
 | V-008 | 仪表盘和统计聚合 | `CollectionItemRepositoryTests`（聚合）、`StatsServiceTests`、`HomeControllerTests` 及真实 HTTP | 通过 |
 | V-009 | Flyway 空库与已有库兼容 | 空测试库从零迁移 V1–V3 + Hibernate `validate`；已有开发库自动基线 V1、V2/V3 幂等执行 + 首页 HTTP 200 | 通过 |
-| V-010 | JSON/CSV 往返和 Docker | M9 集成验证 | 未开始 |
+| V-010 | JSON/CSV 往返和 Docker | `BackupServiceTests` 集成往返、`DataControllerTests`、真实 HTTP 导出→删除→导入恢复；Docker 配置已提供但本机无 Docker 未实测 | 通过（Docker 运行待外部环境验证） |
 
 ## 运行与数据库验证
 
@@ -40,6 +40,10 @@
 - M5 使用打包 JAR 和真实 MySQL 验证：书籍、剧集、游戏三类详情均可创建并展示；编辑表单回显类型专属字段且面板正确激活；书籍切换为游戏后游戏信息展示且旧书籍信息消失；验收条目已全部删除。
 - M6 使用打包 JAR 和真实 MySQL 验证：标签创建、重名错误、删除及条目关联展示；条目进度回显；体验记录添加与删除；按标签筛选；删除标签后条目关联同步移除；验收条目与标签已全部清理。
 - M7 使用打包 JAR 和真实 MySQL 验证：创建三条不同类型/状态/评分/平台/完成日期的临时条目并添加体验记录后，首页显示仪表盘、统计卡片、最近条目、年度完成年份和最近体验记录；清理后页面恢复正常空态/概览。
+- M9 使用打包 JAR 和真实 MySQL 验证 JSON/CSV 往返：创建书籍（含详情与体验记录）和电影后，JSON 导出包含标题/评分/详情/体验记录，CSV 导出包含标题与类型列；重复导入被跳过且条目数不变；删除后 JSON 导入恢复条目与体验记录，CSV 导入恢复电影；验收条目全部删除，开发库最终 0 行。
+- M9 数据管理页与路由：`GET /data` 200；JSON/CSV 导出为附件下载；`.json`/`.csv` 上传导入后重定向到结果页；非法文件类型与空文件提示错误。
+- M9 首次验收发现 PowerShell 5.1 对缺少 `charset` 的 JSON 响应按 Latin-1 解码导致中文乱码；已为 JSON 导出响应补充 `charset=UTF-8` 后重新验收通过。
+- M9 Docker：本机未安装 Docker，Dockerfile、docker-compose.yml 与 .env.example 未在本机执行构建/启动实测；此项作为外部环境待验证项，配置与说明已完整提供。
 - M8 使用打包 JAR 和真实 MySQL 验证：空测试库 `media_game_collection_test` 从零执行 Flyway V1–V3 成功，Hibernate `ddl-auto=validate` 通过；打包应用连接已有开发库 `media_game_collection` 启动成功，Flyway 自动写入基线 V1 并幂等执行 V2/V3，首页 HTTP 200，各表数据行数与迁移前一致（当前开发库 0 行）。
 - M8 开发库已建立 `flyway_schema_history`（基线 V1 + V2/V3 成功记录）；正式迁移脚本为 `src/main/resources/db/migration/V1__create_collection_items.sql`、`V2__create_type_details.sql`、`V3__create_tags_and_experience.sql`，旧的 V5/V6 准备脚本已删除。
 - M8 曾因 `target/` 残留旧 V5/V6 脚本导致 Flyway 执行失败，`clean` 后从零迁移恢复正常；此教训已通过 `clean test` 纳入常规验证流程。
@@ -50,9 +54,32 @@
 
 ## 第一版验收状态
 
-- 已验证：基础工程、MySQL 安全配置、M1 持久化模型、M2 公共字段 CRUD 页面流程、M3 服务端校验与错误处理、M4 搜索筛选分页、M5 类型专属详情、M6 标签进度与体验记录、M7 仪表盘统计，以及 M8 Flyway 空库/已有库迁移与独立测试配置。
-- 尚未验证：M9 的导入导出、Docker 和最终 18 项验收矩阵。
+- 已验证：M0 基础工程、M1 持久化模型、M2 CRUD 页面流程、M3 校验与错误处理、M4 搜索筛选分页、M5 类型专属详情、M6 标签进度与体验记录、M7 仪表盘统计、M8 Flyway 迁移与独立测试配置、M9 JSON/CSV 导入导出与数据管理页。
+- 已实现但本机未实测：Docker 镜像构建与 Compose 启动（本机未安装 Docker，外部环境待验证）。
 - 必须由用户参与的最终验收：主要中文页面的浏览器观感和实际使用流程。
+
+## 第一版最终验收矩阵（18 项）
+
+| # | 验收项 | 状态 | 证据 |
+| --- | --- | --- | --- |
+| 1 | 四类媒体均可新增、查看、编辑、删除 | 通过 | M2 CRUD 与 M5 类型详情 HTTP/自动测试 |
+| 2 | 所有页面真实连接 MySQL | 通过 | 打包 JAR 连接真实 MySQL 的 HTTP 验收 |
+| 3 | 搜索、筛选、排序和分页可组合 | 通过 | M4 Repository/Service/Controller 测试与 HTTP 验收 |
+| 4 | 类型专属字段正确录入、保存、编辑、展示 | 通过 | M5 测试与 HTTP 验收 |
+| 5 | 标签、进度和体验记录可实际使用 | 通过 | M6 测试与 HTTP 验收 |
+| 6 | 首页和统计页数据来自数据库真实聚合 | 通过 | M7 聚合测试与 HTTP 验收 |
+| 7 | 表单错误不导致白屏或脏数据 | 通过 | M3 错误回显测试与 HTTP 验收 |
+| 8 | 不存在资源有友好错误页 | 通过 | M3 404/400 测试与 HTTP 验收 |
+| 9 | JSON 和 CSV 导入导出实际往返 | 通过 | M9 `BackupServiceTests` 与真实 HTTP 往返验收 |
+| 10 | Flyway 可在空数据库建立完整结构 | 通过 | M8 空测试库从零迁移 V1–V3（V-009） |
+| 11 | 已有数据库不静默删除数据 | 通过 | M8 已有库基线 + 幂等迁移，行数前后一致（V-009） |
+| 12 | 自动测试和 Maven 构建全部通过 | 通过 | `.\mvnw.cmd clean test` 87 个测试、`.\mvnw.cmd package` |
+| 13 | Docker 配置和运行说明完整 | 配置已提供，运行待外部环境验证 | Dockerfile、docker-compose.yml、README；本机无 Docker |
+| 14 | 新电脑可按 README 配置和运行 | 通过 | README 流程在本机（开发库/测试库）完整执行；Docker 路径待验证 |
+| 15 | 数据库密码和密钥未进入 Git | 通过 | 敏感信息扫描与 `git diff` 检查 |
+| 16 | 所有项目文档与实际代码状态一致 | 通过 | M9 全量更新 CURRENT_STATUS/PROJECT_PLAN/LOG/KNOWN/TD/VERIFICATION/HANDOFF |
+| 17 | 本地分支与 `origin/main` 同步 | 提交推送后核验 | `git rev-parse HEAD` 与 `git rev-parse origin/main` |
+| 18 | 最终工作区干净 | 提交后核验 | `git status --short` |
 
 ## 更新规则
 

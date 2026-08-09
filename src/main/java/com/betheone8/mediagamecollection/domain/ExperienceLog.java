@@ -36,9 +36,13 @@ public class ExperienceLog {
     }
 
     public ExperienceLog(CollectionItem collectionItem, String content) {
+        this(collectionItem, content, LocalDateTime.now());
+    }
+
+    public ExperienceLog(CollectionItem collectionItem, String content, LocalDateTime recordedAt) {
         this.collectionItem = collectionItem;
         setContent(content);
-        this.recordedAt = LocalDateTime.now();
+        this.recordedAt = recordedAt != null ? recordedAt : LocalDateTime.now();
     }
 
     public Long getId() {

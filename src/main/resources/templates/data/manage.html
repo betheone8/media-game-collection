@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>数据管理｜MediaShelf</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader('data')}"></div>
+
+<main class="shell page-main form-page">
+    <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="@{/}">首页</a><span aria-hidden="true">/</span><span>数据管理</span>
+    </nav>
+
+    <div class="page-heading">
+        <p class="eyebrow">Data &amp; backup</p>
+        <h1>数据管理</h1>
+        <p>导出完整收藏数据用于备份，或从备份文件恢复。</p>
+    </div>
+
+    <div class="flash-message" role="status" th:if="${importError}" th:text="${importError}">
+        导入失败
+    </div>
+
+    <section class="form-section" aria-labelledby="export-title">
+        <div class="form-section-heading">
+            <span>01</span>
+            <div>
+                <h2 id="export-title">导出数据</h2>
+                <p>JSON 包含完整数据（含标签与体验记录）；CSV 为表格格式，适合查看和二次编辑。</p>
+            </div>
+        </div>
+        <div class="form-actions">
+            <a class="button button-primary" th:href="@{/data/export/json}">导出 JSON</a>
+            <a class="button button-secondary" th:href="@{/data/export/csv}">导出 CSV</a>
+        </div>
+    </section>
+
+    <section class="form-section" aria-labelledby="import-title">
+        <div class="form-section-heading">
+            <span>02</span>
+            <div>
+                <h2 id="import-title">导入数据</h2>
+                <p>导入会创建新条目；与现有条目（同类型且标题相同）重复的行会被跳过，不会覆盖已有数据。</p>
+            </div>
+        </div>
+        <form method="post" th:action="@{/data/import}" enctype="multipart/form-data">
+            <div class="field">
+                <label for="importFile">备份文件</label>
+                <input id="importFile" type="file" name="file" accept=".json,.csv" required>
+                <p class="field-hint">支持 MediaShelf 导出的 .json 或 .csv 文件，编码为 UTF-8。</p>
+            </div>
+            <div class="form-actions">
+                <button class="button button-primary" type="submit">开始导入</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="form-section" th:if="${importResult}" aria-labelledby="result-title">
+        <div class="form-section-heading">
+            <span>03</span>
+            <div>
+                <h2 id="result-title">导入结果</h2>
+                <p>
+                    共 <strong th:text="${importResult.total}">0</strong> 行：
+                    导入 <strong th:text="${importResult.importedCount}">0</strong>，
+                    跳过重复 <strong th:text="${importResult.skippedDuplicatesCount}">0</strong>，
+                    失败 <strong th:text="${importResult.failedCount}">0</strong>
+                </p>
+            </div>
+        </div>
+        <ul>
+            <li th:each="row : ${importResult.rows}">
+                <span th:text="|第 ${row.row} 行：${row.title}|">第 1 行</span>
+                <span th:text="${row.message}">已导入</span>
+            </li>
+        </ul>
+    </section>
+</main>
+</body>
+</html>

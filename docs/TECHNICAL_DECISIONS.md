@@ -134,9 +134,31 @@
 - 影响：所有后续结构变化必须新增 V4+ 迁移；开发库已写入 `flyway_schema_history`（基线 V1 + V2/V3）；测试不再污染开发库；`experience_logs.content` 按实体/现有库保持 `TINYTEXT`（见 KI-006）。
 - 调整条件：若出现多环境基线差异，可为不同环境显式配置 `baselineVersion`；若需要 CI 隔离数据库，再评估 Testcontainers。
 
+## TD-013：JSON/CSV 备份格式与导入冲突策略
+
+- 日期：2026-08-09
+- 状态：`ACCEPTED`
+- 背景：M9 需要完整备份与恢复，导入必须校验数据并对重复、错误和跳过内容给出明确结果，不能静默覆盖。
+- 考虑方案：直接导出数据库转储；仅提供 JSON；JSON 加 CSV；导入时按 ID 覆盖合并。
+- 决策：导出使用带 `format` 与 `version` 的 JSON 信封（`mediashelf-backup` v1）和扁平 CSV；日期/时间统一使用 ISO 字符串；标签与体验记录在 CSV 中以 JSON 文本单元格保存；使用 Apache Commons CSV 读写；导入重复判定为“同媒体类型且标题相同”（数据库排序规则不区分大小写），重复行跳过、其余行继续；导入只创建新条目，不更新或删除现有数据；每行先做长度/枚举/日期/进度校验再写入，保证单行失败不污染事务。
+- 理由：JSON 是完整备份格式，CSV 便于表格查看；重复跳过满足“不静默覆盖”；逐行结果可让用户清楚知道导入了多少、跳过多少、失败多少。
+- 影响：新增 `commons-csv` 依赖与 `/data` 数据管理页；导出 JSON 响应携带 `charset=UTF-8`；后续格式变化必须递增 `version` 并提供兼容导入；`experience_logs.content` 因 TINYTEXT 限制，导入校验最长 255 字节。
+- 调整条件：若需要按 ID 精确恢复或合并更新现有条目，再评估导入模式选项。
+
+## TD-014：Docker 本地发布方案
+
+- 日期：2026-08-09
+- 状态：`ACCEPTED`
+- 背景：M9 需要本地容器化运行说明，同时避免把数据库密码写入镜像或仓库。
+- 考虑方案：单阶段镜像直接运行；多阶段构建；应用与 MySQL 分容器编排；把 MySQL 内置到应用镜像。
+- 决策：多阶段 Dockerfile（`maven:3.9-eclipse-temurin-21` 构建并 `-DskipTests`，`eclipse-temurin:21-jre` 运行）；`docker-compose.yml` 编排 `mysql:8.4`（healthcheck）与应用，数据保存于 `mysql_data` 卷；密码只通过 `.env` 注入；提供 `.env.example`。
+- 理由：多阶段镜像不携带构建工具；`-DskipTests` 避免镜像构建依赖本机 MySQL；Compose 让新环境一条命令启动；卷保存数据，`down` 不丢数据。
+- 影响：新增 Dockerfile、docker-compose.yml、`.env.example` 与 README Docker 章节；本机当前未安装 Docker，镜像构建与容器启动未在本机实测，已在验证记录中明确列为外部环境待验证项。
+- 调整条件：若后续需要云端部署，再补充非 root 用户、健康检查端点与镜像仓库配置。
+
 ## 待决策事项
 
 以下问题尚未进入实现阶段，不应被视为最终方案：
 
-- M9：导入重复识别规则、冲突处理方式、CSV 库和数据版本格式。
-- M9：Docker 相关依赖与镜像方案的最小选择。
+- CI 环境数据库方案：评估 Testcontainers 或独立 CI MySQL，保持 MySQL 生产语义。
+- M10：第三方元数据 API、自动资料获取和 AI 推荐的授权与实现方式（暂缓，不阻塞正式版）。

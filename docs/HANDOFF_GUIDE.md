@@ -76,14 +76,14 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.1 Git 与阶段状态
 
 - 当前分支：`main`。
-- M8 提交创建前，本地和 `origin/main` 均为 `5afa4e0bac51258a2798609dadba22086033fc08`。
+- M9 提交创建前，本地和 `origin/main` 均为 `ba09940e65c19f6cf35576ca99c8978e1454af68`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
-- M0 至 M8 已完成；M9 尚未开始；M10 为暂缓的可选增强。
+- M0 至 M9 已完成；M10 为暂缓的可选增强。
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
-- M8 功能提交：`feat: add flyway and independent test setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
+- M9 功能提交：`feat: add backup import export and docker setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
-- 本轮实现 M8 工程化完善，并同步更新全部交接文档。
+- 本轮实现 M9 数据管理与发布准备，并同步更新全部交接文档。
 
 本文件所在提交会晚于上述同步基线。恢复时必须以 `git log` 和 `origin/main` 的实际结果确认最新交接文档提交，不要只依赖这里的 SHA。
 
@@ -107,6 +107,9 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 首页仪表盘：收藏总数、类型/状态/评分分布、常用平台、年度完成趋势和最近动态，全部来自数据库真实聚合。
 - Flyway 正式迁移 V1–V3 管理数据库结构，`ddl-auto=validate` 只校验；空库可从零迁移，已有库自动基线并幂等兼容。
 - 独立测试库 `media_game_collection_test` 与 `test` profile，应用上下文/Repository 测试不再污染开发库。
+- JSON/CSV 导出与导入：JSON 为带版本标识的完整备份，CSV 为扁平表格；导入不覆盖，重复行跳过并输出逐行结果。
+- 数据管理页（导出下载、上传导入与结果展示）与备份建议（`docs/USER_GUIDE.md`）。
+- Dockerfile、docker-compose.yml、.env.example 与 README Docker 运行章节。
 - README.md 安装、运行、测试与安全说明。
 
 ### 4.3 当前代码入口
@@ -120,6 +123,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - Repository：`repository/CollectionItemRepository.java`
 - 统计查询：`repository/ExperienceLogRepository.java`、`service/StatsService.java` 及 `DashboardStats`/`RatingBucket`/`PlatformCount`/`YearlyCount`
 - 标签 Repository 与 Service：`repository/TagRepository.java`、`service/TagService.java`、`service/TagNotFoundException.java`
+- 数据导入导出：`service/BackupService.java`、`controller/DataController.java`，模型 `BackupEnvelope`、`BackupItemRecord`、`ImportResult`、`ImportRowResult`、`ImportOutcome`
 - Repository 动态查询：`JpaSpecificationExecutor<CollectionItem>` 与 `CollectionItemService.search(...)`
 - Service 与 404 异常：`service/CollectionItemService.java`、`service/CollectionItemNotFoundException.java`
 - 表单 DTO：`web/form/CollectionItemForm.java`
@@ -127,13 +131,15 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 全局异常处理：`web/error/GlobalExceptionHandler.java`
 - 页面：`templates/index.html`、`templates/items/*.html`、`templates/fragments/header.html`
 - 标签页面：`templates/tags/*.html`
+- 数据管理页面：`templates/data/manage.html`
 - 首页仪表盘：`templates/index.html` 的“收藏概览”区块（纯 CSS 条形）
 - 错误页：`templates/error.html`、`templates/error/400.html`、`templates/error/404.html`、`templates/error/500.html`
 - 样式：`static/css/app.css`
 - 迁移脚本：`src/main/resources/db/migration/V1__create_collection_items.sql`、`V2__create_type_details.sql`、`V3__create_tags_and_experience.sql`
 - 测试配置：`src/test/resources/application-test.properties`
-- 使用说明：`README.md`
-- 测试：应用上下文、Repository、Service、Controller、HomeController、TagController、TagService 和表单校验（74 个测试）。
+- 使用说明：`README.md`、`docs/USER_GUIDE.md`
+- 发布文件：`Dockerfile`、`docker-compose.yml`、`.env.example`
+- 测试：应用上下文、Repository、Service、BackupService、Controller、DataController、HomeController、TagController、TagService 和表单校验（87 个测试）。
 
 ### 4.4 当前 Web 路由
 
@@ -147,6 +153,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - `POST /items/{id}/delete`：删除条目。
 - `POST /items/{id}/logs`：添加体验记录；`POST /items/{id}/logs/{logId}/delete`：删除体验记录。
 - `GET /tags`、`GET /tags/new`、`POST /tags`、`GET /tags/{id}/edit`、`POST /tags/{id}`、`POST /tags/{id}/delete`：标签管理。
+- `GET /data`：数据管理；`GET /data/export/json`、`GET /data/export/csv`：下载备份；`POST /data/import`：上传导入。
 - `GET /items` 支持 M4 起的 `keyword`、`mediaType`、`collectionStatus`、`sort`、`page` 查询参数。
 - `GET /items` 另支持 M6 起的 `tagId` 查询参数。
 
@@ -156,13 +163,14 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 表由 Flyway V1–V3 管理：`collection_items`、`book_details`、`screen_details`、`game_details`、`tags`、`collection_item_tags`、`experience_logs`。
 - 公共配置：`spring.jpa.hibernate.ddl-auto=validate`、`spring.flyway.locations=classpath:db/migration`、`spring.flyway.baseline-on-migrate=true`。
 - 开发库已写入 `flyway_schema_history`（基线 V1 + V2/V3）；后续结构变化必须新增 V4+ 迁移脚本。
+- M9 未修改数据库结构，未新增迁移脚本。
 - 不得改为 `drop` 或 `create-drop`，不得改回 `update`，不得清空或重建用户现有数据库。
 - 当前 Windows 本机在 2026-08-09 直接使用默认 JDBC URL 时出现 `Public Key Retrieval is not allowed`；这属于 KI-005 记录的本机 MySQL 认证环境差异，不是已永久解决的公共配置问题。
 - `experience_logs.content` 为 TINYTEXT，与实体和现有库一致；如需长文本必须走 V4+ 迁移（KI-006）。
 
 ### 4.6 最近验证基线
 
-- 2026-08-09 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd clean test` 的 74 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
+- 2026-08-09 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd clean test` 的 87 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
 
 ```powershell
 $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
@@ -171,6 +179,8 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 ```
 
 - 上述 `allowPublicKeyRetrieval=true` 只适用于已确认目标为 `127.0.0.1` 的本机诊断，不得照搬到远程或生产数据库；长期方案见 KI-005。
+- M9 真实 HTTP 验收：JSON/CSV 导出内容完整、重复导入跳过、删除后 JSON/CSV 导入恢复、验收数据全部清理；开发库最终 0 行。
+- M9 Docker：配置与说明已提供；本机未安装 Docker，构建/启动实测列为外部环境待验证项。
 - 空测试库从零执行 Flyway V1–V3 成功，Hibernate `validate` 通过；打包应用连接已有开发库启动成功，Flyway 自动基线 V1、V2/V3 幂等执行成功，首页 HTTP 200，各表数据行数与迁移前一致。
 - 打包应用连接真实 MySQL 后，首页、列表、新增表单、CSS、创建、详情、编辑、更新、删除和删除后 404 已完成 HTTP 验收；M3 另验证了非法新增/更新的错误回显、404/400 友好页和删除后 404。
 - M4 另验证了关键词搜索、分页条件保留、组合筛选、空态和非法参数 400 页；13 条验收条目已全部删除。
@@ -183,17 +193,16 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 
 验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
 
-## 5. 下一开发单元：M9
+## 5. 下一开发单元：最终验收（M0–M9 已完成）
 
-只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才开始 M9。
+只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才继续。
 
-M9 范围：
+剩余范围：
 
-- JSON/CSV 导入导出、版本与冲突结果、备份说明。
-- Dockerfile、Docker Compose、环境变量示例和功能说明或截图。
-- 最终 18 项验收矩阵、完整回归和 README 新环境可运行验证。
+- 用户参与的主要中文页面浏览器观感与最终人工验收。
+- 可选外部验证：在有 Docker 的环境执行 `docker compose up --build` 并完成启动验收；CI 数据库方案评估。
 
-M9 不包含 M10 的可选增强（第三方元数据 API、AI 推荐）。M9 验收通过并完成文档、测试、提交和推送后，第一版即完成。
+M10 为暂缓的可选增强（第三方元数据 API、AI 推荐），不阻塞正式版；如继续开发新需求，数据库结构变化必须新增 V4+ 迁移脚本。
 
 ## 6. 后续每个里程碑的交接更新清单
 

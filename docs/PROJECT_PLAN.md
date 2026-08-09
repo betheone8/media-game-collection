@@ -19,7 +19,7 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 - `DEFERRED`：有意推迟，不阻塞正式版。
 - `CANCELLED`：确认不再实现，并保留原因。
 
-当前 M0 至 M8 已完成，M9 尚未开始，M10 暂缓。按 M0 至 M9 十个正式里程碑等权计算，当前完成度为 90%；此比例只表示阶段完成数量，不代表剩余工作量。
+当前 M0 至 M9 已完成，M10 暂缓。按 M0 至 M9 十个正式里程碑等权计算，当前完成度为 100%；此比例只表示阶段完成数量，不代表剩余的人工验收与外部验证工作量。
 
 ## 里程碑总览
 
@@ -34,7 +34,7 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 | M6 | 标签、进度与体验记录 | M5 | `DONE` | 标签管理/关联/筛选、进度规则和体验记录时间线通过测试 |
 | M7 | 仪表盘与统计 | M4、M6 | `DONE` | 类型/状态/评分/平台/年度趋势和最近动态全部来自数据库真实聚合 |
 | M8 | 工程化完善 | M1 至 M7 | `DONE` | Flyway 空库迁移与已有库兼容、独立测试配置、74 个测试和 README 完成 |
-| M9 | 数据管理与发布准备 | M8 | `TODO` | 导入导出、Docker 和最终验收全部通过 |
+| M9 | 数据管理与发布准备 | M8 | `DONE` | JSON/CSV 往返、数据管理页、Docker 配置与 18 项验收矩阵完成 |
 | M10 | 可选增强 | M9 | `DEFERRED` | 仅在不阻塞正式版且具备外部授权时评估 |
 
 ## 阶段任务与验收
@@ -103,11 +103,17 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 
 验收证据：空测试库从零执行 V1–V3 成功且 Hibernate `validate` 通过；已有开发库启动时 Flyway 自动基线 V1、V2/V3 幂等执行成功，数据行数与迁移前一致；`.\mvnw.cmd clean test` 的 74 个测试与 `.\mvnw.cmd package` 均通过；详见 [VERIFICATION.md](VERIFICATION.md)。
 
-### M9：数据管理与发布准备 — `TODO`
+### M9：数据管理与发布准备 — `DONE`
 
-任务：JSON/CSV 导入导出、版本与冲突结果、备份说明、Dockerfile、Docker Compose、环境变量示例、功能说明或截图和最终回归。
+已完成：
 
-验收：JSON/CSV 往返成功且不静默覆盖；Docker 配置完成构建及启动验证或明确记录外部阻塞；README 可指导新环境运行；最终 18 项验收矩阵完成，本地与远程同步且工作区干净。
+- `BackupService` JSON/CSV 导出与导入；JSON 为带 `format`/`version` 的完整备份，CSV 为扁平表格（标签与体验记录以 JSON 单元格保存）。
+- 导入只创建新条目、不覆盖；同类型且标题相同的重复行跳过；每行独立校验并输出导入/跳过/失败明细；JSON 版本不支持时拒绝整个文件。
+- 数据管理页与路由（`GET /data`、JSON/CSV 下载、上传导入与结果展示）。
+- `docs/USER_GUIDE.md` 功能说明与备份建议；README 增加 Docker 运行章节。
+- `Dockerfile`、`docker-compose.yml`、`.env.example`；决策见 [TD-013](TECHNICAL_DECISIONS.md#td-013jsoncsv-备份格式与导入冲突策略) 与 [TD-014](TECHNICAL_DECISIONS.md#td-014docker-本地发布方案)。
+
+验收证据：`.\mvnw.cmd clean test` 87 个测试与 `.\mvnw.cmd package` 通过；真实 HTTP JSON/CSV 往返（导出→删除→导入恢复→清理）通过；18 项最终验收矩阵见 [VERIFICATION.md](VERIFICATION.md#第一版最终验收矩阵18-项)；Docker 配置已提供，本机未安装 Docker，构建/启动实测作为外部环境待验证项明确记录。
 
 ### M10：可选增强 — `DEFERRED`
 
@@ -123,8 +129,9 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 - M6 标签、进度与体验记录已经完成，70 个测试与打包通过，真实 HTTP 验收通过；提交与推送结果以 `git log` 和 `origin/main` 为准。
 - M7 仪表盘与统计已经完成，74 个测试与打包通过，真实 HTTP 验收通过；提交与推送结果以 `git log` 和 `origin/main` 为准。
 - M8 工程化完善已经完成：Flyway V1–V3 正式迁移、`ddl-auto=validate`、独立测试库、README 和 TD-012 决策；74 个测试与打包通过，空库/已有库迁移兼容均有证据；提交与推送结果以 `git log` 和 `origin/main` 为准。
+- M9 数据管理与发布准备已经完成：JSON/CSV 导入导出与数据管理页、Docker/Compose/.env.example、USER_GUIDE 和 TD-013/TD-014 决策；87 个测试与打包通过，真实 HTTP 往返验收通过；提交与推送结果以 `git log` 和 `origin/main` 为准。
 - 已建立 `HANDOFF_GUIDE.md`，后续每个阶段性完成都必须同步维护跨智能体/平台交接摘要。
-- 下一开发单元是 M9 数据管理与发布准备，准确断点见 [CURRENT_STATUS.md](CURRENT_STATUS.md)。
+- M0 至 M9 全部完成；剩余最终人工验收（浏览器观感）与可选外部验证（Docker、CI 数据库），准确断点见 [CURRENT_STATUS.md](CURRENT_STATUS.md)。
 
 ## 计划变更记录
 
@@ -132,3 +139,4 @@ MediaShelf 是面向个人长期使用的书籍、电影、剧集和游戏统一
 - 2026-08-08：将 Docker 从原“第一版暂不包含”调整为 M9 本地发布要求；云部署仍不在第一版范围。
 - 2026-08-08：明确数据库结构扩展必须可迁移，M8 完成 Flyway 收敛，但 M5/M6 新增结构时不能忽略对应迁移准备。
 - 2026-08-09：M8 完成 Flyway 收敛，正式迁移脚本 V1–V3 取代 V5/V6 准备脚本；新增独立测试库与 TD-012 决策，后续结构变化必须走 V4+ 迁移。
+- 2026-08-09：M9 完成 JSON/CSV 导入导出、数据管理页、Docker 配置与最终 18 项验收矩阵；Docker 运行实测因本机无 Docker 列为外部环境待验证项。

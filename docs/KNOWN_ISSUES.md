@@ -68,6 +68,6 @@
 - 现象：实体 `ExperienceLog.content` 使用 `@Lob` 且带显式 `@Column`，Hibernate 7/MySQL 将其映射为 `TINYTEXT`（最长 255 字节）；M8 迁移脚本 V3 按实体与现有开发库实际结构保持一致，未改成 `LONGTEXT`。
 - 预期：体验记录内容应能容纳较长文本，数据库列类型与实体映射一致且不静默截断。
 - 当前判断：这是既有实体映射与列类型一致性问题，不影响当前功能，但长文本体验记录存在写入失败或截断风险。
-- 临时处理：M8 保持 `TINYTEXT` 与现有库/实体一致，不扩大本阶段范围。
-- 涉及范围：`ExperienceLog` 实体、`V3__create_tags_and_experience.sql` 及后续迁移。
+- 临时处理：M8 保持 `TINYTEXT` 与现有库/实体一致；M9 导入校验同样限制体验记录内容不超过 255 字节，超长行记为失败而不是静默截断。
+- 涉及范围：`ExperienceLog` 实体、`V3__create_tags_and_experience.sql`、M9 导入校验及后续迁移。
 - 下一步：M9 或以后如需支持长文本，新增 V4 迁移将列改为 `LONGTEXT` 并同步调整实体映射，先备份再执行。

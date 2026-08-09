@@ -304,3 +304,31 @@
 
 - M8 已完成差异与敏感信息检查，功能提交与本文档一起创建并推送；Commit ID、远程引用和工作区状态由 Git 核验。
 - 下一个开发单元是 M9：JSON/CSV 导入导出、版本与冲突结果、备份说明、Dockerfile/Docker Compose、环境变量示例、功能说明或截图，以及最终 18 项验收矩阵；数据库结构变化必须新增 V4+ 迁移脚本。
+
+### 2026-08-09：M9 数据管理与发布准备
+
+修改内容：
+
+- 新增 `BackupService`：JSON/CSV 导出与导入。JSON 使用 `mediashelf-backup` v1 信封（`format`、`version`、`exportedAt`、`items`）；CSV 为扁平表格，标签与体验记录以 JSON 文本单元格保存。
+- 新增备份模型：`BackupEnvelope`、`BackupItemRecord`（含 Book/Screen/Game 详情与体验记录子记录）、`ImportResult`、`ImportRowResult`、`ImportOutcome`。
+- 导入规则：只创建新条目，不覆盖或删除；重复判定为“同媒体类型且标题相同”（数据库排序规则不区分大小写），重复行跳过；每行独立校验（枚举、长度、评分、日期范围、进度、标签 50 字符、体验记录 255 字节），失败行记入结果并继续；JSON 版本不支持时拒绝整个文件。
+- 新增 `DataController` 与 `data/manage.html`：`GET /data` 数据管理页，`GET /data/export/json`、`GET /data/export/csv` 附件下载，`POST /data/import` 上传导入（PRG 重定向并展示结果）。JSON 下载响应带 `charset=UTF-8`，避免客户端按 Latin-1 解码中文乱码。
+- `CollectionItemRepository` 新增 `existsByMediaTypeAndTitle`；`ExperienceLog` 新增带 `recordedAt` 的构造器，导入可保留原始记录时间。
+- `pom.xml` 新增 `org.apache.commons:commons-csv:1.14.0`。
+- 新增 `Dockerfile`（maven 构建 + eclipse-temurin 运行的多阶段）、`docker-compose.yml`（mysql:8.4 + app，healthcheck 与 `mysql_data` 卷）、`.env.example`（`MYSQL_PASSWORD`）。
+- 新增 `docs/USER_GUIDE.md`（功能说明、数据管理与备份建议、Docker 说明）并更新 README（Docker 运行、数据管理路由、项目结构）。
+- 新增决策 [TD-013](TECHNICAL_DECISIONS.md#td-013jsoncsv-备份格式与导入冲突策略) 与 [TD-014](TECHNICAL_DECISIONS.md#td-014docker-本地发布方案)。
+
+验证结果：
+
+- `.\mvnw.cmd clean test`：87 个测试（新增 `BackupServiceTests` 5 个、`DataControllerTests` 8 个），0 失败、0 错误；Flyway 校验正常。
+- `.\mvnw.cmd package` 通过并生成可执行 JAR。
+- 真实 HTTP 往返验收：创建书籍（含详情与体验记录）与电影；JSON/CSV 导出内容完整；重复导入被跳过；删除后 JSON/CSV 导入分别恢复条目与体验记录；验收条目全部删除，开发库最终 0 行。
+- 首次验收发现 PowerShell 5.1 对缺少 `charset` 的 JSON 响应按 Latin-1 解码导致中文乱码；为 JSON 下载响应补充 `charset=UTF-8` 后重新验收通过。
+- Docker：本机未安装 Docker，未执行镜像构建与 Compose 启动实测；已在验证记录中列为外部环境待验证项，配置与说明完整。
+- 数据库结构未变化（仍为 Flyway V1–V3），未新增迁移脚本。
+
+后续任务：
+
+- M9 已完成差异与敏感信息检查，功能提交与本文档一起创建并推送；Commit ID、远程引用和工作区状态由 Git 核验。
+- 第一版正式功能已完成；剩余为最终人工验收（主要中文页面浏览器观感）与可选外部验证（Docker 构建/启动、CI 数据库方案）。M10 暂缓。

@@ -17,6 +17,8 @@
                th:classappend="${activePage == 'items'} ? 'is-active' : ''">收藏库</a>
             <a th:href="@{/tags}"
                th:classappend="${activePage == 'tags'} ? 'is-active' : ''">标签</a>
+            <a th:href="@{/data}"
+               th:classappend="${activePage == 'data'} ? 'is-active' : ''">数据</a>
             <a class="nav-action" th:href="@{/items/new}">添加条目</a>
         </nav>
     </div>
