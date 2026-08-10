@@ -76,7 +76,8 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.1 Git 与阶段状态
 
 - 当前分支：`main`。
-- 当前未提交开发开始前，本地与 `origin/main` 均为 `ff8bab5d5c8765e0447c24bd0896fbb1b4fa7aa4`；恢复时必须检查一键启动、第一版收尾、M10 代码和文档是否仍为未提交修改。
+- 第一大部分功能提交已创建：`85a0a44 feat: complete first release and M10 metadata enhancements`；其后的推送状态记录提交 SHA 以 `git log` 为准。
+- `origin/main` 最后成功核验仍为 `ff8bab5d5c8765e0447c24bd0896fbb1b4fa7aa4`；GitHub 443 不可达导致普通推送失败，恢复时先核验本地领先提交。
 - M9 提交创建前，本地和 `origin/main` 均为 `ba09940e65c19f6cf35576ca99c8978e1454af68`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
 - M0 至 M9 的阶段提交已完成；第一版四项完成性缺口和完整 M10 已在当前未提交工作区实现并验证。远程尚未包含这些修改。
@@ -85,7 +86,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - M9 功能提交：`feat: add backup import export and docker setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
 - M9 推送历史：2026-08-09 第 7 次有限重试后，`ba09940..33dbfb0` 已正常快进推送；其后又有 M9 推送确认与使用说明文档提交，当前同步基线以本节首条 `ff8bab5` 和实际 Git 核验为准。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
-- 当前工作区实现 Windows 一键启动、第一版收尾修复、M10 Open Library 书籍与 TVmaze 剧集资料查询，并同步更新全部交接文档。2026-08-10 用户已授权正常提交和推送；实际同步结果必须通过 Git 核验。第一大部分已在本地完成，第二大部分尚未定义。
+- 当前本地提交包含 Windows 一键启动、第一版收尾修复、M10 Open Library 书籍与 TVmaze 剧集资料查询及全部交接文档。2026-08-10 用户已授权同步，本地提交成功；普通推送因 GitHub 443 不可达失败。第一大部分已在本地完成，第二大部分尚未定义。
 
 本文件所在提交会晚于上述同步基线。恢复时必须以 `git log` 和 `origin/main` 的实际结果确认最新交接文档提交，不要只依赖这里的 SHA。
 
