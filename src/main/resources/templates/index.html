@@ -23,7 +23,30 @@
             </div>
             <p class="system-note"><span aria-hidden="true">●</span> 私人典藏 · 本地保存 · 随时回望</p>
         </div>
-        <div class="hero-shelf" aria-label="收藏类型示意">
+        <div class="hero-archive" th:if="${not #lists.isEmpty(stats.recentAdded)}" aria-label="最近加入的收藏展墙">
+            <div class="archive-heading">
+                <span>Recently archived</span>
+                <strong th:text="|${stats.recentAdded.size()} 件近期入藏|">近期入藏</strong>
+            </div>
+            <div class="archive-stack">
+                <a class="archive-volume" th:each="item, itemStat : ${stats.recentAdded}"
+                   th:href="@{/items/{id}(id=${item.id})}"
+                   th:attr="data-media=${#strings.toLowerCase(item.mediaType.name())},aria-label=|打开 ${item.title}|"
+                   th:style="|--archive-index: ${itemStat.index}; view-transition-name: item-cover-${item.id};|">
+                    <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                         th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" decoding="async">
+                    <span class="archive-placeholder"
+                          th:unless="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                          th:text="${item.mediaType.displayName}">书籍</span>
+                    <span class="archive-volume-meta">
+                        <small th:text="${item.mediaType.displayName}">书籍</small>
+                        <strong th:text="${item.title}" th:style="|view-transition-name: item-title-${item.id};|">标题</strong>
+                    </span>
+                </a>
+            </div>
+            <p class="archive-hint"><span aria-hidden="true">↗</span> 选择一件藏品，继续它的故事</p>
+        </div>
+        <div class="hero-shelf" th:if="${#lists.isEmpty(stats.recentAdded)}" aria-label="收藏类型示意">
             <span class="hero-aura" aria-hidden="true"></span>
             <article class="shelf-card shelf-book">
                 <span class="shelf-index">01</span>

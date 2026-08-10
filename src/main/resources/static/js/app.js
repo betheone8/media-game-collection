@@ -78,7 +78,7 @@
 
     function setupRevealMotion() {
         var groups = [
-            '.hero-copy', '.hero-shelf', '.page-heading', '.breadcrumb',
+            '.hero-copy', '.hero-shelf', '.hero-archive', '.page-heading', '.breadcrumb',
             '.stat-card', '.dashboard-panel', '.feature-card', '.filter-bar',
             '.view-toolbar', '.item-card', '.detail-cover', '.detail-content > *',
             '.form-section', '.help-start', '.help-section', '.metadata-card',
@@ -182,7 +182,7 @@
         if (!finePointer.matches || reducedMotion.matches) {
             return;
         }
-        var cards = document.querySelectorAll('.item-card, .feature-card, .hero-shelf');
+        var cards = document.querySelectorAll('.item-card, .feature-card, .hero-shelf, .hero-archive');
         cards.forEach(function (card) {
             card.classList.add('can-tilt');
             card.addEventListener('pointermove', function (event) {

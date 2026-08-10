@@ -139,6 +139,21 @@ class CollectionItemControllerTests {
     }
 
     @Test
+    void showsImmersiveShowcaseViewAndPreservesItInLinks() throws Exception {
+        CollectionItem item = new CollectionItem("Showcase item", MediaType.GAME, CollectionStatus.IN_PROGRESS);
+        Page<CollectionItem> page = new PageImpl<>(List.of(item), PageRequest.of(0, 12), 13);
+        when(service.search(isNull(), isNull(), isNull(), isNull(), eq("updatedAtDesc"), eq(0))).thenReturn(page);
+
+        mockMvc.perform(get("/items").param("view", "showcase"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("view", "showcase"))
+                .andExpect(content().string(containsString("collection-showcase")))
+                .andExpect(content().string(containsString("Curated exhibition")))
+                .andExpect(content().string(containsString("view=showcase")))
+                .andExpect(content().string(containsString("沉浸陈列")));
+    }
+
+    @Test
     void returnsFriendlyBadRequestForInvalidFilterEnum() throws Exception {
         mockMvc.perform(get("/items").param("mediaType", "NOT_A_TYPE"))
                 .andExpect(status().isBadRequest())

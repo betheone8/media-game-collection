@@ -6,15 +6,15 @@
     <title>我的收藏｜MediaShelf</title>
     <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
 </head>
-<body class="page-collection">
+<body class="page-collection" th:classappend="${view == 'showcase'} ? 'is-showcase'">
 <div th:replace="~{fragments/header :: siteHeader('items')}"></div>
 
-<main class="shell page-main" id="main-content">
+<main class="shell page-main" id="main-content" th:classappend="${view == 'showcase'} ? 'showcase-main'">
     <div class="page-heading page-heading-split">
         <div>
-            <p class="eyebrow">My collection</p>
-            <h1>我的收藏库</h1>
-            <p>把想读、想看和想玩的作品整理在一起。</p>
+            <p class="eyebrow" th:text="${view == 'showcase'} ? 'Curated exhibition' : 'My collection'">My collection</p>
+            <h1 th:text="${view == 'showcase'} ? '私人典藏展' : '我的收藏库'">我的收藏库</h1>
+            <p th:text="${view == 'showcase'} ? '让封面、类型和记忆在一面流动的展墙上相遇。' : '把想读、想看和想玩的作品整理在一起。'">把想读、想看和想玩的作品整理在一起。</p>
         </div>
         <a class="button button-primary" th:href="@{/items/new}">＋ 添加条目</a>
     </div>
@@ -71,10 +71,13 @@
                th:classappend="${view == 'grid'} ? 'is-current'" th:attr="aria-current=${view == 'grid'} ? 'page' : null">卡片</a>
             <a th:href="@{/items(keyword=${keyword ?: ''}, mediaType=${mediaType ?: ''}, collectionStatus=${collectionStatus ?: ''}, tagId=${tagId ?: ''}, sort=${sort}, view='list', page=${page.number})}"
                th:classappend="${view == 'list'} ? 'is-current'" th:attr="aria-current=${view == 'list'} ? 'page' : null">紧凑列表</a>
+            <a th:href="@{/items(keyword=${keyword ?: ''}, mediaType=${mediaType ?: ''}, collectionStatus=${collectionStatus ?: ''}, tagId=${tagId ?: ''}, sort=${sort}, view='showcase', page=${page.number})}"
+               th:classappend="${view == 'showcase'} ? 'is-current'" th:attr="aria-current=${view == 'showcase'} ? 'page' : null">沉浸陈列</a>
         </nav>
     </div>
 
-    <section class="collection-grid" th:classappend="${view == 'list'} ? 'collection-list'"
+    <section class="collection-grid"
+             th:classappend="${view == 'list'} ? 'collection-list' : (${view == 'showcase'} ? 'collection-showcase' : '')"
              th:unless="${#lists.isEmpty(items)}" aria-label="收藏条目">
         <article class="item-card" th:each="item, itemStat : ${items}"
                  th:attr="data-media=${#strings.toLowerCase(item.mediaType.name())}">

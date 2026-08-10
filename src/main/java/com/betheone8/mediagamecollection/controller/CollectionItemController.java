@@ -55,7 +55,7 @@ public class CollectionItemController {
             @RequestParam(defaultValue = "0") int page,
             Model model
     ) {
-        String normalizedView = "list".equalsIgnoreCase(view) ? "list" : "grid";
+        String normalizedView = normalizeView(view);
         Page<CollectionItem> result = service.search(keyword, mediaType, collectionStatus, tagId, sort, page);
         model.addAttribute("items", result.getContent());
         model.addAttribute("page", result);
@@ -225,6 +225,16 @@ public class CollectionItemController {
         int end = Math.min(totalPages, start + 9);
         start = Math.max(0, end - 9);
         return IntStream.range(start, end).boxed().toList();
+    }
+
+    private static String normalizeView(String view) {
+        if ("list".equalsIgnoreCase(view)) {
+            return "list";
+        }
+        if ("showcase".equalsIgnoreCase(view)) {
+            return "showcase";
+        }
+        return "grid";
     }
 
     private static String limit(String value, int maxLength) {

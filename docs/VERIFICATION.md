@@ -5,14 +5,14 @@
 ## 最近一次完整自动验证
 
 - 日期：2026-08-11
-- 对应阶段：第二大部分 M12A 全站视觉材质与渐进式动效底座
+- 对应阶段：第二大部分 M12B 首页真实封面展墙与收藏库沉浸陈列
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
-- 定向执行 `HomeControllerTests`、`CollectionItemControllerTests` 与 `HelpControllerTests`：31 个测试，0 失败、0 错误
-- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL（只指向 `127.0.0.1` 独立测试库）执行 `.\mvnw.cmd test`：通过，112 个测试，0 失败、0 错误；Flyway V1–V3 校验正常
-- 使用相同的进程级临时 URL 执行 `.\mvnw.cmd package`：通过，112 个测试全部通过并生成可执行 JAR
-- 真实应用浏览器矩阵：1440×1000、1024×768、500×900、390×844 的 `/`、`/items`、`/items/new`、`/help` 均为 HTTP 200；主要内容锚点、共享脚本和减少动态效果规则均存在
-- 交互验收：移动菜单 `aria-expanded`、Escape/点外关闭、自动填写 dialog 焦点进入和关闭归还、普通动效 reveal、旧/减少动态效果降级均通过；未发现控制台错误
-- 创建四类临时视觉条目验证封面/占位、长标题、卡片和详情；全部清理后详情返回 404，最终关键窄屏 `scrollWidth - innerWidth = 0`
+- 定向执行 `HomeControllerTests` 与 `CollectionItemControllerTests`：31 个测试，0 失败、0 错误
+- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL（只指向 `127.0.0.1` 独立测试库）执行 `.\mvnw.cmd test`：通过，114 个测试，0 失败、0 错误；Flyway V1–V3 校验正常
+- 使用相同的进程级临时 URL 执行 `.\mvnw.cmd package`：通过，114 个测试全部通过并生成可执行 JAR
+- 真实应用浏览器矩阵：1440×1000、1024×768、390×844 的首页及 `view=showcase` 均为 HTTP 200；三个视图切换入口、当前项和查询参数保留正确
+- 交互验收：首页最多五张最近封面可见、沉浸卡片可打开详情；普通/减少动态效果均无控制台错误、页面错误或横向溢出
+- 两批创建共 15 条临时视觉数据验证真实封面、占位、错落卡片和详情；ID 620–634 全部清理，应用进程停止且 8080 端口释放
 - 仓库中的 `application.properties` 仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL、真实密码和截图/日志均未进入受跟踪文件
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
@@ -37,6 +37,7 @@
 | V-015 | M10 外部资料查询与人工确认预填 | `OpenLibraryMetadataServiceTests`、`TvMazeMetadataServiceTests`、`MetadataControllerTests`、书籍/剧集表单预填 Web 测试；真实 TVmaze 候选与 Open Library 降级 HTTP | 通过（Open Library 当前网络限制按 KI-008 保留） |
 | V-016 | M11 粘贴自动填写、分类与站内引导 | `SmartFillServiceTests`（5 个）、`CollectionItemControllerTests` 自动回填/不保存断言、`HelpControllerTests`；真实 HTTP 条目数前后不变及桌面/窄屏截图复核 | 通过 |
 | V-017 | M12A 视觉材质、渐进动效和可访问降级 | `HomeControllerTests`/`CollectionItemControllerTests` 新语义断言、`HelpControllerTests` 共享 CSS/JS 资源断言；四视口真实浏览器、菜单/dialog 焦点、普通/减少动态效果、横向溢出与控制台检查 | 通过 |
+| V-018 | M12B 首页真实封面展墙与收藏库沉浸陈列 | `HomeControllerTests` 真实最近条目展墙断言、`CollectionItemControllerTests` 第三视图/查询参数断言；1440/1024/390px 真实浏览器、详情跳转、普通/减少动态效果与横向溢出检查 | 通过 |
 
 ## 运行与数据库验证
 
@@ -45,6 +46,7 @@
 - 2026-08-10 M10 收尾（独立测试库、端口 18084）：`GET /metadata` HTTP 200 并显示书籍/剧集两类入口；`GET /metadata/series?query=Dark` HTTP 200，打包应用从 TVmaze 取得真实候选并生成预填链接；剧集新增表单正确预填标题、`SERIES/WISHLIST`、首播日期、时长和封面。`GET /metadata/books?query=Earthsea` 在约 5.0 秒进入 KI-008 友好降级，HTTP 200；成功响应映射由 Mock HTTP 测试覆盖。验收未提交表单或写入收藏，应用已停止，18084 无监听。
 - 2026-08-10 M11（独立测试库、端口 18085）：`GET /help` 和 `GET /items/new` HTTP 200；`POST /items/smart-fill` 用中文书籍文本返回 200，显示匹配摘要并预填标题、`BOOK` 类型、评分等字段；导出备份在操作前后均为 0 条，证明自动回填没有持久化；桌面/窄屏页面截图复核通过，应用已停止且端口释放。首次截图脚本因把数值 0 当布尔 false、以及无头浏览器子进程时序产生两次脚本误报，严格布尔断言和延迟截图后重跑通过，应用功能检查始终为真。
 - 2026-08-11 M12A（独立测试库、端口 8080）：四视口复核首页、收藏库、新增页、帮助页和移动菜单；dialog 打开后焦点为 `smartText`、Escape 关闭后回到 `open-smart-fill`。普通动效模式无控制台错误且 reveal 全部可见；减少动态效果模式无横向溢出。临时条目 ID 540–544 均已删除，详情返回 404；应用进程仅用于验收，提交前停止并确认端口释放。
+- 2026-08-11 M12B（独立测试库、端口 8080）：两批临时条目验证首页五张最近封面展墙、收藏库深色沉浸陈列、卡片详情跳转及桌面/平板/手机布局；1440/1024/390px `scrollWidth - innerWidth = 0`，普通和减少动态效果均无控制台/页面错误。ID 620–634 均已删除，应用进程停止且端口释放。
 - M0 曾验证 Spring Boot 成功启动、JPA/Hikari 连接 MySQL，`GET /` 返回 HTTP 200，Thymeleaf 显示中文测试首页。
 - M1 Repository 测试使用事务回滚；验证结束时 `collection_items` 记录数为 0，未残留测试行。
 - M2 使用打包 JAR 和真实 MySQL 验证 `GET /`、`GET /items`、`GET /items/new`、CSS、创建、详情、编辑、更新、删除以及删除后 404；最终列表不再包含验收条目。
@@ -87,7 +89,7 @@
 | 9 | JSON 和 CSV 导入导出实际往返 | 通过 | M9 `BackupServiceTests` 与真实 HTTP 往返验收 |
 | 10 | Flyway 可在空数据库建立完整结构 | 通过 | M8 空测试库从零迁移 V1–V3（V-009） |
 | 11 | 已有数据库不静默删除数据 | 通过 | M8 已有库基线 + 幂等迁移，行数前后一致（V-009） |
-| 12 | 自动测试和 Maven 构建全部通过 | 通过 | `.\mvnw.cmd test` 112 个测试、`.\mvnw.cmd package` |
+| 12 | 自动测试和 Maven 构建全部通过 | 通过 | `.\mvnw.cmd test` 114 个测试、`.\mvnw.cmd package` |
 | 13 | Docker 配置和运行说明完整 | 配置已提供，运行待外部环境验证 | Dockerfile、docker-compose.yml、README；本机无 Docker |
 | 14 | 新电脑可按 README 配置和运行 | 通过 | README 流程在本机（开发库/测试库）完整执行；Docker 路径待验证 |
 | 15 | 数据库密码和密钥未进入 Git | 通过 | 敏感信息扫描与 `git diff` 检查 |

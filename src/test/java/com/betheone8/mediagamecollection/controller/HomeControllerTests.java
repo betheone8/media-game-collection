@@ -1,5 +1,8 @@
 package com.betheone8.mediagamecollection.controller;
 
+import com.betheone8.mediagamecollection.domain.CollectionItem;
+import com.betheone8.mediagamecollection.domain.CollectionStatus;
+import com.betheone8.mediagamecollection.domain.MediaType;
 import com.betheone8.mediagamecollection.service.DashboardStats;
 import com.betheone8.mediagamecollection.service.StatsService;
 import org.junit.jupiter.api.Test;
@@ -14,6 +17,7 @@ import java.util.Map;
 import static org.hamcrest.Matchers.sameInstance;
 import static org.hamcrest.Matchers.containsString;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -54,5 +58,32 @@ class HomeControllerTests {
                 .andExpect(content().string(containsString("Private archive")))
                 .andExpect(content().string(containsString("aria-current=\"page\"")))
                 .andExpect(content().string(containsString("src=\"/js/app.js\"")));
+    }
+
+    @Test
+    void showsRecentCollectionAsHeroArchiveWall() throws Exception {
+        CollectionItem item = mock(CollectionItem.class);
+        when(item.getId()).thenReturn(42L);
+        when(item.getTitle()).thenReturn("A recent archive");
+        when(item.getMediaType()).thenReturn(MediaType.BOOK);
+        DashboardStats stats = new DashboardStats(
+                1,
+                Map.of(MediaType.BOOK, 1L),
+                Map.of(CollectionStatus.IN_PROGRESS, 1L, CollectionStatus.COMPLETED, 0L),
+                List.of(),
+                List.of(),
+                List.of(),
+                List.of(item),
+                List.of(),
+                List.of()
+        );
+        when(statsService.getDashboardStats()).thenReturn(stats);
+
+        mockMvc.perform(get("/"))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("hero-archive")))
+                .andExpect(content().string(containsString("Recently archived")))
+                .andExpect(content().string(containsString("A recent archive")))
+                .andExpect(content().string(containsString("href=\"/items/42\"")));
     }
 }
