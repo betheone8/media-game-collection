@@ -6,9 +6,11 @@ import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.GameDetail;
 import com.betheone8.mediagamecollection.domain.MediaType;
 import com.betheone8.mediagamecollection.domain.ExperienceLog;
+import com.betheone8.mediagamecollection.domain.ScreenDetail;
 import com.betheone8.mediagamecollection.domain.Tag;
 import com.betheone8.mediagamecollection.repository.TagRepository;
 import com.betheone8.mediagamecollection.repository.ExperienceLogRepository;
+import com.betheone8.mediagamecollection.service.CollectionItemService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import jakarta.persistence.criteria.Predicate;
@@ -48,6 +50,9 @@ class CollectionItemRepositoryTests {
 
     @Autowired
     private ExperienceLogRepository experienceLogRepository;
+
+    @Autowired
+    private CollectionItemService itemService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -130,6 +135,34 @@ class CollectionItemRepositoryTests {
         List<CollectionItem> matches = repository.findAll(spec);
 
         assertEquals(2, matches.size());
+    }
+
+    @Test
+    void searchesByCreatorsAcrossMediaSpecificDetails() {
+        CollectionItem book = new CollectionItem("遥远星球", MediaType.BOOK, CollectionStatus.OWNED);
+        BookDetail bookDetail = new BookDetail(book);
+        bookDetail.setAuthor("Ursula Le Guin");
+        book.setBookDetail(bookDetail);
+        repository.save(book);
+
+        CollectionItem movie = new CollectionItem("花样年华", MediaType.MOVIE, CollectionStatus.COMPLETED);
+        ScreenDetail screenDetail = new ScreenDetail(movie);
+        screenDetail.setDirector("Wong Kar Wai");
+        screenDetail.setCast("Tony Leung, Maggie Cheung");
+        movie.setScreenDetail(screenDetail);
+        repository.save(movie);
+
+        CollectionItem game = new CollectionItem("冥界冒险", MediaType.GAME, CollectionStatus.IN_PROGRESS);
+        GameDetail gameDetail = new GameDetail(game);
+        gameDetail.setDeveloper("Supergiant Games");
+        gameDetail.setPublisher("Private Division");
+        game.setGameDetail(gameDetail);
+        repository.save(game);
+
+        assertEquals("遥远星球", itemService.search("le guin", null, null, null, "titleAsc", 0).getContent().getFirst().getTitle());
+        assertEquals("花样年华", itemService.search("maggie", null, null, null, "titleAsc", 0).getContent().getFirst().getTitle());
+        assertEquals("冥界冒险", itemService.search("supergiant", null, null, null, "titleAsc", 0).getContent().getFirst().getTitle());
+        assertEquals("冥界冒险", itemService.search("private division", null, null, null, "titleAsc", 0).getContent().getFirst().getTitle());
     }
 
     @Test

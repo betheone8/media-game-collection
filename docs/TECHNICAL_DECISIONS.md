@@ -156,9 +156,34 @@
 - 影响：新增 Dockerfile、docker-compose.yml、`.env.example` 与 README Docker 章节；本机当前未安装 Docker，镜像构建与容器启动未在本机实测，已在验证记录中明确列为外部环境待验证项。
 - 调整条件：若后续需要云端部署，再补充非 root 用户、健康检查端点与镜像仓库配置。
 
+## TD-015：M10 外部元数据采用可选查询与人工确认边界
+
+- 日期：2026-08-10
+- 状态：`ACCEPTED`
+- 背景：M10 开始第三方资料获取，但核心收藏必须在无网络、无账号、无 API Key 时继续正常运行，外部数据也不能未经用户确认直接写库。
+- 考虑方案：后台自动补齐并直接保存；要求用户配置付费 API；使用无需密钥的公开资料源并先展示候选结果。
+- 决策：首个单元使用 Open Library Search API，仅请求 `key/title/author_name/first_publish_year/isbn/cover_i` 等必要字段并限制为 6 条；选择结果后通过新增页面预填书名、作者、ISBN 和封面 URL，用户核对并正常提交后才持久化。外部错误转换为页面提示；连接超时 5 秒、读取超时 8 秒；不记录或回显底层网络细节。
+- 理由：Open Library 不要求 API Key，适合个人项目的最小可用验证；人工确认避免错误元数据污染收藏；显式超时和降级保证外部依赖不拖垮本地核心流程。
+- 影响：新增 `/metadata/books`、元数据 Service/DTO/页面和测试；没有数据库结构变化或新密钥；封面仍为外部 URL。当前本机 Java 外部请求进入友好降级分支，见 KI-008。
+- 调整条件：增加其他供应商前必须检查官方许可、配额和密钥管理；如需自动合并或缓存元数据，应先定义冲突、来源追踪和刷新规则。
+- 官方依据：[Open Library Search API](https://openlibrary.org/dev/docs/api/search)。
+
+## TD-016：M10 用 TVmaze 完成无密钥剧集资料增强，其余凭据型服务延期
+
+- 日期：2026-08-10
+- 状态：`ACCEPTED`
+- 背景：第一大部分收尾需要给 M10 一个可验证且不依赖用户账号的完成边界；Open Library 在当前 Java 网络路径只能降级，电影、游戏和外部 AI 的主流资料源又需要凭据。
+- 考虑方案：要求用户立即提供 TMDB/RAWG/IGDB/大模型密钥；只保留 Open Library；增加无需 API Key 且许可清晰的 TVmaze 剧集查询，并对其他方向做正式延期。
+- 决策：增加 `/metadata` 资料入口和 `/metadata/series` TVmaze 查询，最多展示 6 条候选，预填标题、首播日期、单集时长、封面及 `SERIES/WISHLIST` 默认值；页面保留 TVmaze 来源链接和 CC BY-SA 署名。电影、游戏和外部 AI 接入标记为 `DEFERRED`，只有用户未来明确提供账号/凭据管理方案时才重新立项。
+- 理由：TVmaze 公共 API 不要求项目保存密钥、允许至少每 10 秒 20 次调用并要求署名，适合个人应用的低频人工查询；延期凭据型服务可以关闭无限扩张的“可选增强”范围，同时遵守不索要、不伪造秘密的安全规则。
+- 影响：新增 TVmaze Service/DTO/页面/测试和剧集表单预填；没有 Maven 新依赖、环境变量、数据库结构或 Flyway 迁移。外部字段仅通过 Thymeleaf 转义展示，URL 只接受 HTTP/HTTPS，用户保存前仍可修改。
+- 调整条件：第二大部分若重新立项电影、游戏或推荐，必须先确认供应商许可、配额、密钥环境变量命名、失败降级、来源追踪和数据刷新策略，不得把外部服务变成本地 CRUD 的启动前提。
+- 官方依据：[TVmaze API 与许可/限流说明](https://www.tvmaze.com/api)、[TMDB API 入门](https://developer.themoviedb.org/docs/getting-started)、[RAWG API 与密钥要求](https://rawg.io/apidocs)、[IGDB 认证说明](https://api-docs.igdb.com/)。
+
 ## 待决策事项
 
-以下问题尚未进入实现阶段，不应被视为最终方案：
+以下问题不属于第一大部分未完成项，只有未来明确立项后才决策：
 
 - CI 环境数据库方案：评估 Testcontainers 或独立 CI MySQL，保持 MySQL 生产语义。
-- M10：第三方元数据 API、自动资料获取和 AI 推荐的授权与实现方式（暂缓，不阻塞正式版）。
+- 第二大部分产品目标和里程碑：新对话由用户确认，不自动沿用 M10 的外部服务方向。
+- 凭据型资料与推荐服务：TMDB、RAWG/IGDB 或外部大模型的许可、配额、秘密管理和数据边界。

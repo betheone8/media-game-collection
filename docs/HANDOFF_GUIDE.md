@@ -27,7 +27,7 @@ https://github.com/betheone8/media-game-collection
 1. 读取根目录 `AGENTS.md`，确认项目级约束。
 2. 读取本文件，理解交接协议和当前摘要。
 3. 读取 `CURRENT_STATUS.md`，获得当前分支、里程碑、阻塞和准确下一步。
-4. 读取 `PROJECT_PLAN.md`，确认 M0 至 M9 路线、依赖和验收边界。
+4. 读取 `PROJECT_PLAN.md`，确认 M0 至 M10 路线、依赖、验收边界和第一/第二大部分分界。
 5. 读取 `DEVELOPMENT_LOG.md`，了解已经实际发生的修改、测试和 Git 历史。
 6. 读取 `KNOWN_ISSUES.md`，避免重复调查已知问题或误把临时方案当最终方案。
 7. 读取与当前任务相关的 `TECHNICAL_DECISIONS.md` 条目。
@@ -71,20 +71,21 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 
 ## 4. 当前交接摘要
 
-更新时间：2026-08-09。
+更新时间：2026-08-10。
 
 ### 4.1 Git 与阶段状态
 
 - 当前分支：`main`。
+- 当前未提交开发开始前，本地与 `origin/main` 均为 `ff8bab5d5c8765e0447c24bd0896fbb1b4fa7aa4`；恢复时必须检查一键启动、第一版收尾、M10 代码和文档是否仍为未提交修改。
 - M9 提交创建前，本地和 `origin/main` 均为 `ba09940e65c19f6cf35576ca99c8978e1454af68`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
-- M0 至 M9 已完成；M10 为暂缓的可选增强。
+- M0 至 M9 的阶段提交已完成；第一版四项完成性缺口和完整 M10 已在当前未提交工作区实现并验证。远程尚未包含这些修改。
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
 - M9 功能提交：`feat: add backup import export and docker setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
-- 推送状态：2026-08-09 第 7 次有限重试后，`ba09940..33dbfb0` 已正常快进推送；本地与 `origin/main` 均为 `33dbfb060292659a1711a648e8d4328665c53994`。
+- M9 推送历史：2026-08-09 第 7 次有限重试后，`ba09940..33dbfb0` 已正常快进推送；其后又有 M9 推送确认与使用说明文档提交，当前同步基线以本节首条 `ff8bab5` 和实际 Git 核验为准。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
-- 本轮实现 M9 数据管理与发布准备，并同步更新全部交接文档。
+- 当前工作区实现 Windows 一键启动、第一版收尾修复、M10 Open Library 书籍与 TVmaze 剧集资料查询，并同步更新全部交接文档。2026-08-10 用户已授权正常提交和推送；实际同步结果必须通过 Git 核验。第一大部分已在本地完成，第二大部分尚未定义。
 
 本文件所在提交会晚于上述同步基线。恢复时必须以 `git log` 和 `origin/main` 的实际结果确认最新交接文档提交，不要只依赖这里的 SHA。
 
@@ -99,7 +100,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 表单 Bean Validation（标题、枚举、长度、URL、评分和跨字段日期）与校验失败时的输入保留和错误回显。
 - 统一异常处理以及 400、404、500 友好错误页。
 - 正常合法表单的公共字段 CRUD；服务端非法输入不再进入 Service。
-- 标题/原始标题关键词搜索，媒体类型与收藏状态组合筛选。
+- 标题/原始标题及书籍作者、影视导演/主创、游戏开发商/发行商关键词搜索，媒体类型与收藏状态组合筛选。
 - 评分、标题、创建/更新时间和完成日期排序，以及分页与查询条件保留。
 - `BookDetail`、`ScreenDetail`、`GameDetail` 三类类型专属详情，与 `CollectionItem` 一对一级联关联（孤儿删除）。
 - 按媒体类型动态显示的表单面板、详情页专属信息展示，以及类型切换时旧详情清除。
@@ -112,6 +113,9 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 数据管理页（导出下载、上传导入与结果展示）与备份建议（`docs/USER_GUIDE.md`）。
 - Dockerfile、docker-compose.yml、.env.example 与 README Docker 运行章节。
 - README.md 安装、运行、测试与安全说明。
+- 卡片/紧凑列表双视图，筛选与分页保留视图参数。
+- 重复导入在创建标签前判重；体验记录超长输入有实体防御和友好页面提示。
+- M10 统一资料入口、Open Library 书籍与 TVmaze 剧集资料查询及新增表单预填；无需项目保存 API Key，外部失败不影响本地收藏。
 
 ### 4.3 当前代码入口
 
@@ -140,7 +144,9 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 测试配置：`src/test/resources/application-test.properties`
 - 使用说明：`README.md`、`docs/USER_GUIDE.md`
 - 发布文件：`Dockerfile`、`docker-compose.yml`、`.env.example`
-- 测试：应用上下文、Repository、Service、BackupService、Controller、DataController、HomeController、TagController、TagService 和表单校验（87 个测试）。
+- Windows 一键启动：根目录 `start.cmd`，实际逻辑位于 `scripts/start-mediashelf.ps1`
+- M10 元数据：`metadata/OpenLibraryMetadataService.java`、`metadata/TvMazeMetadataService.java`、`metadata/BookMetadataSuggestion.java`、`metadata/ScreenMetadataSuggestion.java`、`controller/MetadataController.java`、`templates/metadata/*.html`
+- 测试：应用上下文、Repository、Service、BackupService、Controller、两类元数据客户端、DataController、HomeController、TagController、TagService 和表单校验（104 个测试）。
 
 ### 4.4 当前 Web 路由
 
@@ -155,8 +161,9 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - `POST /items/{id}/logs`：添加体验记录；`POST /items/{id}/logs/{logId}/delete`：删除体验记录。
 - `GET /tags`、`GET /tags/new`、`POST /tags`、`GET /tags/{id}/edit`、`POST /tags/{id}`、`POST /tags/{id}/delete`：标签管理。
 - `GET /data`：数据管理；`GET /data/export/json`、`GET /data/export/csv`：下载备份；`POST /data/import`：上传导入。
-- `GET /items` 支持 M4 起的 `keyword`、`mediaType`、`collectionStatus`、`sort`、`page` 查询参数。
+- `GET /items` 支持 `keyword`、`mediaType`、`collectionStatus`、`sort`、`page`、`view=grid|list` 查询参数；关键词覆盖标题及类型专属创作者字段。
 - `GET /items` 另支持 M6 起的 `tagId` 查询参数。
+- `GET /metadata`：M10 外部资料入口；`GET /metadata/books` 为 Open Library 书籍搜索；`GET /metadata/series` 为 TVmaze 剧集搜索。结果链接只预填 `GET /items/new`，不自动保存。
 
 ### 4.5 数据库与配置
 
@@ -164,14 +171,15 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 表由 Flyway V1–V3 管理：`collection_items`、`book_details`、`screen_details`、`game_details`、`tags`、`collection_item_tags`、`experience_logs`。
 - 公共配置：`spring.jpa.hibernate.ddl-auto=validate`、`spring.flyway.locations=classpath:db/migration`、`spring.flyway.baseline-on-migrate=true`。
 - 开发库已写入 `flyway_schema_history`（基线 V1 + V2/V3）；后续结构变化必须新增 V4+ 迁移脚本。
-- M9 未修改数据库结构，未新增迁移脚本。
+- M9、第一版收尾和当前 M10 单元均未修改数据库结构，未新增迁移脚本。
 - 不得改为 `drop` 或 `create-drop`，不得改回 `update`，不得清空或重建用户现有数据库。
 - 当前 Windows 本机在 2026-08-09 直接使用默认 JDBC URL 时出现 `Public Key Retrieval is not allowed`；这属于 KI-005 记录的本机 MySQL 认证环境差异，不是已永久解决的公共配置问题。
 - `experience_logs.content` 为 TINYTEXT，与实体和现有库一致；如需长文本必须走 V4+ 迁移（KI-006）。
 
 ### 4.6 最近验证基线
 
-- 2026-08-09 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd clean test` 的 87 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
+- 一键启动入口已使用独立端口 18082 实际启动；`/`、`/items`、`/tags`、`/data` 返回 HTTP 200，验证进程树随后完整停止，无残留监听。
+- 2026-08-10 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd clean test` 的 104 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
 
 ```powershell
 $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
@@ -191,19 +199,20 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 - Repository 测试事务回滚；M1 至 M7 的 HTTP 验收条目均已删除，没有遗留测试数据。
 - 当前存在 Mockito/Byte Buddy 动态代理警告，但不影响 Java 21 构建。
 - 数据库结构已由 Flyway 收敛；`ddl-auto=validate` 不再输出 Hibernate 自动 `ALTER TABLE`。
+- 端口 18083、独立测试库运行验收通过：创作者搜索命中、紧凑列表参数保留、超长体验记录友好提示；临时 ID 289 已删除，端口已释放。
+- M10 端口 18084 运行验收：`/metadata` HTTP 200；TVmaze `Dark` 真实候选与剧集预填通过；Open Library 当前 Java 网络路径约 5.0 秒友好降级，成功映射由 Mock HTTP 覆盖。没有写入收藏，进程与端口已清理。
 
 验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
 
-## 5. 下一开发单元：最终验收（M0–M9 已完成）
+## 5. 下一开发单元：第二大部分立项前核验
 
-只有在用户明确恢复开发并确认工作区、文档和远程状态一致后才继续。
+第一大部分 M0–M10 已在本地完成，不再自动扩展。新对话只执行以下边界：
 
-剩余范围：
-
-- 用户参与的主要中文页面浏览器观感与最终人工验收。
-- 可选外部验证：在有 Docker 的环境执行 `docker compose up --build` 并完成启动验收；CI 数据库方案评估。
-
-M10 为暂缓的可选增强（第三方元数据 API、AI 推荐），不阻塞正式版；如继续开发新需求，数据库结构变化必须新增 V4+ 迁移脚本。
+- 先核验当前未提交的一键启动、第一版收尾、M10 与文档修改；如果仍未提交，必须先向用户确认 Git 提交/推送授权，不得重置或绕过这批修改。
+- 用户在浏览器验收资料入口、TVmaze 剧集结果、Open Library 降级以及主要第一版流程。
+- 完成 Git 收尾后，由用户重新定义第二大部分的产品目标、优先级和验收条件，再在 `PROJECT_PLAN.md` 建立 M11+ 或新的阶段命名；不得根据旧聊天自行猜测。
+- KI-008、长体验记录、Docker/CI 外部验证可作为候选，但都不是默认下一任务。
+- 电影、游戏和外部 AI 接入因需要凭据已 `DEFERRED`；没有用户明确授权和安全密钥方案时不得实现。
 
 ## 6. 后续每个里程碑的交接更新清单
 
@@ -259,6 +268,8 @@ M10 为暂缓的可选增强（第三方元数据 API、AI 推荐），不阻塞
 ```text
 请接手当前 media-game-collection 仓库。本轮先只恢复上下文和核验状态，不修改文件、不开发功能、不提交、不推送。
 
+已知阶段边界：第一大部分 M0–M10 已在原环境完成本地实现和验证，但可能仍是未提交工作区；第二大部分尚未定义。不要把“文档写已完成”当成 Git 已同步，也不要自行开始 M11。
+
 请严格执行：
 1. 运行 git status --short --branch、git log -8 --oneline --decorate、git remote -v、git rev-parse HEAD 和 git rev-parse origin/main。
 2. 依次完整读取 AGENTS.md、docs/HANDOFF_GUIDE.md、docs/CURRENT_STATUS.md、docs/PROJECT_PLAN.md、docs/DEVELOPMENT_LOG.md、docs/KNOWN_ISSUES.md、docs/TECHNICAL_DECISIONS.md、docs/VERIFICATION.md；涉及产品行为时再读 docs/PRODUCT_DESIGN.md。
@@ -267,15 +278,15 @@ M10 为暂缓的可选增强（第三方元数据 API、AI 推荐），不阻塞
 5. 测试前读取 KNOWN_ISSUES.md 的 KI-002、KI-005 和 KI-006；若出现 Public Key Retrieval is not allowed，不要擅自永久修改公共配置，只报告环境差异并按 KI-005 的安全边界处理。
 6. 以 Git、代码、测试和数据库事实为准；如果文档不一致，先列出差异，不要自行覆盖。
 7. 不得强推、硬重置、变基、切换分支、修改历史或删除用户修改。
-8. 用中文报告：当前分支与 HEAD、远程同步关系、工作区、已完成里程碑、最近验证、数据库与敏感配置状态、已知问题、下一独立任务及建议验证命令。
+8. 用中文报告：当前分支与 HEAD、远程同步关系、工作区、第一大部分完成证据、最近验证、数据库与敏感配置状态、已知问题，以及开始第二大部分前还需用户决定什么。
 
 确认恢复无误后停止，等待我决定是否开始下一开发单元。
 ```
 
-如果需要直接授权下一阶段，可在上述提示词后追加：
+如果 Git 收尾已经完成，并且需要在新对话规划第二大部分，可在上述提示词后追加：
 
 ```text
-状态核验无误后，严格按照 PROJECT_PLAN.md 和 CURRENT_STATUS.md 只实现下一独立开发单元。完成测试、构建、运行验收、文档更新、差异与敏感信息检查后，创建清晰的阶段提交并正常推送 origin/main；不得顺带开发后续里程碑。
+状态核验无误后，先根据我在新对话提供的第二大部分目标更新 PRODUCT_DESIGN.md 和 PROJECT_PLAN.md，明确首个独立开发单元、验收条件和禁止范围，再向我报告计划；不要自动延续 M10、不要索要或伪造外部服务密钥，也不要顺带实现尚未确认的功能。
 ```
 
 ## 10. 交接验收

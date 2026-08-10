@@ -1,6 +1,6 @@
 # MediaShelf · 个人媒体收藏库
 
-MediaShelf 是面向个人长期使用的书籍、电影、剧集与游戏统一收藏库。第一版为服务端渲染的单体 Web 应用，支持条目管理、类型专属详情、标签、进度、体验记录、搜索筛选分页、首页统计、JSON/CSV 备份与 Docker 本地运行。
+MediaShelf 是面向个人长期使用的书籍、电影、剧集与游戏统一收藏库。第一版为服务端渲染的单体 Web 应用，支持条目管理、类型专属详情、标签、进度、体验记录、创作者搜索、卡片/紧凑列表、首页统计、JSON/CSV 备份与 Docker 本地运行；M10 另提供 Open Library 书籍和 TVmaze 剧集资料预填。
 
 ## 技术栈
 
@@ -37,6 +37,20 @@ CREATE DATABASE IF NOT EXISTS media_game_collection_test
 所有建表语句使用 `CREATE TABLE IF NOT EXISTS`，因此对已有开发库安全；`spring.flyway.baseline-on-migrate=true` 会让已有非空库自动建立基线（`flyway_schema_history`），空库则直接从 V1 开始迁移。`ddl-auto=validate` 只校验结构，不再由 Hibernate 自动改表；后续结构变化必须新增 V4+ 迁移脚本。
 
 ## 运行
+
+### Windows 一键启动（推荐）
+
+完成数据库准备并设置 `MYSQL_PASSWORD` 后，直接双击项目根目录的 `start.cmd`，或在 PowerShell 中执行：
+
+```powershell
+.\start.cmd
+```
+
+启动入口会检查 Java 与密码环境变量，确认本机 `127.0.0.1:3306` 是否可连接，并在需要时尝试启动已安装的 MySQL/MariaDB Windows 服务。随后它会使用仅对当前进程有效的本机连接配置启动 Spring Boot，并在应用就绪后打开 `http://127.0.0.1:8080/`。真实密码不会写入项目文件；在启动窗口按 `Ctrl+C` 可停止应用。
+
+如果数据库服务需要管理员权限，入口会提示先以管理员身份启动该服务。若 8080 端口已经有可访问的 MediaShelf，入口会直接打开现有页面，不重复启动。
+
+### 手动启动
 
 ```powershell
 $env:MYSQL_PASSWORD='你的数据库密码'
@@ -97,11 +111,13 @@ $env:MYSQL_PASSWORD='你的数据库密码'
 ## 主要页面
 
 - `GET /`：首页与收藏概览统计。
-- `GET /items`：收藏库（支持 `keyword`、`mediaType`、`collectionStatus`、`tagId`、`sort`、`page`）。
+- `GET /items`：收藏库（支持创作者关键词、类型/状态/标签、排序、分页及 `view=grid|list`）。
 - `GET /items/new`、`POST /items`、`GET /items/{id}`、`GET /items/{id}/edit`、`POST /items/{id}`、`POST /items/{id}/delete`：条目管理。
 - `POST /items/{id}/logs`、`POST /items/{id}/logs/{logId}/delete`：体验记录。
 - `GET /tags` 及 `/tags/new`、`/tags/{id}/edit`、`/tags/{id}/delete`：标签管理。
 - `GET /data`：数据管理（JSON/CSV 导出、备份导入）；`GET /data/export/json`、`GET /data/export/csv` 下载备份；`POST /data/import` 上传导入。
+- `GET /metadata`：M10 外部资料入口。
+- `GET /metadata/books`：Open Library 书籍资料搜索；`GET /metadata/series`：TVmaze 剧集资料搜索。候选结果只预填新增表单，需用户确认后保存。
 
 ## 项目结构
 
@@ -111,6 +127,7 @@ src/main/java/com/betheone8/mediagamecollection
 ├── domain            # 实体与枚举
 ├── repository        # Spring Data JPA 仓库
 ├── service           # 业务与统计服务
+├── metadata          # M10 可选外部资料查询
 ├── web/form          # 表单 DTO
 └── web/error         # 统一异常处理
 src/main/resources

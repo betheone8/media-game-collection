@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>获取外部资料｜MediaShelf</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader('items')}"></div>
+
+<main class="shell page-main">
+    <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="@{/items}">收藏库</a><span aria-hidden="true">/</span><a th:href="@{/items/new}">新增收藏</a><span aria-hidden="true">/</span><span>获取外部资料</span>
+    </nav>
+
+    <div class="page-heading">
+        <p class="eyebrow">M10 · Metadata helpers</p>
+        <h1>获取外部资料</h1>
+        <p>外部结果只用于预填新增表单。请核对内容并主动保存，MediaShelf 不会自动修改你的收藏。</p>
+    </div>
+
+    <section class="metadata-source-grid" aria-label="可用资料源">
+        <article class="metadata-source-card">
+            <p class="eyebrow">BOOK</p>
+            <h2>书籍资料</h2>
+            <p>通过 Open Library 按书名、作者或 ISBN 检索，预填标题、作者、ISBN 和封面。</p>
+            <a class="button button-primary" th:href="@{/metadata/books}">查询书籍</a>
+        </article>
+        <article class="metadata-source-card">
+            <p class="eyebrow">SERIES</p>
+            <h2>剧集资料</h2>
+            <p>通过 TVmaze 按剧名检索，预填标题、首播日期、单集时长和封面。</p>
+            <a class="button button-primary" th:href="@{/metadata/series}">查询剧集</a>
+        </article>
+    </section>
+
+    <aside class="metadata-notice">
+        <h2>为什么暂时没有电影和游戏？</h2>
+        <p>适合长期使用的电影、游戏资料服务通常需要账号或 API Key。本版本不保存、不索要也不伪造密钥；你仍可在新增页面手动录入这些条目。</p>
+    </aside>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 我的收藏书房</div></footer>
+</body>
+</html>

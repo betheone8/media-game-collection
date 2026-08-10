@@ -11,11 +11,14 @@ import jakarta.persistence.Lob;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "experience_logs")
 public class ExperienceLog {
+
+    public static final int MAX_CONTENT_BYTES = 255;
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -63,9 +66,13 @@ public class ExperienceLog {
 
     public void setContent(String content) {
         if (content == null || content.isBlank()) {
-            throw new IllegalArgumentException("experience log content must not be blank");
+            throw new IllegalArgumentException("请填写记录内容");
         }
-        this.content = content.trim();
+        String normalized = content.trim();
+        if (normalized.getBytes(StandardCharsets.UTF_8).length > MAX_CONTENT_BYTES) {
+            throw new IllegalArgumentException("体验记录内容不能超过 255 字节（中文通常占 3 字节）");
+        }
+        this.content = normalized;
     }
 
     public LocalDateTime getRecordedAt() {

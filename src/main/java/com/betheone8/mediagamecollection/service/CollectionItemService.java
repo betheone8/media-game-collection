@@ -13,6 +13,7 @@ import com.betheone8.mediagamecollection.repository.TagRepository;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Join;
+import jakarta.persistence.criteria.JoinType;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -113,7 +114,7 @@ public class CollectionItemService {
     @Transactional
     public void addExperienceLog(Long itemId, String content) {
         if (content == null || content.isBlank()) {
-            throw new IllegalArgumentException("experience log content must not be blank");
+            throw new IllegalArgumentException("请填写记录内容");
         }
         CollectionItem item = getById(itemId);
         item.addExperienceLog(new ExperienceLog(item, content));
@@ -294,10 +295,19 @@ public class CollectionItemService {
         return (root, query, criteriaBuilder) -> {
             List<Predicate> predicates = new ArrayList<>();
             if (keyword != null && !keyword.isBlank()) {
-                String pattern = "%" + keyword.trim().toLowerCase() + "%";
+                String rawPattern = "%" + keyword.trim() + "%";
+                String pattern = rawPattern.toLowerCase();
+                Join<CollectionItem, BookDetail> bookDetail = root.join("bookDetail", JoinType.LEFT);
+                Join<CollectionItem, ScreenDetail> screenDetail = root.join("screenDetail", JoinType.LEFT);
+                Join<CollectionItem, GameDetail> gameDetail = root.join("gameDetail", JoinType.LEFT);
                 predicates.add(criteriaBuilder.or(
                         criteriaBuilder.like(criteriaBuilder.lower(root.get("title")), pattern),
-                        criteriaBuilder.like(criteriaBuilder.lower(root.get("originalTitle")), pattern)
+                        criteriaBuilder.like(criteriaBuilder.lower(root.get("originalTitle")), pattern),
+                        criteriaBuilder.like(criteriaBuilder.lower(bookDetail.get("author")), pattern),
+                        criteriaBuilder.like(criteriaBuilder.lower(screenDetail.get("director")), pattern),
+                        criteriaBuilder.like(screenDetail.get("cast"), rawPattern),
+                        criteriaBuilder.like(criteriaBuilder.lower(gameDetail.get("developer")), pattern),
+                        criteriaBuilder.like(criteriaBuilder.lower(gameDetail.get("publisher")), pattern)
                 ));
             }
             if (mediaType != null) {

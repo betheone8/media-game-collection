@@ -263,6 +263,21 @@ class CollectionItemServiceTests {
     }
 
     @Test
+    void rejectsExperienceLogLongerThanDatabaseByteLimit() {
+        CollectionItem item = new CollectionItem("Item", MediaType.BOOK, CollectionStatus.IN_PROGRESS);
+        when(repository.findWithDetailsById(7L)).thenReturn(Optional.of(item));
+
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> service.addExperienceLog(7L, "中".repeat(86))
+        );
+
+        assertTrue(exception.getMessage().contains("255 字节"));
+        verify(repository, never()).save(any());
+        assertTrue(item.getExperienceLogs().isEmpty());
+    }
+
+    @Test
     void rejectsBookProgressBeyondTotalPages() {
         CollectionItemForm form = completeForm("Bad book progress");
         form.setMediaType(MediaType.BOOK);

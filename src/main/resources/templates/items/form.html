@@ -14,10 +14,17 @@
         <a th:href="@{/items}">收藏库</a><span aria-hidden="true">/</span><span th:text="${pageTitle}">添加条目</span>
     </nav>
 
-    <div class="page-heading">
-        <p class="eyebrow">Collection editor</p>
-        <h1 th:text="${pageTitle}">添加收藏</h1>
-        <p>先记录作品的公共信息，之后随时可以回来补充和修改。</p>
+    <div class="page-heading page-heading-split">
+        <div>
+            <p class="eyebrow">Collection editor</p>
+            <h1 th:text="${pageTitle}">添加收藏</h1>
+            <p>先记录作品的公共信息，之后随时可以回来补充和修改。</p>
+        </div>
+        <a class="button button-secondary" th:if="${formAction == '/items'}" th:href="@{/metadata}">从外部资料预填</a>
+    </div>
+
+    <div class="flash-message" role="status" th:if="${metadataPrefilledSource}">
+        已预填 <span th:text="${metadataPrefilledSource}">外部</span> 资料，请核对后再保存；外部数据不会自动写入数据库。
     </div>
 
     <form class="item-form" th:action="${formAction}" th:object="${itemForm}" method="post">

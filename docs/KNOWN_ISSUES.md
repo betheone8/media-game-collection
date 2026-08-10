@@ -57,7 +57,7 @@
 - 环境：2026-08-09，Java 21、MySQL 8.4，默认开发数据源指向本机 `127.0.0.1:3306`。
 - 现象：`MYSQL_PASSWORD` 已存在且 MySQL 端口可连接，但直接执行 `.\mvnw.cmd test` 时，应用上下文与 Repository 测试因 `Public Key Retrieval is not allowed` 无法建立 JDBC 连接；不连接数据库的 14 个 Service/Controller 测试仍通过。
 - 当前判断：这是当前本机 MySQL 账号认证方式与 JDBC URL 传输选项之间的环境差异，不是本轮 Markdown 文档变更导致的代码回归。2026-08-08 同一仓库默认配置曾完整通过，因此新平台不能假定所有 MySQL 安装都具有相同认证行为。
-- 临时验证：仅在当前 PowerShell 进程设置 `SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8` 后，`.\mvnw.cmd clean test` 的 74 个测试和 `.\mvnw.cmd package` 均通过；开发库启动验收使用同名 URL 指向 `media_game_collection`。
+- 临时验证：仅在当前 PowerShell 进程设置 `SPRING_DATASOURCE_URL=jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8` 后，2026-08-10 的 `.\mvnw.cmd clean test` 104 个测试和 `.\mvnw.cmd package` 均通过；开发库启动验收使用同名 URL 指向 `media_game_collection`。
 - 安全边界：没有把该临时 URL 或数据库密码写入仓库；`allowPublicKeyRetrieval=true` 只用于本机回环地址的诊断与验证，不能自动复制到远程或生产数据库配置。
 - 涉及范围：应用上下文测试、Repository 测试、本机开发启动和数据库连接文档；M8 起独立测试库 `media_game_collection_test` 与开发库共用相同认证要求。
 - 下一步：M9 发布准备时评估 MySQL 账号认证插件、TLS/服务端公钥配置或 CI 数据库方案；确定安全的长期方案前，不把 `allowPublicKeyRetrieval=true` 写入公共或远程数据库配置。
@@ -69,6 +69,29 @@
 - 现象：实体 `ExperienceLog.content` 使用 `@Lob` 且带显式 `@Column`，Hibernate 7/MySQL 将其映射为 `TINYTEXT`（最长 255 字节）；M8 迁移脚本 V3 按实体与现有开发库实际结构保持一致，未改成 `LONGTEXT`。
 - 预期：体验记录内容应能容纳较长文本，数据库列类型与实体映射一致且不静默截断。
 - 当前判断：这是既有实体映射与列类型一致性问题，不影响当前功能，但长文本体验记录存在写入失败或截断风险。
-- 临时处理：M8 保持 `TINYTEXT` 与现有库/实体一致；M9 导入校验同样限制体验记录内容不超过 255 字节，超长行记为失败而不是静默截断。
+- 临时处理：M8 保持 `TINYTEXT` 与现有库/实体一致；M9 导入校验限制体验记录内容不超过 255 字节。2026-08-10 已为实体和 Service 增加 UTF-8 字节长度防御，详情页增加 `maxlength` 与字节说明，Controller 将超长错误转换为友好提示；直接录入不再落入通用 500 页面。列容量本身仍保持 255 字节，因此本问题继续 `OPEN`。
 - 涉及范围：`ExperienceLog` 实体、`V3__create_tags_and_experience.sql`、M9 导入校验及后续迁移。
-- 下一步：M9 或以后如需支持长文本，新增 V4 迁移将列改为 `LONGTEXT` 并同步调整实体映射，先备份再执行。
+- 下一步：第二大部分如明确需要长文本，新增 V4 迁移将列改为 `LONGTEXT` 并同步调整实体映射，先备份再执行；不要在无需求时仅为消除记录而改表。
+
+## KI-007：重复导入可能创建未关联标签
+
+- 状态：`RESOLVED`
+- 环境：M9 JSON/CSV 导入，备份条目与现有同媒体类型、同标题条目重复，且备份携带数据库中不存在的标签时。
+- 现象：`BackupService.importItem` 先调用 `toForm`，其中 `resolveTags` 会创建不存在的标签；随后才执行重复条目检查。条目会被标记为跳过，但新标签仍可能提交并成为未关联标签。
+- 预期：被跳过的重复行不应修改任何业务数据；每行失败或跳过都应具有清晰、独立的事务边界。
+- 当前判断：现有重复导入测试使用的标签已经存在，因此未覆盖该副作用；这是第一版正式验收前应修复的导入一致性问题。
+- 解决结果：2026-08-10 将无副作用的标题/媒体类型解析和重复判定移动到完整 Form 转换与标签解析之前；重复条目直接返回跳过，不再调用 `resolveTags`。新增集成回归测试验证“重复条目携带未知标签”时标签数量不变且标签不存在。
+- 涉及范围：`BackupService.toForm`、`resolveTags`、重复判定顺序和 BackupService 集成测试。
+- 后续处理：若未来增加覆盖/合并导入模式，仍须为每行明确事务和副作用边界；当前“只新增、重复跳过”模式已关闭该问题。
+
+## KI-008：当前本机 Java 进程访问 Open Library 进入降级分支
+
+- 状态：`WORKAROUND`
+- 环境：2026-08-10，M10 Open Library 书籍资料检索，Java 21/Spring `RestClient`。
+- 现象：同机 PowerShell 请求官方 Search API 返回 HTTP 200，但打包应用中的 Java 请求未在超时内取得结果，页面显示“Open Library 暂时无法访问”；初始默认等待约 42 秒。
+- 预期：网络可用时显示书籍候选结果；网络不可用时快速提示且不影响本地收藏。
+- 当前处理：JDK HTTP 客户端设置连接超时 5 秒、读取超时 8 秒；运行时复核在约 5.1 秒内返回 HTTP 200 降级页面。Mock HTTP 测试已验证官方响应字段映射和 503 降级，真实外部结果仍需在不同 Java 网络环境复核。
+- M10 收尾复核：Java 直连与打包应用仍在约 5 秒进入连接超时；同一 Java 环境访问 TVmaze 并由应用显示真实 `Dark` 候选成功，说明问题局限于当前 Open Library 网络路径，不是全部外部 HTTP 功能失效。M10 已按“可降级的可选资料源”完成，本问题保留但不阻塞第一大部分关闭。
+- 安全边界：无需 API Key；不在页面、日志或仓库保存代理凭据；外部结果只预填表单，不自动写库。
+- 涉及范围：`OpenLibraryMetadataService`、`MetadataController` 和 `/metadata/books`。
+- 下一步：仅在第二大部分仍把书籍自动资料列为优先事项时，在其他 Java/网络环境复核 DNS、TLS 和代理路径；不得关闭 TLS 校验、硬编码第三方 IP 或调用本机脚本代替应用 HTTP 客户端。

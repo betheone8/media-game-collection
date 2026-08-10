@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>获取剧集资料｜MediaShelf</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader('items')}"></div>
+
+<main class="shell page-main">
+    <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="@{/items}">收藏库</a><span aria-hidden="true">/</span><a th:href="@{/metadata}">获取外部资料</a><span aria-hidden="true">/</span><span>剧集资料</span>
+    </nav>
+
+    <div class="page-heading">
+        <p class="eyebrow">M10 · TV metadata</p>
+        <h1>从 TVmaze 获取剧集资料</h1>
+        <p>按剧名检索。选择结果后只会预填新增表单，核对并保存后才会写入本地数据库。</p>
+    </div>
+
+    <form class="metadata-search" method="get" th:action="@{/metadata/series}">
+        <label for="metadata-query">剧集名称</label>
+        <div>
+            <input id="metadata-query" type="search" name="query" maxlength="120" required
+                   th:value="${query}" placeholder="例如：Dark、Breaking Bad、The Expanse">
+            <button class="button button-primary" type="submit">搜索资料</button>
+        </div>
+    </form>
+
+    <div class="flash-message flash-error" role="alert" th:if="${lookupError}" th:text="${lookupError}">
+        外部资料服务暂时不可用
+    </div>
+
+    <section class="empty-state" th:if="${query != null and !#strings.isEmpty(query) and #lists.isEmpty(suggestions) and lookupError == null}">
+        <div class="empty-symbol" aria-hidden="true">◇</div>
+        <h2>没有找到匹配资料</h2>
+        <p>可以换用原文标题再试一次，也可以返回手动添加。</p>
+        <a class="button button-secondary" th:href="@{/items/new}">手动添加</a>
+    </section>
+
+    <section class="metadata-results" th:if="${not #lists.isEmpty(suggestions)}" aria-label="TVmaze 检索结果">
+        <article class="metadata-card" th:each="suggestion : ${suggestions}">
+            <div class="metadata-cover">
+                <img th:if="${suggestion.coverUrl != null}" th:src="${suggestion.coverUrl}" th:alt="|${suggestion.title} 封面|">
+                <span th:unless="${suggestion.coverUrl != null}">暂无封面</span>
+            </div>
+            <div class="metadata-card-body">
+                <h2 th:text="${suggestion.title}">剧名</h2>
+                <p th:if="${suggestion.genres != null}" th:text="${suggestion.genres}">类型</p>
+                <dl>
+                    <div th:if="${suggestion.releaseDate != null}"><dt>首播日期</dt><dd th:text="${suggestion.releaseDate}">2017-01-01</dd></div>
+                    <div th:if="${suggestion.durationMinutes != null}"><dt>单集时长</dt><dd th:text="|${suggestion.durationMinutes} 分钟|">60 分钟</dd></div>
+                    <div th:if="${suggestion.language != null}"><dt>语言</dt><dd th:text="${suggestion.language}">English</dd></div>
+                </dl>
+                <div class="metadata-actions">
+                    <a class="button button-primary"
+                       th:href="@{/items/new(metadataSeriesTitle=${suggestion.title}, metadataSeriesReleaseDate=${suggestion.releaseDate ?: ''}, metadataSeriesDurationMinutes=${suggestion.durationMinutes ?: ''}, metadataSeriesCoverUrl=${suggestion.coverUrl ?: ''})}">使用这些资料</a>
+                    <a class="text-link" th:if="${suggestion.sourceUrl != null}" target="_blank" rel="noopener noreferrer" th:href="${suggestion.sourceUrl}">查看来源</a>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <p class="metadata-attribution">资料来自 TVmaze（CC BY-SA）。外部资料可能不完整或不准确，保存前请自行核对。</p>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 我的收藏书房</div></footer>
+</body>
+</html>

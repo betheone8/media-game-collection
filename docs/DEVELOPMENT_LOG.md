@@ -347,3 +347,92 @@
 后续任务：
 
 - 使用说明书随本文档一起提交并推送；Commit ID、远程引用和工作区状态由 Git 核验。
+
+### 2026-08-09：Windows 一键启动入口与完成性状态校正
+
+修改内容：
+
+- 新增根目录 `start.cmd`，作为 Windows 双击与命令行均可使用的一键启动入口。
+- 新增 `scripts/start-mediashelf.ps1` 承载可靠的启动逻辑：检查 Maven Wrapper、Java、`MYSQL_PASSWORD` 和应用端口；确认 `127.0.0.1:3306`，必要时尝试启动已安装的 MySQL/MariaDB Windows 服务；使用仅当前进程有效的本机 JDBC 兼容 URL 启动 Spring Boot；应用就绪后自动打开浏览器。
+- 支持 `MEDIASHELF_PORT` 覆盖端口，以及用于自动验证的 `MEDIASHELF_NO_BROWSER=1`、`MEDIASHELF_NO_PAUSE=1`；普通用户无需设置这些辅助变量。
+- README 与使用说明新增一键启动步骤；项目计划、当前状态、交接指南和已知问题同步记录入口、验证结果与准确剩余工作。
+- 完成性复核发现但未在本任务修复：KI-007 重复导入可能创建未关联标签；KI-006 的详情页直接录入缺少 255 字节前置校验；产品设计中的相关创作者搜索和紧凑列表视图尚未实现。
+- 本轮未修改 Java 业务代码、Thymeleaf 页面、数据库公共配置、迁移脚本或数据库结构。
+
+验证结果：
+
+- PowerShell 语法解析通过：`scripts/start-mediashelf.ps1` 为 0 个解析错误。
+- 清除 `MYSQL_PASSWORD` 后运行根入口，脚本给出不保存真实密码的明确提示并返回退出码 1，没有启动应用。
+- 使用 `MEDIASHELF_PORT=18082` 和禁用自动浏览器/暂停的验证模式，根入口成功识别正在运行的 MySQL84 并启动 MediaShelf；`/`、`/items`、`/tags`、`/data` 均返回 HTTP 200。
+- 验证结束后完整停止启动器、Maven 与 Java 进程树，18082 端口无残留监听。
+- 按 KI-005 的本机进程级测试库 URL 执行 `.\mvnw.cmd clean test`：87 个测试，0 失败、0 错误；执行 `.\mvnw.cmd package`：87 个测试全部通过并成功生成可执行 JAR。
+- 仅保留既有 Mockito/Byte Buddy 动态 agent 警告和测试代码 unchecked 编译提示；均不阻塞当前 Java 21 构建。
+
+后续任务：
+
+- 本轮脚本与文档暂不提交、不推送，等待用户验收和明确 Git 授权。
+- 下一业务收尾任务应按独立单元依次处理 KI-007、体验记录长度校验、创作者搜索和紧凑列表视图，再进行最终浏览器与 Docker 验收。
+### 2026-08-10：第一版收尾修复并启动 M10 书籍资料获取
+
+开发范围：
+
+- 修复 KI-007：`BackupService.importItem` 先解析标准化标题与媒体类型并执行重复检查，只有确认需要导入后才构造 Form、解析或创建标签。新增“重复条目携带未知标签”集成测试，确认标签数不变且不会出现孤立标签。
+- 修复 KI-006 的网页直接录入缺口：`ExperienceLog` 与 `CollectionItemService` 按 UTF-8 校验 255 字节；Controller 将非法长度转换为详情页 Flash 提示；输入框增加 `maxlength`、辅助说明和对应 Service/Web 测试。数据库仍保留 TINYTEXT，没有迁移。
+- 完成产品设计缺口：`CollectionItemService` 的 Specification 用 LEFT JOIN 搜索书籍作者、影视导演/主创、游戏开发商/发行商；真实 MySQL 集成测试覆盖 4 类创作者字段。影视主创为 CLOB，Hibernate 7 不允许 `lower(CLOB)`，最终在 MySQL 不区分大小写排序规则下使用直接 `LIKE`。
+- 收藏库增加 `view=grid|list`；Controller 规范化参数，模板的筛选、清除、视图切换与分页链接保留视图，CSS 提供响应式紧凑布局，Web 测试验证模型、类名和链接。
+
+M10 首个单元：
+
+- 依据 Open Library 官方 Search API，实现无需 API Key 的 `OpenLibraryMetadataService`，只请求 `key/title/author_name/first_publish_year/isbn/cover_i`，最多返回 6 条。
+- 新增 `/metadata/books` 页面；用户按书名、作者或 ISBN 搜索，查看来源并选择候选。候选只通过 URL 参数预填新增书籍表单（标题、作者、ISBN、封面），默认状态为“想要体验”；未点击正常保存前不写入数据库。
+- 对外部响应做长度收敛和 HTML 转义边界；外部错误显示友好提示，不暴露技术细节，不影响本地页面。
+- JDK HTTP 客户端设置连接超时 5 秒、读取超时 8 秒。当前本机 Java 网络路径未返回 Open Library 结果，但由最初约 42 秒等待收敛为约 5.1 秒友好降级；同机 PowerShell 请求官方接口 HTTP 200。该环境差异记录为 KI-008。
+- 新增元数据客户端 Mock HTTP 测试、Controller 页面/降级测试，以及书籍表单预填 Web 测试。没有增加 Maven 依赖、密钥、数据库表或 Flyway 迁移。
+
+调试过程：
+
+- 第一次完整测试发现 `RestClient.Builder` 不存在自动配置 Bean；改为服务内部构建客户端。
+- 第二次完整测试发现双构造器导致 Spring 未选择注入构造器；为 `ObjectMapper` 构造器显式添加 `@Autowired`。
+- 编译器指出 Jackson 3 的 `JsonNode.asText(default)` 已弃用，改用 `stringValue(default)` 后消除新增弃用警告。
+- 两次失败均来自新 M10 上下文装配，定位并修复后重新运行完整测试；未降低测试标准。
+
+验证结果：
+
+- 定向测试：`BackupServiceTests` 6/6；Service/Controller 47/47；Repository 9/9；双视图 Controller 25/25；M10 相关 30/30，均通过。
+- 最终 `.\mvnw.cmd clean test`：97 个测试，0 失败、0 错误。
+- 最终 `.\mvnw.cmd package`：97 个测试全部通过并成功生成可执行 JAR。
+- 独立测试库、端口 18083 HTTP 验收：创作者搜索命中临时书籍、紧凑列表和 `view=list` 保留正常、86 个汉字体验记录显示 255 字节提示。
+- 临时验收条目 ID 289 已删除，删除后详情 404；应用 PID 已停止，18083 无监听；开发库个人数据未触碰。
+- M10 入口 HTTP 200；成功响应映射和 503 降级由 Mock HTTP 自动测试证明；本机真实 Java 外部结果尚未验证通过，按 KI-008 如实记录。
+
+Git 与后续：
+
+- 当前 HEAD 仍为 `ff8bab5d5c8765e0447c24bd0896fbb1b4fa7aa4`，工作区同时保留上一轮一键启动修改、本轮第一版收尾、M10 首单元和全部文档更新。
+- 本轮没有明确 Git 提交/推送授权，因此未暂存、未提交、未推送。
+- 下一步先由用户浏览器验收；明确授权后再按清晰边界提交和正常推送。继续 M10 时先复核 KI-008，再单独选择下一类媒体资料源；AI 推荐暂不开始。
+
+### 2026-08-10：完成 M10 并关闭第一大部分
+
+开发范围：
+
+- 为 M10 建立 `/metadata` 统一资料入口，保留 Open Library 书籍查询，并新增无需 API Key 的 TVmaze 剧集查询。
+- 新增 `TvMazeMetadataService`、`ScreenMetadataSuggestion` 和剧集资料页面；只解析标题、首播日期、单集/平均时长、类型、语言、封面和来源 URL，最多返回 6 条。
+- 外部 URL 只接受 HTTP/HTTPS；页面使用 Thymeleaf 转义外部字段并提供 TVmaze 来源链接和 CC BY-SA 署名。
+- 扩展新增条目 Controller，使 TVmaze 候选可预填标题、封面、首播日期、时长以及 `SERIES/WISHLIST`；用户点击正常保存前不写数据库。
+- 新增 TVmaze 响应映射、不安全 URL 丢弃、429 降级、资料入口、剧集候选、剧集服务不可用和剧集预填测试。
+- 评估 M10 剩余方向：TMDB 电影接口需要 API Key；RAWG/IGDB 游戏接口需要 API Key 或 OAuth 客户端凭据；外部 AI 服务需要账号和密钥。依据 M10 安全边界全部标记 `DEFERRED`，没有索要、生成或保存任何凭据。
+
+调试与验证：
+
+- Java 直连 Open Library 仍发生连接超时；强制 IPv4没有改变结果。Java 和打包应用实际访问 TVmaze 成功，因此将 KI-008 收敛为当前 Open Library 网络路径问题，没有关闭 TLS 校验或硬编码 IP。
+- 定向元数据/Controller/表单测试通过：37 个测试，0 失败、0 错误。
+- 第一次直接执行 `.\mvnw.cmd clean test` 因 KI-005 的本机 MySQL 认证差异失败（`Public Key Retrieval is not allowed`）；未把本机兼容参数写入公共配置。
+- 仅在当前进程对 `127.0.0.1` 测试库使用文档规定的 URL 覆盖后，`.\mvnw.cmd clean test` 通过：104 个测试；`.\mvnw.cmd package` 通过：104 个测试并生成可执行 JAR。
+- 打包应用连接独立测试库、端口 18084 验收：资料入口 200，TVmaze `Dark` 真实候选和剧集预填页面通过；Open Library 在约 5.0 秒友好降级。没有提交表单或新增数据，应用已停止，端口已释放。
+- 没有新增依赖、数据库表、字段或 Flyway 迁移；开发库个人数据未触碰。
+
+阶段结论与 Git：
+
+- M10 标记 `DONE`；M0–M10 和第一版收尾构成的第一大部分已完成本地实现与验证。
+- 第二大部分尚未定义。新对话必须先读取交接文档、核验 Git，并由用户重新确定产品目标，不自动继续凭据型外部服务。
+- 当前 HEAD 仍为 `ff8bab5d5c8765e0447c24bd0896fbb1b4fa7aa4`；一键启动、第一版收尾、M10 和文档仍在未暂存工作区。本轮没有明确 Git 提交/推送授权，因此未提交、未推送。

@@ -121,7 +121,9 @@
             <section class="detail-section notes-section">
                 <h2>添加体验记录</h2>
                 <form class="log-form" th:action="@{/items/{id}/logs(id=${item.id})}" method="post">
-                    <textarea name="content" rows="3" placeholder="写下此刻的感受或进度……" required></textarea>
+                    <textarea name="content" rows="3" maxlength="255" aria-describedby="log-content-help"
+                              placeholder="写下此刻的感受或进度……" required></textarea>
+                    <p id="log-content-help" class="field-help">最多 255 字节；中文通常每个字占 3 字节，超出时会给出提示。</p>
                     <button class="button button-primary" type="submit">保存记录</button>
                 </form>
             </section>

@@ -127,6 +127,32 @@ class BackupServiceTests {
         assertEquals(1, result.failedCount());
     }
 
+    @Test
+    void duplicateImportWithUnknownTagDoesNotCreateOrphanTag() {
+        itemService.create(bookForm("重复条目", null));
+        long tagCountBefore = tagRepository.count();
+        String json = """
+                {
+                  "format": "mediashelf-backup",
+                  "version": 1,
+                  "items": [
+                    {
+                      "title": "重复条目",
+                      "mediaType": "BOOK",
+                      "collectionStatus": "OWNED",
+                      "tags": ["不应创建的标签"]
+                    }
+                  ]
+                }
+                """;
+
+        ImportResult result = backupService.importJson(json);
+
+        assertEquals(1, result.skippedDuplicatesCount());
+        assertEquals(tagCountBefore, tagRepository.count());
+        assertTrue(tagRepository.findByNameIgnoreCase("不应创建的标签").isEmpty());
+    }
+
     private CollectionItem findById(String title) {
         return repository.findAllByOrderByUpdatedAtDesc().stream()
                 .filter(item -> item.getTitle().equals(title))

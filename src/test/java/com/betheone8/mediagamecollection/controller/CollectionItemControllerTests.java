@@ -33,10 +33,12 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.flash;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -70,7 +72,8 @@ class CollectionItemControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("items/list"))
                 .andExpect(model().attribute("page", sameInstance(page)))
-                .andExpect(model().attribute("sort", "updatedAtDesc"));
+                .andExpect(model().attribute("sort", "updatedAtDesc"))
+                .andExpect(model().attribute("view", "grid"));
     }
 
     @Test
@@ -116,6 +119,20 @@ class CollectionItemControllerTests {
     }
 
     @Test
+    void showsCompactListViewAndPreservesItInPageLinks() throws Exception {
+        CollectionItem item = new CollectionItem("Compact item", MediaType.BOOK, CollectionStatus.OWNED);
+        Page<CollectionItem> page = new PageImpl<>(List.of(item), PageRequest.of(0, 12), 13);
+        when(service.search(isNull(), isNull(), isNull(), isNull(), eq("updatedAtDesc"), eq(0))).thenReturn(page);
+
+        mockMvc.perform(get("/items").param("view", "list"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("view", "list"))
+                .andExpect(content().string(containsString("collection-list")))
+                .andExpect(content().string(containsString("view=list")))
+                .andExpect(content().string(containsString("紧凑列表")));
+    }
+
+    @Test
     void returnsFriendlyBadRequestForInvalidFilterEnum() throws Exception {
         mockMvc.perform(get("/items").param("mediaType", "NOT_A_TYPE"))
                 .andExpect(status().isBadRequest())
@@ -135,6 +152,39 @@ class CollectionItemControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("items/form"))
                 .andExpect(model().attributeExists("itemForm"));
+    }
+
+    @Test
+    void prefillsBookFormFromReviewedMetadataSuggestion() throws Exception {
+        mockMvc.perform(get("/items/new")
+                        .param("metadataTitle", "A Wizard of Earthsea")
+                        .param("metadataAuthors", "Ursula K. Le Guin")
+                        .param("metadataIsbn", "9780547773742")
+                        .param("metadataCoverUrl", "https://covers.openlibrary.org/b/id/8231856-M.jpg"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("metadataPrefilledSource", "Open Library"))
+                .andExpect(model().attribute("itemForm", hasProperty("title", equalTo("A Wizard of Earthsea"))))
+                .andExpect(model().attribute("itemForm", hasProperty("mediaType", equalTo(MediaType.BOOK))))
+                .andExpect(model().attribute("itemForm", hasProperty("collectionStatus", equalTo(CollectionStatus.WISHLIST))))
+                .andExpect(model().attribute("itemForm", hasProperty("bookAuthor", equalTo("Ursula K. Le Guin"))))
+                .andExpect(content().string(containsString("请核对后再保存")));
+    }
+
+    @Test
+    void prefillsSeriesFormFromReviewedMetadataSuggestion() throws Exception {
+        mockMvc.perform(get("/items/new")
+                        .param("metadataSeriesTitle", "Dark")
+                        .param("metadataSeriesReleaseDate", "2017-12-01")
+                        .param("metadataSeriesDurationMinutes", "52")
+                        .param("metadataSeriesCoverUrl", "https://static.tvmaze.com/dark.jpg"))
+                .andExpect(status().isOk())
+                .andExpect(model().attribute("metadataPrefilledSource", "TVmaze"))
+                .andExpect(model().attribute("itemForm", hasProperty("title", equalTo("Dark"))))
+                .andExpect(model().attribute("itemForm", hasProperty("mediaType", equalTo(MediaType.SERIES))))
+                .andExpect(model().attribute("itemForm", hasProperty("collectionStatus", equalTo(CollectionStatus.WISHLIST))))
+                .andExpect(model().attribute("itemForm", hasProperty("screenReleaseDate", equalTo(java.time.LocalDate.of(2017, 12, 1)))))
+                .andExpect(model().attribute("itemForm", hasProperty("screenDurationMinutes", equalTo(52))))
+                .andExpect(content().string(containsString("TVmaze")));
     }
 
     @Test
@@ -237,6 +287,18 @@ class CollectionItemControllerTests {
                 .andExpect(redirectedUrl("/items/22"));
 
         verify(service, never()).addExperienceLog(anyLong(), anyString());
+    }
+
+    @Test
+    void showsFriendlyMessageWhenExperienceLogIsTooLong() throws Exception {
+        String oversized = "中".repeat(86);
+        doThrow(new IllegalArgumentException("体验记录内容不能超过 255 字节（中文通常占 3 字节）"))
+                .when(service).addExperienceLog(22L, oversized);
+
+        mockMvc.perform(post("/items/22/logs").param("content", oversized))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/items/22"))
+                .andExpect(flash().attribute("errorMessage", containsString("255 字节")));
     }
 
     @Test

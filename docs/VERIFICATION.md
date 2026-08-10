@@ -4,11 +4,13 @@
 
 ## 最近一次完整自动验证
 
-- 日期：2026-08-09
-- 对应阶段：M9 数据管理与发布准备；本轮引入 JSON/CSV 导入导出、Docker 配置与使用说明
+- 日期：2026-08-10
+- 对应阶段：第一大部分收尾与 M10 外部资料增强完成
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
-- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL（指向独立测试库 `media_game_collection_test`）执行 `.\mvnw.cmd clean test`：通过，87 个测试，0 失败、0 错误；Flyway 校验与迁移正常
-- 使用相同的进程级临时 URL 覆盖执行 `.\mvnw.cmd package`：通过，87 个测试全部通过并成功生成可执行 JAR
+- 定向执行 Open Library、TVmaze、元数据 Controller 与表单预填测试：37 个测试，0 失败、0 错误
+- 第一次不带本机进程级 URL 覆盖执行 `.\mvnw.cmd clean test`：因 KI-005 的 `Public Key Retrieval is not allowed` 失败；失败原因和安全边界已记录，未跳过数据库测试
+- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL（指向独立测试库 `media_game_collection_test`）重新执行 `.\mvnw.cmd clean test`：通过，104 个测试，0 失败、0 错误；Flyway 校验与迁移正常
+- 使用相同的进程级临时 URL 覆盖执行 `.\mvnw.cmd package`：通过，104 个测试全部通过并成功生成可执行 JAR
 - 仓库中的 `application.properties` 仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL 和真实密码均未写入文件
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
@@ -23,15 +25,20 @@
 | V-005 | Controller、模板、页面流程与错误回显 | `CollectionItemControllerTests`（12 个测试）及真实 HTTP CRUD | 通过 |
 | V-011 | 表单 Bean Validation 与跨字段规则 | `CollectionItemFormValidationTests`（5 个测试） | 通过 |
 | V-012 | 400/404/500 友好错误页 | `CollectionItemControllerTests` 错误页断言及真实 HTTP 404/400 | 通过 |
-| V-006 | 搜索、筛选、排序与分页 | `CollectionItemRepositoryTests`（3 个新增）、`CollectionItemServiceTests`（2 个新增）、`CollectionItemControllerTests`（4 个新增）及真实 HTTP 分页 | 通过 |
+| V-006 | 搜索、筛选、排序、分页与双视图 | `CollectionItemRepositoryTests` 创作者集成搜索、`CollectionItemServiceTests`、`CollectionItemControllerTests` 及真实 HTTP 紧凑列表 | 通过 |
 | V-007 | 标签、进度与体验记录 | `CollectionItemRepositoryTests`（级联清理）、`CollectionItemServiceTests`、`TagServiceTests`、`TagControllerTests`、`CollectionItemControllerTests` 及真实 HTTP | 通过 |
 | V-013 | 类型专属详情持久化、切换与展示 | `CollectionItemRepositoryTests`（级联/孤儿删除）、`CollectionItemServiceTests`（5 个新增）、`CollectionItemControllerTests`（3 个新增）及真实 HTTP | 通过 |
 | V-008 | 仪表盘和统计聚合 | `CollectionItemRepositoryTests`（聚合）、`StatsServiceTests`、`HomeControllerTests` 及真实 HTTP | 通过 |
 | V-009 | Flyway 空库与已有库兼容 | 空测试库从零迁移 V1–V3 + Hibernate `validate`；已有开发库自动基线 V1、V2/V3 幂等执行 + 首页 HTTP 200 | 通过 |
 | V-010 | JSON/CSV 往返和 Docker | `BackupServiceTests` 集成往返、`DataControllerTests`、真实 HTTP 导出→删除→导入恢复；Docker 配置已提供但本机无 Docker 未实测 | 通过（Docker 运行待外部环境验证） |
+| V-014 | 导入/体验记录收尾回归 | `BackupServiceTests.duplicateImportWithUnknownTagDoesNotCreateOrphanTag`、Service/Web 超长体验记录测试及真实 HTTP | 通过 |
+| V-015 | M10 外部资料查询与人工确认预填 | `OpenLibraryMetadataServiceTests`、`TvMazeMetadataServiceTests`、`MetadataControllerTests`、书籍/剧集表单预填 Web 测试；真实 TVmaze 候选与 Open Library 降级 HTTP | 通过（Open Library 当前网络限制按 KI-008 保留） |
 
 ## 运行与数据库验证
 
+- Windows 一键启动：根目录 `start.cmd` 调用 `scripts/start-mediashelf.ps1`；使用独立端口 18082 的无浏览器验证模式成功启动，`/`、`/items`、`/tags`、`/data` 均返回 HTTP 200；验证结束后启动器、Maven 与 Java 进程树均已停止，端口无残留监听。缺少 `MYSQL_PASSWORD` 时明确失败并返回退出码 1。
+- 2026-08-10 第一版收尾：独立测试库、端口 18083 创建临时书籍后，按 `bookAuthor` 关键词搜索命中，紧凑列表渲染并保留 `view=list`；86 个汉字体验记录显示 255 字节友好提示。临时条目 ID 289 已删除，详情 404，端口已释放。
+- 2026-08-10 M10 收尾（独立测试库、端口 18084）：`GET /metadata` HTTP 200 并显示书籍/剧集两类入口；`GET /metadata/series?query=Dark` HTTP 200，打包应用从 TVmaze 取得真实候选并生成预填链接；剧集新增表单正确预填标题、`SERIES/WISHLIST`、首播日期、时长和封面。`GET /metadata/books?query=Earthsea` 在约 5.0 秒进入 KI-008 友好降级，HTTP 200；成功响应映射由 Mock HTTP 测试覆盖。验收未提交表单或写入收藏，应用已停止，18084 无监听。
 - M0 曾验证 Spring Boot 成功启动、JPA/Hikari 连接 MySQL，`GET /` 返回 HTTP 200，Thymeleaf 显示中文测试首页。
 - M1 Repository 测试使用事务回滚；验证结束时 `collection_items` 记录数为 0，未残留测试行。
 - M2 使用打包 JAR 和真实 MySQL 验证 `GET /`、`GET /items`、`GET /items/new`、CSS、创建、详情、编辑、更新、删除以及删除后 404；最终列表不再包含验收条目。
@@ -54,7 +61,8 @@
 
 ## 第一版验收状态
 
-- 已验证：M0 基础工程、M1 持久化模型、M2 CRUD 页面流程、M3 校验与错误处理、M4 搜索筛选分页、M5 类型专属详情、M6 标签进度与体验记录、M7 仪表盘统计、M8 Flyway 迁移与独立测试配置、M9 JSON/CSV 导入导出与数据管理页。
+- 已验证：M0 至 M9、Windows 一键启动，以及 2026-08-10 完成的重复导入副作用修复、体验记录直接录入长度提示、相关创作者搜索和卡片/紧凑列表双视图。
+- 第一版自动化与运行证据已经补齐；最终状态仍需用户完成主要中文页面浏览器观感验收，Docker 运行需外部环境验证。M10 Open Library 实际外部候选显示不属于第一版验收，单独按 KI-008 跟踪。
 - 已实现但本机未实测：Docker 镜像构建与 Compose 启动（本机未安装 Docker，外部环境待验证）。
 - 必须由用户参与的最终验收：主要中文页面的浏览器观感和实际使用流程。
 
@@ -73,13 +81,13 @@
 | 9 | JSON 和 CSV 导入导出实际往返 | 通过 | M9 `BackupServiceTests` 与真实 HTTP 往返验收 |
 | 10 | Flyway 可在空数据库建立完整结构 | 通过 | M8 空测试库从零迁移 V1–V3（V-009） |
 | 11 | 已有数据库不静默删除数据 | 通过 | M8 已有库基线 + 幂等迁移，行数前后一致（V-009） |
-| 12 | 自动测试和 Maven 构建全部通过 | 通过 | `.\mvnw.cmd clean test` 87 个测试、`.\mvnw.cmd package` |
+| 12 | 自动测试和 Maven 构建全部通过 | 通过 | `.\mvnw.cmd clean test` 104 个测试、`.\mvnw.cmd package` |
 | 13 | Docker 配置和运行说明完整 | 配置已提供，运行待外部环境验证 | Dockerfile、docker-compose.yml、README；本机无 Docker |
 | 14 | 新电脑可按 README 配置和运行 | 通过 | README 流程在本机（开发库/测试库）完整执行；Docker 路径待验证 |
 | 15 | 数据库密码和密钥未进入 Git | 通过 | 敏感信息扫描与 `git diff` 检查 |
-| 16 | 所有项目文档与实际代码状态一致 | 通过 | M9 全量更新 CURRENT_STATUS/PROJECT_PLAN/LOG/KNOWN/TD/VERIFICATION/HANDOFF |
-| 17 | 本地分支与 `origin/main` 同步 | 通过 | `ba09940..33dbfb0` 已推送；本地与 `origin/main` 均为 `33dbfb0`（`git rev-parse` 核验） |
-| 18 | 最终工作区干净 | 提交后核验 | `git status --short` |
+| 16 | 所有项目文档与实际代码状态一致 | 通过 | 2026-08-10 同步更新 CURRENT_STATUS/PROJECT_PLAN/LOG/KNOWN/TD/VERIFICATION/HANDOFF/USER_GUIDE |
+| 17 | 本地分支与 `origin/main` 同步 | 基线通过，本轮修改未提交 | 修改前本地、跟踪引用和 GitHub `main` 均为 `ff8bab5`；当前一键启动、收尾修复、M10 与文档尚未提交 |
+| 18 | 最终工作区干净 | 待授权提交后核验 | 当前保留已验证代码、启动脚本和文档修改，等待用户验收与 Git 授权 |
 
 ## 更新规则
 

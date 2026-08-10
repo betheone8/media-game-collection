@@ -195,20 +195,20 @@ public class BackupService {
     private void importItem(BackupItemRecord item, int rowNumber, List<ImportRowResult> rows) {
         String title = item == null ? null : item.title();
         try {
-            CollectionItemForm form = toForm(item);
-            String normalizedTitle = form.getTitle();
-            if (repository.existsByMediaTypeAndTitle(form.getMediaType(), normalizedTitle)) {
+            ImportIdentity identity = parseImportIdentity(item);
+            if (repository.existsByMediaTypeAndTitle(identity.mediaType(), identity.title())) {
                 rows.add(new ImportRowResult(
                         rowNumber,
-                        normalizedTitle,
+                        identity.title(),
                         ImportOutcome.SKIPPED_DUPLICATE,
                         "已跳过（与现有条目重复）"
                 ));
                 return;
             }
+            CollectionItemForm form = toForm(item);
             CollectionItem saved = itemService.create(form);
             attachLogs(saved, item.experienceLogs());
-            rows.add(new ImportRowResult(rowNumber, normalizedTitle, ImportOutcome.IMPORTED, "已导入"));
+            rows.add(new ImportRowResult(rowNumber, identity.title(), ImportOutcome.IMPORTED, "已导入"));
         } catch (RuntimeException exception) {
             rows.add(new ImportRowResult(
                     rowNumber,
@@ -217,6 +217,22 @@ public class BackupService {
                     exception.getMessage()
             ));
         }
+    }
+
+    private static ImportIdentity parseImportIdentity(BackupItemRecord item) {
+        if (item == null) {
+            throw new IllegalArgumentException("条目数据为空");
+        }
+        String title = require(trimToNull(item.title()), "标题不能为空");
+        if (title.length() > 255) {
+            throw new IllegalArgumentException("标题不能超过 255 个字符");
+        }
+        MediaType mediaType = parseEnum(
+                MediaType.class,
+                require(trimToNull(item.mediaType()), "媒体类型不能为空"),
+                "媒体类型不正确"
+        );
+        return new ImportIdentity(title, mediaType);
     }
 
     private List<BackupItemRecord> toRecords() {
@@ -669,5 +685,8 @@ public class BackupService {
 
     private static String toDateString(LocalDate date) {
         return date == null ? null : date.toString();
+    }
+
+    private record ImportIdentity(String title, MediaType mediaType) {
     }
 }
