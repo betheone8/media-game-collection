@@ -6,10 +6,10 @@
     <title>我的收藏｜MediaShelf</title>
     <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
 </head>
-<body>
+<body class="page-collection">
 <div th:replace="~{fragments/header :: siteHeader('items')}"></div>
 
-<main class="shell page-main">
+<main class="shell page-main" id="main-content">
     <div class="page-heading page-heading-split">
         <div>
             <p class="eyebrow">My collection</p>
@@ -76,14 +76,17 @@
 
     <section class="collection-grid" th:classappend="${view == 'list'} ? 'collection-list'"
              th:unless="${#lists.isEmpty(items)}" aria-label="收藏条目">
-        <article class="item-card" th:each="item : ${items}">
-            <a class="cover-frame" th:href="@{/items/{id}(id=${item.id})}" tabindex="-1" aria-hidden="true">
+        <article class="item-card" th:each="item, itemStat : ${items}"
+                 th:attr="data-media=${#strings.toLowerCase(item.mediaType.name())}">
+            <a class="cover-frame" th:href="@{/items/{id}(id=${item.id})}" tabindex="-1" aria-hidden="true"
+               th:style="|view-transition-name: item-cover-${item.id};|">
                 <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
-                     th:src="${item.coverUrl}" th:alt="|${item.title} 封面|">
+                     th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" loading="lazy" decoding="async">
                 <span class="cover-placeholder"
                       th:unless="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}">
                     <span th:text="${item.mediaType.displayName}">书籍</span>
                 </span>
+                <span class="cover-index" th:text="${#numbers.formatInteger(page.number * page.size + itemStat.index + 1, 2)}">01</span>
             </a>
             <div class="item-card-body">
                 <div class="item-badges">
@@ -94,13 +97,14 @@
                           th:classappend="${'status-' + #strings.toLowerCase(item.collectionStatus.name())}"
                           th:text="${item.collectionStatus.displayName}">进行中</span>
                 </div>
-                <h2><a th:href="@{/items/{id}(id=${item.id})}" th:text="${item.title}">条目标题</a></h2>
+                <h2 th:style="|view-transition-name: item-title-${item.id};|"><a th:href="@{/items/{id}(id=${item.id})}" th:text="${item.title}">条目标题</a></h2>
                 <p class="original-title" th:if="${item.originalTitle != null and !#strings.isEmpty(item.originalTitle)}"
                    th:text="${item.originalTitle}">原始标题</p>
                 <div class="item-meta">
                     <span th:if="${item.platform != null and !#strings.isEmpty(item.platform)}" th:text="${item.platform}">平台</span>
                     <span th:if="${item.rating != null}" th:text="|★ ${item.rating}|">★ 9.0</span>
                 </div>
+                <span class="card-action" aria-hidden="true">打开典藏 <span>↗</span></span>
             </div>
         </article>
     </section>

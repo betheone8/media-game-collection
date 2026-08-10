@@ -2,28 +2,40 @@
 <html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <body>
 <header class="site-header" th:fragment="siteHeader(activePage)">
+    <a class="skip-link" href="#main-content">跳到主要内容</a>
+    <span class="scroll-progress" aria-hidden="true"></span>
     <div class="shell header-inner">
         <a class="brand" th:href="@{/}" aria-label="MediaShelf 首页">
-            <span class="brand-mark" aria-hidden="true">M</span>
+            <span class="brand-mark" aria-hidden="true"><span>M</span></span>
             <span>
                 <strong>MediaShelf</strong>
                 <small>我的收藏书房</small>
             </span>
         </a>
-        <nav class="site-nav" aria-label="主导航">
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+            <span class="nav-toggle-lines" aria-hidden="true"><i></i><i></i></span>
+            <span>菜单</span>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="主导航">
             <a th:href="@{/}"
-               th:classappend="${activePage == 'home'} ? 'is-active' : ''">首页</a>
+               th:classappend="${activePage == 'home'} ? 'is-active' : ''"
+               th:attr="aria-current=${activePage == 'home'} ? 'page' : null">首页</a>
             <a th:href="@{/items}"
-               th:classappend="${activePage == 'items'} ? 'is-active' : ''">收藏库</a>
+               th:classappend="${activePage == 'items'} ? 'is-active' : ''"
+               th:attr="aria-current=${activePage == 'items'} ? 'page' : null">收藏库</a>
             <a th:href="@{/tags}"
-               th:classappend="${activePage == 'tags'} ? 'is-active' : ''">标签</a>
+               th:classappend="${activePage == 'tags'} ? 'is-active' : ''"
+               th:attr="aria-current=${activePage == 'tags'} ? 'page' : null">标签</a>
             <a th:href="@{/data}"
-               th:classappend="${activePage == 'data'} ? 'is-active' : ''">数据</a>
+               th:classappend="${activePage == 'data'} ? 'is-active' : ''"
+               th:attr="aria-current=${activePage == 'data'} ? 'page' : null">数据</a>
             <a th:href="@{/help}"
-               th:classappend="${activePage == 'help'} ? 'is-active' : ''">帮助</a>
+               th:classappend="${activePage == 'help'} ? 'is-active' : ''"
+               th:attr="aria-current=${activePage == 'help'} ? 'page' : null">帮助</a>
             <a class="nav-action" th:href="@{/items/new}">添加条目</a>
         </nav>
     </div>
+    <script defer th:src="@{/js/app.js}" src="/js/app.js"></script>
 </header>
 </body>
 </html>

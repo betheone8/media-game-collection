@@ -10,6 +10,7 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 
 @WebMvcTest(HelpController.class)
 class HelpControllerTests {
@@ -26,5 +27,19 @@ class HelpControllerTests {
                 .andExpect(content().string(containsString("标题：三体")))
                 .andExpect(content().string(containsString("自动填写会直接保存吗")))
                 .andExpect(content().string(containsString("href=\"/items/new\"")));
+    }
+
+    @Test
+    void servesProgressiveEnhancementAssets() throws Exception {
+        mockMvc.perform(get("/js/app.js"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", containsString("javascript")))
+                .andExpect(content().string(containsString("prefers-reduced-motion")))
+                .andExpect(content().string(containsString("setupNavigation")));
+
+        mockMvc.perform(get("/css/app.css"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", containsString("text/css")))
+                .andExpect(content().string(containsString("@media (prefers-reduced-motion: reduce)")));
     }
 }

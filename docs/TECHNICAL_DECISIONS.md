@@ -191,10 +191,22 @@
 - 影响：新增解析 Service/Result、表单对话框、匹配摘要、站内 `/help` 和响应式样式；无数据库迁移、依赖、外部请求、环境变量或密钥。固定格式是能力边界，不声称对任意自然语言进行事实理解。
 - 调整条件：若未来需要自由文本语义抽取，必须另行定义本地/外部模型、隐私、成本、超时、结构校验、低置信度回退和密钥管理；仍不得绕过人工确认直接保存。
 
+## TD-018：M12 采用渐进增强动效与“内容实体、功能玻璃”材质边界
+
+- 日期：2026-08-11
+- 状态：`ACCEPTED`
+- 背景：用户要求整体动画更华丽、细腻和高级，并允许在不破坏现有风格时参考 Apple Liquid Glass；项目仍是 Spring MVC + Thymeleaf 多页应用，不能为了视觉效果改成前后端分离，也不能牺牲可读性、键盘操作和低性能设备。
+- 考虑方案：全站卡片/表单玻璃化；引入前端框架和动画库；保留服务端渲染并用 CSS/原生 JavaScript 渐进增强。
+- 决策：内容层继续使用不透明纸张、封面和文本面板；`backdrop-filter` 只用于导航、移动菜单、筛选和对话框等少量功能层并提供高不透明 fallback。共享 `app.js` 只负责移动菜单、滚动状态、IntersectionObserver reveal、精细指针反馈和轻量数字动画。跨页面连续感使用 CSS `@view-transition { navigation: auto; }` 与基于条目 ID 的唯一封面名称，不拦截链接或模拟 SPA。
+- 理由：原生渐进增强与当前技术栈一致，旧浏览器和脚本失败时自然回退；玻璃限制在控制层能维持私人藏书室的内容质感和文字对比；View Transition 可在支持浏览器中提供连续空间关系，而不改变路由和服务端生命周期。
+- 影响：新增 `static/js/app.js`、全站主要内容锚点、移动菜单、动效 token、减少动态效果与强制色彩规则；没有 Maven 依赖、数据库迁移或外部资源。列表封面使用 lazy loading；持续效果只动画 transform/opacity，触屏和减少动态效果模式关闭倾斜/循环光。
+- 调整条件：若真实设备出现明显掉帧，优先关闭 pointer light/3D 倾斜并减少阴影，不扩大 `backdrop-filter` 范围；若未来需要站内“减少透明效果”，应以本地偏好和不透明主题覆盖实现，不依赖不存在的通用 Web 系统查询。
+- 官方参考：[Apple HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials)、[Apple HIG Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)、[WebKit Cross-document View Transitions](https://webkit.org/blog/16967/two-lines-of-cross-document-view-transitions-code-you-can-use-on-every-website-today/)。
+
 ## 待决策事项
 
 以下问题不属于第一大部分未完成项，只有未来明确立项后才决策：
 
 - CI 环境数据库方案：评估 Testcontainers 或独立 CI MySQL，保持 MySQL 生产语义。
-- 第二大部分 M11 之后的产品目标和优先级：由用户继续确认，不自动沿用凭据型外部服务方向。
+- M12B/M12C 之后的产品目标和优先级：继续由用户确认，不自动沿用凭据型外部服务方向。
 - 凭据型资料与推荐服务：TMDB、RAWG/IGDB 或外部大模型的许可、配额、秘密管理和数据边界。

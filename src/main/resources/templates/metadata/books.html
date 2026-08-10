@@ -9,7 +9,7 @@
 <body>
 <div th:replace="~{fragments/header :: siteHeader('items')}"></div>
 
-<main class="shell page-main">
+<main class="shell page-main" id="main-content">
     <nav class="breadcrumb" aria-label="面包屑">
         <a th:href="@{/items}">收藏库</a><span aria-hidden="true">/</span><a th:href="@{/metadata}">获取外部资料</a><span aria-hidden="true">/</span><span>书籍资料</span>
     </nav>

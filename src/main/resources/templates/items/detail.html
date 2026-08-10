@@ -6,10 +6,10 @@
     <title th:text="|${item.title}｜MediaShelf|">条目详情｜MediaShelf</title>
     <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
 </head>
-<body>
+<body class="page-detail" th:attr="data-media=${#strings.toLowerCase(item.mediaType.name())}">
 <div th:replace="~{fragments/header :: siteHeader('items')}"></div>
 
-<main class="shell page-main">
+<main class="shell page-main" id="main-content">
     <div class="flash-message" role="status" th:if="${successMessage}" th:text="${successMessage}">
         操作成功
     </div>
@@ -22,16 +22,18 @@
     </nav>
 
     <article class="detail-layout">
-        <div class="detail-cover">
+        <div class="detail-cover" th:style="|view-transition-name: item-cover-${item.id};|">
             <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
-                 th:src="${item.coverUrl}" th:alt="|${item.title} 封面|">
+                 th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" decoding="async">
             <div class="cover-placeholder cover-placeholder-large"
                  th:unless="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}">
                 <span th:text="${item.mediaType.displayName}">书籍</span>
             </div>
+            <span class="detail-cover-glint" aria-hidden="true"></span>
         </div>
 
         <div class="detail-content">
+            <p class="eyebrow detail-eyebrow">Archive entry · 私人典藏</p>
             <div class="item-badges">
                 <span class="badge badge-type"
                       th:classappend="${'type-' + #strings.toLowerCase(item.mediaType.name())}"
@@ -43,7 +45,7 @@
             <div class="item-tags" th:if="${item.tags != null and !#sets.isEmpty(item.tags)}">
                 <span class="tag-chip" th:each="tag : ${item.tags}" th:text="${tag.name}">标签</span>
             </div>
-            <h1 th:text="${item.title}">条目标题</h1>
+            <h1 th:text="${item.title}" th:style="|view-transition-name: item-title-${item.id};|">条目标题</h1>
             <p class="detail-original" th:if="${item.originalTitle != null and !#strings.isEmpty(item.originalTitle)}"
                th:text="${item.originalTitle}">原始标题</p>
 

@@ -9,7 +9,7 @@
 <body>
 <div th:replace="~{fragments/header :: siteHeader('items')}"></div>
 
-<main class="shell page-main form-page">
+<main class="shell page-main form-page" id="main-content">
     <nav class="breadcrumb" aria-label="面包屑">
         <a th:href="@{/items}">收藏库</a><span aria-hidden="true">/</span><span th:text="${pageTitle}">添加条目</span>
     </nav>
@@ -374,6 +374,7 @@
             select.addEventListener('change', toggleTypePanels);
         }
         var smartFillDialog = document.getElementById('smart-fill-dialog');
+        var smartFillOpener = null;
         var openButtons = [
             document.getElementById('open-smart-fill'),
             document.getElementById('reopen-smart-fill')
@@ -381,7 +382,10 @@
         openButtons.forEach(function (button) {
             if (button && smartFillDialog) {
                 button.addEventListener('click', function () {
-                    smartFillDialog.showModal();
+                    smartFillOpener = button;
+                    if (!smartFillDialog.open) {
+                        smartFillDialog.showModal();
+                    }
                     var textArea = document.getElementById('smartText');
                     if (textArea) {
                         textArea.focus();
@@ -397,6 +401,13 @@
                 });
             }
         });
+        if (smartFillDialog) {
+            smartFillDialog.addEventListener('close', function () {
+                if (smartFillOpener && document.contains(smartFillOpener)) {
+                    smartFillOpener.focus();
+                }
+            });
+        }
         document.addEventListener('DOMContentLoaded', toggleTypePanels);
     })();
 </script>

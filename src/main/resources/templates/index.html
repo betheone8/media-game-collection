@@ -7,34 +7,39 @@
     <title>MediaShelf｜书籍、影视与游戏个人收藏库</title>
     <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
 </head>
-<body>
+<body class="page-home">
 <div th:replace="~{fragments/header :: siteHeader('home')}"></div>
 
-<main>
+<main id="main-content">
     <section class="hero shell" aria-labelledby="hero-title">
         <div class="hero-copy">
             <p class="eyebrow">书籍 · 影视 · 游戏</p>
+            <p class="hero-edition"><span aria-hidden="true"></span> Private archive · 2026</p>
             <h1 id="hero-title">把喜欢的作品，<br><span>安放在自己的书房里。</span></h1>
             <p class="hero-summary">统一收藏想读的书、正在看的剧和玩过的游戏，留住每一段体验、评分与感想。</p>
             <div class="hero-actions">
                 <a class="button button-primary" th:href="@{/items}">浏览收藏库</a>
                 <a class="button button-secondary" th:href="@{/items/new}">添加第一条收藏</a>
             </div>
-            <p class="system-note"><span aria-hidden="true">●</span> 项目首页运行成功！</p>
+            <p class="system-note"><span aria-hidden="true">●</span> 私人典藏 · 本地保存 · 随时回望</p>
         </div>
         <div class="hero-shelf" aria-label="收藏类型示意">
+            <span class="hero-aura" aria-hidden="true"></span>
             <article class="shelf-card shelf-book">
                 <span class="shelf-index">01</span>
+                <span class="shelf-glyph" aria-hidden="true">B</span>
                 <strong>书籍</strong>
                 <small>想读与读过</small>
             </article>
             <article class="shelf-card shelf-screen">
                 <span class="shelf-index">02</span>
+                <span class="shelf-glyph" aria-hidden="true">F</span>
                 <strong>影视</strong>
                 <small>电影与剧集</small>
             </article>
             <article class="shelf-card shelf-game">
                 <span class="shelf-index">03</span>
+                <span class="shelf-glyph" aria-hidden="true">G</span>
                 <strong>游戏</strong>
                 <small>冒险与回忆</small>
             </article>

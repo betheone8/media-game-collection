@@ -71,23 +71,24 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 
 ## 4. 当前交接摘要
 
-更新时间：2026-08-10。
+更新时间：2026-08-11。
 
 ### 4.1 Git 与阶段状态
 
 - 当前分支：`main`。
 - 第一大部分功能提交：`85a0a44 feat: complete first release and M10 metadata enhancements`；同步确认提交：`8a7fc13 docs: confirm first part synchronization`。
-- M11 开始前 `HEAD` 与 `origin/main` 均为 `8a7fc13`；第二大部分 M11 已在当前工作区实现并验证，但尚未暂存、提交或推送。
-- M11 当前范围：离线粘贴自动填写、可靠线索分类、人工确认回填、站内帮助与表单可读性；无数据库迁移、依赖、外部 AI/API 或密钥。
+- 第二大部分 M11 已以本地提交 `529cd03 feat: add smart fill and in-app guidance` 稳定保存；没有推送。
+- M12A“全站视觉材质与渐进式动效底座”已实现、验证并由本文所在本地检查点保存；准确 SHA 以 `git rev-parse HEAD` 为准。
+- M12A 范围：暖色展柜功能玻璃、共享渐进增强脚本、移动菜单、滚动/reveal/按钮/卡片反馈、列表到详情封面转场，以及减少动态效果/键盘/强制色彩降级；无数据库迁移、依赖、外部 AI/API 或密钥。
 - M9 提交创建前，本地和 `origin/main` 均为 `ba09940e65c19f6cf35576ca99c8978e1454af68`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
-- M0 至 M10 和第一大部分完成性修复均已提交并同步；远程尚未包含的是当前 M11 工作区修改。
+- M0 至 M10 和第一大部分完成性修复均已提交并同步；`origin/main` 仍为 `8a7fc13`，远程尚未包含本地 M11 与 M12A 提交。
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
 - M9 功能提交：`feat: add backup import export and docker setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
 - M9 推送历史：2026-08-09 第 7 次有限重试后，`ba09940..33dbfb0` 已正常快进推送；其后又有 M9 推送确认与使用说明文档提交，当前同步基线以本节首条 `ff8bab5` 和实际 Git 核验为准。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
-- 第一大部分已完成并同步。2026-08-10 用户明确启动第二大部分并提出两个目标；M11 已完成本地验证，Git 提交/推送仍需用户另行授权。
+- 第一大部分已完成并同步。2026-08-11 用户授权第二大部分按小阶段连续开发和本地稳定提交，并要求提升动画、动效与高级感；没有授权远程推送。
 
 本文件所在提交会晚于上述同步基线。恢复时必须以 `git log` 和 `origin/main` 的实际结果确认最新交接文档提交，不要只依赖这里的 SHA。
 
@@ -120,6 +121,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - M10 统一资料入口、Open Library 书籍与 TVmaze 剧集资料查询及新增表单预填；无需项目保存 API Key，外部失败不影响本地收藏。
 - M11 “字段名：内容”离线自动填写：公共/专属字段、日期/单位数值/布尔、多行内容、已有标签和可靠类型推断；冲突/错误/未识别内容可见，自动回填不保存。
 - 站内 `/help`、导航帮助入口、新增页三步引导、必填/可选标识、可复制示例和响应式可读性优化。
+- M12A “私人藏书室内容层 + 暖色展柜功能玻璃”：共享渐进增强动效、移动菜单、滚动进度、卡片/详情材质、跨页封面转场，以及无 JavaScript、减少动态效果、触屏、强制色彩和无滤镜回退。
 
 ### 4.3 当前代码入口
 
@@ -152,7 +154,8 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - M10 元数据：`metadata/OpenLibraryMetadataService.java`、`metadata/TvMazeMetadataService.java`、`metadata/BookMetadataSuggestion.java`、`metadata/ScreenMetadataSuggestion.java`、`controller/MetadataController.java`、`templates/metadata/*.html`
 - M11 自动填写：`service/SmartFillService.java`、`service/SmartFillResult.java`、`controller/CollectionItemController.java` 的 `/items/smart-fill`、`templates/items/form.html`。
 - M11 帮助：`controller/HelpController.java`、`templates/help/index.html`、`templates/fragments/header.html` 与 `static/css/app.css`。
-- 测试：应用上下文、Repository、Service、SmartFillService、BackupService、Controller、HelpController、两类元数据客户端、DataController、HomeController、TagController、TagService 和表单校验（111 个测试）。
+- M12A 交互：`static/js/app.js`、`static/css/app.css`、`templates/fragments/header.html`、`templates/index.html`、`templates/items/list.html` 与 `templates/items/detail.html`。
+- 测试：应用上下文、Repository、Service、SmartFillService、BackupService、Controller、HelpController、两类元数据客户端、DataController、HomeController、TagController、TagService 和表单校验（112 个测试）。
 
 ### 4.4 当前 Web 路由
 
@@ -179,7 +182,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 表由 Flyway V1–V3 管理：`collection_items`、`book_details`、`screen_details`、`game_details`、`tags`、`collection_item_tags`、`experience_logs`。
 - 公共配置：`spring.jpa.hibernate.ddl-auto=validate`、`spring.flyway.locations=classpath:db/migration`、`spring.flyway.baseline-on-migrate=true`。
 - 开发库已写入 `flyway_schema_history`（基线 V1 + V2/V3）；后续结构变化必须新增 V4+ 迁移脚本。
-- M9、第一版收尾、M10 和 M11 均未修改数据库结构，未新增迁移脚本。
+- M9、第一版收尾、M10、M11 和 M12A 均未修改数据库结构，未新增迁移脚本。
 - 不得改为 `drop` 或 `create-drop`，不得改回 `update`，不得清空或重建用户现有数据库。
 - 当前 Windows 本机在 2026-08-09 直接使用默认 JDBC URL 时出现 `Public Key Retrieval is not allowed`；这属于 KI-005 记录的本机 MySQL 认证环境差异，不是已永久解决的公共配置问题。
 - `experience_logs.content` 为 TINYTEXT，与实体和现有库一致；如需长文本必须走 V4+ 迁移（KI-006）。
@@ -187,11 +190,11 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.6 最近验证基线
 
 - 一键启动入口已使用独立端口 18082 实际启动；`/`、`/items`、`/tags`、`/data` 返回 HTTP 200，验证进程树随后完整停止，无残留监听。
-- 2026-08-10 M11 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd clean test` 的 111 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
+- 2026-08-11 M12A 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd test` 的 112 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
 
 ```powershell
 $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
-.\mvnw.cmd clean test
+.\mvnw.cmd test
 .\mvnw.cmd package
 ```
 
@@ -210,18 +213,20 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 - 端口 18083、独立测试库运行验收通过：创作者搜索命中、紧凑列表参数保留、超长体验记录友好提示；临时 ID 289 已删除，端口已释放。
 - M10 端口 18084 运行验收：`/metadata` HTTP 200；TVmaze `Dark` 真实候选与剧集预填通过；Open Library 当前 Java 网络路径约 5.0 秒友好降级，成功映射由 Mock HTTP 覆盖。没有写入收藏，进程与端口已清理。
 - M11 端口 18085 运行验收：`/help`、`/items/new` 和 `POST /items/smart-fill` HTTP 200；中文书籍文本正确回填标题并推断 `BOOK`，操作前后 JSON 备份均为 0 条。Edge 复核 1440px 帮助页与 500px 新增页，标题和导航修正后通过；进程与端口已清理。
+- M12A 端口 8080 运行验收：1440/1024/500/390px 的首页、收藏库、新增页和帮助页均为 HTTP 200；移动菜单、dialog 焦点归还、普通/减少动态效果、控制台和横向溢出检查通过。临时视觉条目 ID 540–544 已删除，数据库无验收数据残留；进程和端口在阶段提交前清理。
 
 验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
 
-## 5. 下一开发单元：M11 交付确认与 M12 定义
+## 5. 下一开发单元：M12B 沉浸陈列
 
-第一大部分 M0–M10 已同步；第二大部分 M11 已在本地完成但未提交。恢复时只执行以下边界：
+第一大部分 M0–M10 已同步；M11 和 M12A 只在本地提交。恢复时只执行以下边界：
 
-- 先核验 `HEAD`/`origin/main` 仍为 M11 开始前基线，以及当前工作区是否完整保留 SmartFill、帮助页、样式、测试和文档；不得重置或覆盖。
-- 用户在实际浏览器体验“粘贴后自动填写”和“帮助”，可用自己的文本重点检查字段别名、类型推断、提示语和阅读密度。
-- 只有用户明确授权时才暂存、提交和普通推送 M11；提交前重跑 111 个测试/打包、检查完整差异和敏感信息。
-- M12 的产品目标与优先级由用户定义，不根据 M10/M11 自行扩展。KI-008、长体验记录、Docker/CI 可作为候选，但不是默认任务。
-- 电影、游戏和外部 AI 接入因需要凭据仍为 `DEFERRED`；没有用户明确授权和安全密钥方案时不得实现。
+- 先核验当前 `HEAD` 包含 `529cd03` 及其后的 M12A 检查点，`origin/main` 仍为 `8a7fc13`；不得把本地领先误写为远程同步，也不得重置或覆盖。
+- 在现有 `GET /items` 增加 `view=showcase` 第三显示方式，必须保留 grid/list，所有筛选、排序、分页参数在三种视图间继续保持。
+- 首页真实封面展墙只复用现有 `stats.recentAdded`，有封面显示图片、无封面使用类型占位、空库保留当前静态书架；不新增表、查询依赖或外部图片代理。
+- M12B 继续使用服务端渲染与 `app.js` 渐进增强；不引入 Vue/React、动画框架或大面积 `backdrop-filter`。
+- 完成后运行 Controller 定向测试、112+ 完整测试、打包和 1440/1024/500/390px 浏览器矩阵；临时条目必须清理，文档与本地提交一起保存。
+- 本轮授权只覆盖连续本地稳定提交，没有授权 `git push`。电影、游戏和外部 AI 接入仍为 `DEFERRED`。
 
 ## 6. 后续每个里程碑的交接更新清单
 
@@ -277,7 +282,7 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 ```text
 请接手当前 media-game-collection 仓库。本轮先只恢复上下文和核验状态，不修改文件、不开发功能、不提交、不推送。
 
-已知阶段边界：第一大部分 M0–M10 已提交并同步；第二大部分 M11 已在当前工作区完成本地实现和验证，但尚未提交或推送。不要把“文档写已完成”当成 Git 已同步，也不要重置、覆盖或重复实现 M11。
+已知阶段边界：第一大部分 M0–M10 已提交并同步；第二大部分 M11 和 M12A 已完成、验证并仅在本地提交，远程仍为 8a7fc13。不要把本地完成当成 Git 已同步，也不要重置、覆盖或重复实现 M11/M12A。
 
 请严格执行：
 1. 运行 git status --short --branch、git log -8 --oneline --decorate、git remote -v、git rev-parse HEAD 和 git rev-parse origin/main。
@@ -287,15 +292,15 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 5. 测试前读取 KNOWN_ISSUES.md 的 KI-002、KI-005 和 KI-006；若出现 Public Key Retrieval is not allowed，不要擅自永久修改公共配置，只报告环境差异并按 KI-005 的安全边界处理。
 6. 以 Git、代码、测试和数据库事实为准；如果文档不一致，先列出差异，不要自行覆盖。
 7. 不得强推、硬重置、变基、切换分支、修改历史或删除用户修改。
-8. 用中文报告：当前分支与 HEAD、远程同步关系、M11 工作区、最近验证、数据库与敏感配置状态、已知问题，以及 M11 Git 交付和 M12 范围还需用户决定什么。
+8. 用中文报告：当前分支与 HEAD、远程同步关系、M11/M12A 本地提交、最近验证、数据库与敏感配置状态、已知问题，以及 M12B 的准确边界。
 
 确认恢复无误后停止，等待我决定是否开始下一开发单元。
 ```
 
-如果 M11 Git 收尾已经完成，并且需要在新对话规划 M12，可在上述提示词后追加：
+如果状态核验无误并继续用户已授权的 M12 连续本地开发，可在上述提示词后追加：
 
 ```text
-状态核验无误后，先根据我在新对话提供的 M12 目标更新 PRODUCT_DESIGN.md 和 PROJECT_PLAN.md，明确一个独立开发单元、验收条件和禁止范围，再向我报告计划；不要自动延续凭据型外部服务方向，不要索要或伪造密钥，也不要顺带实现尚未确认的功能。
+从 M12B 开始：新增收藏库 `view=showcase` 第三视图并用现有 `stats.recentAdded` 构建首页真实封面展墙，保留 grid/list 和空库静态书架。完成定向/完整测试、打包、四视口浏览器验收、临时数据清理、文档更新和单一目的本地提交；不要推送，不要扩展凭据型服务或顺带进入 M12C。
 ```
 
 ## 10. 交接验收

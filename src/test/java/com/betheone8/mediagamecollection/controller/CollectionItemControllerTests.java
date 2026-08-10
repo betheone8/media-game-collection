@@ -277,7 +277,9 @@ class CollectionItemControllerTests {
         mockMvc.perform(get("/items/22"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("items/detail"))
-                .andExpect(model().attribute("item", sameInstance(item)));
+                .andExpect(model().attribute("item", sameInstance(item)))
+                .andExpect(content().string(containsString("Archive entry")))
+                .andExpect(content().string(containsString("detail-cover-glint")));
     }
 
     @Test

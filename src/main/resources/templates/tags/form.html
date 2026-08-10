@@ -9,7 +9,7 @@
 <body>
 <div th:replace="~{fragments/header :: siteHeader('tags')}"></div>
 
-<main class="shell page-main form-page">
+<main class="shell page-main form-page" id="main-content">
     <nav class="breadcrumb" aria-label="面包屑">
         <a th:href="@{/tags}">标签管理</a><span aria-hidden="true">/</span><span th:text="${pageTitle}">新建标签</span>
     </nav>
