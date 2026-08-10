@@ -4,7 +4,7 @@
 - 当前分支：`main`
 - 第一大部分功能提交：`85a0a44 feat: complete first release and M10 metadata enhancements`
 - 当前 HEAD：本文件将随推送状态记录提交；以 `git rev-parse HEAD` 为准
-- 远程 `origin/main`：最后成功核验仍为 `ff8bab5d5c8765e0447c24bd0896fbb1b4fa7aa4`
+- 远程 `origin/main`：第一大部分提交已成功推送至 `3a70948`；本文件所在的同步确认提交随后也应正常推送，最终以 `git rev-parse origin/main` 为准
 - 当前里程碑：M10 可选增强 — `DONE`
 - 项目阶段：第一大部分（M0–M10、第一版及可选资料增强）实现与本地验证完成；第二大部分尚未定义、尚未开始
 
@@ -17,7 +17,7 @@
 3. M10：Open Library 书籍资料、TVmaze 剧集资料、资料源入口、人工确认预填及测试。
 4. 与实际状态同步的 README、使用说明、计划、日志、决策、问题、验证与交接文档。
 
-2026-08-10 用户已明确授权同步本批次。本地提交成功，但 `git fetch`、`git ls-remote` 和第一次 `git push origin main` 均因无法连接 `github.com:443` 失败；没有认证失败或远程冲突证据。当前本地 `main` 领先 `origin/main`，远程尚未包含第一大部分收尾；不得强推或改写历史。
+2026-08-10 用户明确授权同步本批次。早期 `git fetch`、`git ls-remote` 和多次普通推送因 GitHub 443 不可达或连接重置失败；网络恢复后，`git push origin main` 已将 `ff8bab5..3a70948` 正常快进推送。没有强推、变基、历史改写、认证失败或远程冲突。
 
 ## 第一大部分完成范围
 
@@ -51,7 +51,7 @@
 
 1. 依次读取 `AGENTS.md`、`HANDOFF_GUIDE.md`、本文件、`PROJECT_PLAN.md`、`DEVELOPMENT_LOG.md`、`KNOWN_ISSUES.md`、`TECHNICAL_DECISIONS.md`、`VERIFICATION.md`。
 2. 执行下方只读命令，确认当前 HEAD、工作区和远程差异；文档与事实冲突时以 Git、代码和测试为准。
-3. 第二大部分开始前先执行 `git push origin main` 恢复同步；若 GitHub 仍不可达，保留本地提交并报告。出现远程冲突或认证失败时立即停止，不得自动合并、变基或强推。
+3. 第二大部分开始前只读核验本地 `HEAD` 与 `origin/main` 一致、工作区干净；如果不一致，先查明原因，不得自动合并、变基或强推。
 4. 第一大部分不再继续堆叠功能。第二大部分必须由用户重新确认目标和优先级，再建立新的里程碑；不要默认继续接入需要密钥的电影、游戏或 AI 服务。
 
 ## 恢复与复核命令

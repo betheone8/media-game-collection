@@ -444,3 +444,4 @@ Git 与后续：
 - 提交前最近验证仍为 104 个测试和 Maven 打包通过，提交后没有业务代码变化。
 - `git fetch origin main` 超时，`git ls-remote --heads origin main` 与普通 `git push origin main` 均因无法连接 `github.com:443` 失败；没有认证失败、拒绝更新或远程历史冲突提示。
 - 未强推、未变基、未修改历史。本地提交完整保留；本条状态记录单独提交后，本地将比 `origin/main` 多两个提交，等待 GitHub 连通恢复后执行 `git push origin main`。
+- 后续用户要求再次尝试时，普通 `git push origin main` 成功，将 `ff8bab5..3a70948` 快进同步到 GitHub `main`。随后创建本同步确认文档提交并再次正常推送；最终本地/远程 SHA 以 Git 核验为准。
