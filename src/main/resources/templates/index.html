@@ -29,15 +29,17 @@
                 <strong th:text="|${stats.recentAdded.size()} 件近期入藏|">近期入藏</strong>
             </div>
             <div class="archive-stack">
-                <a class="archive-volume" th:each="item, itemStat : ${stats.recentAdded}"
+                <a class="archive-volume" th:each="item, itemStat : ${stats.recentAdded}" data-cover
                    th:href="@{/items/{id}(id=${item.id})}"
                    th:attr="data-media=${#strings.toLowerCase(item.mediaType.name())},aria-label=|打开 ${item.title}|"
                    th:style="|--archive-index: ${itemStat.index}; view-transition-name: item-cover-${item.id};|">
                     <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
-                         th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" decoding="async">
-                    <span class="archive-placeholder"
-                          th:unless="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
-                          th:text="${item.mediaType.displayName}">书籍</span>
+                         data-cover-image th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" decoding="async">
+                    <span class="archive-placeholder" data-cover-fallback aria-hidden="true"
+                          th:hidden="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}">
+                        <strong th:text="${item.mediaType.displayName}">书籍</strong>
+                        <small th:text="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)} ? '封面暂不可用' : '暂无封面'">暂无封面</small>
+                    </span>
                     <span class="archive-volume-meta">
                         <small th:text="${item.mediaType.displayName}">书籍</small>
                         <strong th:text="${item.title}" th:style="|view-transition-name: item-title-${item.id};|">标题</strong>

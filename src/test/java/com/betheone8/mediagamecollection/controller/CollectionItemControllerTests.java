@@ -28,6 +28,8 @@ import java.util.Set;
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.Matchers.hasProperty;
+import static org.hamcrest.Matchers.matchesPattern;
+import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.sameInstance;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
@@ -133,24 +135,35 @@ class CollectionItemControllerTests {
         mockMvc.perform(get("/items").param("view", "list"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("view", "list"))
+                .andExpect(content().string(containsString("aria-label=\"收藏显示方式\"")))
+                .andExpect(content().string(matchesPattern("(?s).*aria-current=\"page\"[^>]*>紧凑列表</a>.*")))
                 .andExpect(content().string(containsString("collection-list")))
                 .andExpect(content().string(containsString("view=list")))
-                .andExpect(content().string(containsString("紧凑列表")));
+                .andExpect(content().string(not(containsString("data-cover-image"))))
+                .andExpect(content().string(containsString("data-cover-fallback")))
+                .andExpect(content().string(containsString("暂无封面")));
     }
 
     @Test
     void showsImmersiveShowcaseViewAndPreservesItInLinks() throws Exception {
         CollectionItem item = new CollectionItem("Showcase item", MediaType.GAME, CollectionStatus.IN_PROGRESS);
+        item.setCoverUrl("https://example.com/showcase.jpg");
         Page<CollectionItem> page = new PageImpl<>(List.of(item), PageRequest.of(0, 12), 13);
         when(service.search(isNull(), isNull(), isNull(), isNull(), eq("updatedAtDesc"), eq(0))).thenReturn(page);
 
         mockMvc.perform(get("/items").param("view", "showcase"))
                 .andExpect(status().isOk())
                 .andExpect(model().attribute("view", "showcase"))
+                .andExpect(content().string(containsString("aria-label=\"收藏显示方式\"")))
+                .andExpect(content().string(matchesPattern("(?s).*aria-current=\"page\"[^>]*>沉浸陈列</a>.*")))
                 .andExpect(content().string(containsString("collection-showcase")))
-                .andExpect(content().string(containsString("Curated exhibition")))
                 .andExpect(content().string(containsString("view=showcase")))
-                .andExpect(content().string(containsString("沉浸陈列")));
+                .andExpect(content().string(containsString("aria-label=\"收藏条目\"")))
+                .andExpect(content().string(containsString("data-cover-image")))
+                .andExpect(content().string(containsString("data-cover-fallback")))
+                .andExpect(content().string(containsString("hidden=\"hidden\"")))
+                .andExpect(content().string(containsString("封面暂不可用")))
+                .andExpect(content().string(containsString("Showcase item")));
     }
 
     @Test
@@ -173,8 +186,16 @@ class CollectionItemControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("items/form"))
                 .andExpect(model().attributeExists("itemForm"))
+                .andExpect(content().string(containsString("id=\"main-content\"")))
                 .andExpect(content().string(containsString("粘贴后自动填写")))
-                .andExpect(content().string(containsString("只需填写标题、类型和状态")));
+                .andExpect(content().string(containsString("只需填写标题、类型和状态")))
+                .andExpect(content().string(containsString("aria-haspopup=\"dialog\"")))
+                .andExpect(content().string(containsString("aria-controls=\"smart-fill-dialog\"")))
+                .andExpect(content().string(containsString("aria-labelledby=\"smart-fill-title\"")))
+                .andExpect(content().string(containsString("id=\"smartTextFallback\"")))
+                .andExpect(content().string(containsString("Smart fill · 基础模式")))
+                .andExpect(content().string(containsString("role=\"group\" aria-label=\"表单操作\"")))
+                .andExpect(content().string(containsString("aria-current=\"step\"")));
     }
 
     @Test
@@ -287,14 +308,22 @@ class CollectionItemControllerTests {
     @Test
     void showsItemDetail() throws Exception {
         CollectionItem item = new CollectionItem("A movie", MediaType.MOVIE, CollectionStatus.OWNED);
+        item.setCoverUrl("https://example.com/movie.jpg");
         when(service.getById(22L)).thenReturn(item);
 
         mockMvc.perform(get("/items/22"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("items/detail"))
                 .andExpect(model().attribute("item", sameInstance(item)))
+                .andExpect(content().string(containsString("id=\"main-content\"")))
+                .andExpect(content().string(containsString("aria-label=\"面包屑\"")))
                 .andExpect(content().string(containsString("Archive entry")))
-                .andExpect(content().string(containsString("detail-cover-glint")));
+                .andExpect(content().string(containsString("data-cover-image")))
+                .andExpect(content().string(containsString("data-cover-fallback")))
+                .andExpect(content().string(containsString("hidden=\"hidden\"")))
+                .andExpect(content().string(containsString("role=\"img\"")))
+                .andExpect(content().string(containsString("A movie 的电影封面暂不可用")))
+                .andExpect(content().string(containsString("A movie")));
     }
 
     @Test
@@ -431,6 +460,7 @@ class CollectionItemControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("items/form"))
                 .andExpect(model().attributeHasFieldErrors("itemForm", "title", "rating", "coverUrl"))
+                .andExpect(content().string(containsString("role=\"alert\"")))
                 .andExpect(model().attribute("itemForm", hasProperty("description", equalTo("keep me"))));
 
         verify(service, never()).create(any(CollectionItemForm.class));

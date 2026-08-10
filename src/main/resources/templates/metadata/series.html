@@ -42,9 +42,12 @@
 
     <section class="metadata-results" th:if="${not #lists.isEmpty(suggestions)}" aria-label="TVmaze 检索结果">
         <article class="metadata-card" th:each="suggestion : ${suggestions}">
-            <div class="metadata-cover">
-                <img th:if="${suggestion.coverUrl != null}" th:src="${suggestion.coverUrl}" th:alt="|${suggestion.title} 封面|">
-                <span th:unless="${suggestion.coverUrl != null}">暂无封面</span>
+            <div class="metadata-cover" data-cover>
+                <img th:if="${suggestion.coverUrl != null}" data-cover-image
+                     th:src="${suggestion.coverUrl}" th:alt="|${suggestion.title} 封面|" loading="lazy" decoding="async">
+                <span class="metadata-cover-placeholder" data-cover-fallback role="img"
+                      th:hidden="${suggestion.coverUrl != null}" th:attr="aria-label=|${suggestion.title} 封面暂不可用|"
+                      th:text="${suggestion.coverUrl != null} ? '封面暂不可用' : '暂无封面'">暂无封面</span>
             </div>
             <div class="metadata-card-body">
                 <h2 th:text="${suggestion.title}">剧名</h2>

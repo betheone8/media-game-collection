@@ -81,13 +81,14 @@
              th:unless="${#lists.isEmpty(items)}" aria-label="收藏条目">
         <article class="item-card" th:each="item, itemStat : ${items}"
                  th:attr="data-media=${#strings.toLowerCase(item.mediaType.name())}">
-            <a class="cover-frame" th:href="@{/items/{id}(id=${item.id})}" tabindex="-1" aria-hidden="true"
+            <a class="cover-frame" th:href="@{/items/{id}(id=${item.id})}" tabindex="-1" aria-hidden="true" data-cover
                th:style="|view-transition-name: item-cover-${item.id};|">
                 <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
-                     th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" loading="lazy" decoding="async">
-                <span class="cover-placeholder"
-                      th:unless="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}">
-                    <span th:text="${item.mediaType.displayName}">书籍</span>
+                     data-cover-image th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" loading="lazy" decoding="async">
+                <span class="cover-placeholder" data-cover-fallback
+                      th:hidden="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}">
+                    <span class="cover-placeholder-label" th:text="${item.mediaType.displayName}">书籍</span>
+                    <small th:text="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)} ? '封面暂不可用' : '暂无封面'">暂无封面</small>
                 </span>
                 <span class="cover-index" th:text="${#numbers.formatInteger(page.number * page.size + itemStat.index + 1, 2)}">01</span>
             </a>

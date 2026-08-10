@@ -5,14 +5,14 @@
 ## 最近一次完整自动验证
 
 - 日期：2026-08-11
-- 对应阶段：第二大部分 M12B 首页真实封面展墙与收藏库沉浸陈列
+- 对应阶段：第二大部分 M12C 响应式、无障碍与运行韧性收尾（M12 完成）
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
-- 定向执行 `HomeControllerTests` 与 `CollectionItemControllerTests`：31 个测试，0 失败、0 错误
+- 定向执行 `HomeControllerTests`、`CollectionItemControllerTests`、`MetadataControllerTests` 与 `HelpControllerTests`：38 个测试，0 失败、0 错误
 - 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL（只指向 `127.0.0.1` 独立测试库）执行 `.\mvnw.cmd test`：通过，114 个测试，0 失败、0 错误；Flyway V1–V3 校验正常
 - 使用相同的进程级临时 URL 执行 `.\mvnw.cmd package`：通过，114 个测试全部通过并生成可执行 JAR
-- 真实应用浏览器矩阵：1440×1000、1024×768、390×844 的首页及 `view=showcase` 均为 HTTP 200；三个视图切换入口、当前项和查询参数保留正确
-- 交互验收：首页最多五张最近封面可见、沉浸卡片可打开详情；普通/减少动态效果均无控制台错误、页面错误或横向溢出
-- 两批创建共 15 条临时视觉数据验证真实封面、占位、错落卡片和详情；ID 620–634 全部清理，应用进程停止且 8080 端口释放
+- 真实应用浏览器矩阵：1440×1000、1024×768、720×900（200% 缩放等效）、390×844、320×640 的首页、三种收藏视图、详情、新增表单与帮助页均为 HTTP 200；无横向溢出、控制台错误或页面错误
+- 交互验收：运行时坏封面回退、三视图参数与紧凑列表单列、移动菜单/dialog 键盘路径、表单步骤与固定操作、无 JavaScript、减少动态效果和强制色彩焦点均通过
+- 临时条目 ID 685–690 全部清理并以详情 404 复核，应用进程停止且 8080 端口释放
 - 仓库中的 `application.properties` 仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL、真实密码和截图/日志均未进入受跟踪文件
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
@@ -38,6 +38,7 @@
 | V-016 | M11 粘贴自动填写、分类与站内引导 | `SmartFillServiceTests`（5 个）、`CollectionItemControllerTests` 自动回填/不保存断言、`HelpControllerTests`；真实 HTTP 条目数前后不变及桌面/窄屏截图复核 | 通过 |
 | V-017 | M12A 视觉材质、渐进动效和可访问降级 | `HomeControllerTests`/`CollectionItemControllerTests` 新语义断言、`HelpControllerTests` 共享 CSS/JS 资源断言；四视口真实浏览器、菜单/dialog 焦点、普通/减少动态效果、横向溢出与控制台检查 | 通过 |
 | V-018 | M12B 首页真实封面展墙与收藏库沉浸陈列 | `HomeControllerTests` 真实最近条目展墙断言、`CollectionItemControllerTests` 第三视图/查询参数断言；1440/1024/390px 真实浏览器、详情跳转、普通/减少动态效果与横向溢出检查 | 通过 |
+| V-019 | M12C 坏封面、渐进增强与响应式/无障碍收尾 | 首页/列表/详情/资料候选的 `data-cover-*` 模板契约与运行时错误回退；表单/dialog/no-JS 语义；1440/1024/720/390/320px、键盘、减少动态效果、强制色彩和横向溢出检查 | 通过 |
 
 ## 运行与数据库验证
 
@@ -47,6 +48,7 @@
 - 2026-08-10 M11（独立测试库、端口 18085）：`GET /help` 和 `GET /items/new` HTTP 200；`POST /items/smart-fill` 用中文书籍文本返回 200，显示匹配摘要并预填标题、`BOOK` 类型、评分等字段；导出备份在操作前后均为 0 条，证明自动回填没有持久化；桌面/窄屏页面截图复核通过，应用已停止且端口释放。首次截图脚本因把数值 0 当布尔 false、以及无头浏览器子进程时序产生两次脚本误报，严格布尔断言和延迟截图后重跑通过，应用功能检查始终为真。
 - 2026-08-11 M12A（独立测试库、端口 8080）：四视口复核首页、收藏库、新增页、帮助页和移动菜单；dialog 打开后焦点为 `smartText`、Escape 关闭后回到 `open-smart-fill`。普通动效模式无控制台错误且 reveal 全部可见；减少动态效果模式无横向溢出。临时条目 ID 540–544 均已删除，详情返回 404；应用进程仅用于验收，提交前停止并确认端口释放。
 - 2026-08-11 M12B（独立测试库、端口 8080）：两批临时条目验证首页五张最近封面展墙、收藏库深色沉浸陈列、卡片详情跳转及桌面/平板/手机布局；1440/1024/390px `scrollWidth - innerWidth = 0`，普通和减少动态效果均无控制台/页面错误。ID 620–634 均已删除，应用进程停止且端口释放。
+- 2026-08-11 M12C（独立测试库、端口 8080）：1440/1024/720/390/320px 复核首页、三种收藏视图、详情、新增表单和帮助页，全部无横向溢出；拦截远程封面返回无效图片后，首页、沉浸陈列和详情均隐藏失败图片并显示可访问占位。移动菜单和 dialog 焦点路径、表单步骤、无 JavaScript 基础模式、减少动态效果位移复位、首页展墙键盘焦点及移动端固定保存操作通过。ID 685–690 已删除并返回 404，进程停止且 8080 端口释放。
 - M0 曾验证 Spring Boot 成功启动、JPA/Hikari 连接 MySQL，`GET /` 返回 HTTP 200，Thymeleaf 显示中文测试首页。
 - M1 Repository 测试使用事务回滚；验证结束时 `collection_items` 记录数为 0，未残留测试行。
 - M2 使用打包 JAR 和真实 MySQL 验证 `GET /`、`GET /items`、`GET /items/new`、CSS、创建、详情、编辑、更新、删除以及删除后 404；最终列表不再包含验收条目。
@@ -93,9 +95,9 @@
 | 13 | Docker 配置和运行说明完整 | 配置已提供，运行待外部环境验证 | Dockerfile、docker-compose.yml、README；本机无 Docker |
 | 14 | 新电脑可按 README 配置和运行 | 通过 | README 流程在本机（开发库/测试库）完整执行；Docker 路径待验证 |
 | 15 | 数据库密码和密钥未进入 Git | 通过 | 敏感信息扫描与 `git diff` 检查 |
-| 16 | 所有项目文档与实际代码状态一致 | 通过 | 2026-08-10 M11 同步更新 CURRENT_STATUS/PROJECT_PLAN/LOG/TD/VERIFICATION/HANDOFF/PRODUCT_DESIGN/USER_GUIDE/README |
-| 17 | 本地分支与 `origin/main` 同步 | 通过 | 网络恢复后普通推送成功同步 `ff8bab5..3a70948`；同步确认文档提交随后正常推送，最终引用由 Git 核验 |
-| 18 | 最终工作区干净 | 通过 | 第一大部分代码与文档全部提交；同步确认提交推送后工作区再次核验 |
+| 16 | 所有项目文档与实际代码状态一致 | 通过 | 2026-08-11 M12C 同步更新 CURRENT_STATUS/PROJECT_PLAN/PRODUCT_DESIGN/DEVELOPMENT_LOG/VERIFICATION/HANDOFF |
+| 17 | 本地分支与 `origin/main` 同步 | 通过 | M12 收尾使用普通快进推送；最终以 `git rev-parse HEAD` 与 `git rev-parse origin/main` 相等复核 |
+| 18 | 最终工作区干净 | 通过 | M12 代码、测试和文档提交并推送后以 `git status --short --branch` 复核 |
 
 ## 更新规则
 

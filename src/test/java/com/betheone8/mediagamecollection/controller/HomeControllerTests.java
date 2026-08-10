@@ -16,6 +16,7 @@ import java.util.Map;
 
 import static org.hamcrest.Matchers.sameInstance;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.matchesPattern;
 import static org.mockito.Mockito.when;
 import static org.mockito.Mockito.mock;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -56,7 +57,11 @@ class HomeControllerTests {
                 .andExpect(model().attribute("maxYearly", 0L))
                 .andExpect(content().string(containsString("id=\"main-content\"")))
                 .andExpect(content().string(containsString("Private archive")))
-                .andExpect(content().string(containsString("aria-current=\"page\"")))
+                .andExpect(content().string(containsString("href=\"#main-content\"")))
+                .andExpect(content().string(matchesPattern("(?s).*aria-current=\"page\"[^>]*>首页</a>.*")))
+                .andExpect(content().string(containsString("aria-expanded=\"false\"")))
+                .andExpect(content().string(containsString("aria-controls=\"site-nav\"")))
+                .andExpect(content().string(containsString("id=\"site-nav\" aria-label=\"主导航\"")))
                 .andExpect(content().string(containsString("src=\"/js/app.js\"")));
     }
 
@@ -66,6 +71,7 @@ class HomeControllerTests {
         when(item.getId()).thenReturn(42L);
         when(item.getTitle()).thenReturn("A recent archive");
         when(item.getMediaType()).thenReturn(MediaType.BOOK);
+        when(item.getCoverUrl()).thenReturn("https://example.com/recent.jpg");
         DashboardStats stats = new DashboardStats(
                 1,
                 Map.of(MediaType.BOOK, 1L),
@@ -81,9 +87,14 @@ class HomeControllerTests {
 
         mockMvc.perform(get("/"))
                 .andExpect(status().isOk())
-                .andExpect(content().string(containsString("hero-archive")))
-                .andExpect(content().string(containsString("Recently archived")))
+                .andExpect(content().string(containsString("aria-label=\"最近加入的收藏展墙\"")))
                 .andExpect(content().string(containsString("A recent archive")))
+                .andExpect(content().string(containsString("aria-label=\"打开 A recent archive\"")))
+                .andExpect(content().string(containsString("src=\"https://example.com/recent.jpg\"")))
+                .andExpect(content().string(containsString("data-cover-image")))
+                .andExpect(content().string(containsString("data-cover-fallback")))
+                .andExpect(content().string(containsString("hidden=\"hidden\"")))
+                .andExpect(content().string(containsString("封面暂不可用")))
                 .andExpect(content().string(containsString("href=\"/items/42\"")));
     }
 }

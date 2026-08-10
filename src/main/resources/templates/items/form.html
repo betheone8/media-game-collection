@@ -5,6 +5,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title th:text="|${pageTitle}｜MediaShelf|">编辑收藏｜MediaShelf</title>
     <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+    <noscript>
+        <style>
+            #open-smart-fill { display: none !important; }
+            .type-detail-panel { display: block !important; }
+            @media (max-width: 720px) { .site-nav .nav-action { display: inline-flex !important; margin-left: 0; } }
+        </style>
+    </noscript>
 </head>
 <body>
 <div th:replace="~{fragments/header :: siteHeader('items')}"></div>
@@ -21,17 +28,19 @@
             <p>只需填写标题、类型和状态；其余信息可以以后慢慢补充。</p>
         </div>
         <div class="heading-actions" th:if="${formAction == '/items'}">
-            <button class="button button-primary" id="open-smart-fill" type="button">粘贴后自动填写</button>
+            <button class="button button-primary" id="open-smart-fill" type="button"
+                    aria-haspopup="dialog" aria-controls="smart-fill-dialog">粘贴后自动填写</button>
             <a class="button button-secondary" th:href="@{/metadata}">从外部资料预填</a>
         </div>
     </div>
 
-    <dialog class="smart-fill-dialog" id="smart-fill-dialog" th:if="${formAction == '/items'}">
+    <dialog class="smart-fill-dialog" id="smart-fill-dialog" aria-labelledby="smart-fill-title"
+            th:if="${formAction == '/items'}">
         <form th:action="@{/items/smart-fill}" method="post">
             <div class="dialog-heading">
                 <div>
                     <p class="eyebrow">Smart fill</p>
-                    <h2>粘贴信息，一次填好</h2>
+                    <h2 id="smart-fill-title">粘贴信息，一次填好</h2>
                 </div>
                 <button class="dialog-close" id="close-smart-fill" type="button" aria-label="关闭自动填写对话框">×</button>
             </div>
@@ -53,6 +62,21 @@
         </form>
     </dialog>
 
+    <noscript th:if="${formAction == '/items'}">
+        <section class="noscript-smart-fill" aria-labelledby="noscript-smart-fill-title">
+            <p class="eyebrow">Smart fill · 基础模式</p>
+            <h2 id="noscript-smart-fill-title">粘贴信息后自动匹配</h2>
+            <p>浏览器脚本已关闭，仍可在这里粘贴“字段名：内容”并回填；匹配结果不会自动保存。</p>
+            <form th:action="@{/items/smart-fill}" method="post">
+                <label for="smartTextFallback">待匹配文本</label>
+                <textarea id="smartTextFallback" name="smartText" rows="10" maxlength="30000" required
+                          placeholder="标题：三体&#10;类型：书籍&#10;作者：刘慈欣&#10;状态：已完成"
+                          th:text="${smartFillText}"></textarea>
+                <button class="button button-primary" type="submit">自动匹配并回填</button>
+            </form>
+        </section>
+    </noscript>
+
     <div class="flash-message" role="status" th:if="${metadataPrefilledSource}">
         已预填 <span th:text="${metadataPrefilledSource}">外部</span> 资料，请核对后再保存；外部数据不会自动写入数据库。
     </div>
@@ -63,7 +87,8 @@
                 <strong th:text="|已匹配 ${smartFillResult.matchedFieldCount()} 项信息|">已匹配信息</strong>
                 <p>内容已回填到下方表单。请检查带颜色的分类面板，确认无误后再保存。</p>
             </div>
-            <button class="button button-secondary button-small" id="reopen-smart-fill" type="button">修改原文并重试</button>
+            <button class="button button-secondary button-small" id="reopen-smart-fill" type="button"
+                    aria-haspopup="dialog" aria-controls="smart-fill-dialog">修改原文并重试</button>
         </div>
         <div class="matched-fields" th:if="${!#lists.isEmpty(smartFillResult.matchedFields())}">
             <span th:each="field : ${smartFillResult.matchedFields()}" th:text="${field}">标题</span>
@@ -88,7 +113,7 @@
         </div>
 
         <ol class="form-steps" aria-label="填写步骤">
-            <li class="is-current"><span>1</span><div><strong>先填必填项</strong><small>标题、类型、状态</small></div></li>
+            <li class="is-current" aria-current="step"><span>1</span><div><strong>先填必填项</strong><small>标题、类型、状态</small></div></li>
             <li><span>2</span><div><strong>按需补充</strong><small>评分、进度与专属信息</small></div></li>
             <li><span>3</span><div><strong>检查后保存</strong><small>以后仍可编辑</small></div></li>
         </ol>
@@ -341,7 +366,7 @@
             <p class="field-hint" th:if="${#lists.isEmpty(allTags)}">还没有标签，<a th:href="@{/tags/new}">先去创建标签</a>。</p>
         </section>
 
-        <div class="form-actions">
+        <div class="form-actions" role="group" aria-label="表单操作">
             <button class="button button-primary" type="submit">保存条目</button>
             <a class="button button-secondary" th:href="@{/items}">取消并返回</a>
         </div>

@@ -59,6 +59,10 @@ class MetadataControllerTests {
                 .andExpect(view().name("metadata/books"))
                 .andExpect(content().string(containsString("A Wizard of Earthsea")))
                 .andExpect(content().string(containsString("Ursula K. Le Guin")))
+                .andExpect(content().string(containsString("data-cover-image")))
+                .andExpect(content().string(containsString("data-cover-fallback")))
+                .andExpect(content().string(containsString("hidden=\"hidden\"")))
+                .andExpect(content().string(containsString("A Wizard of Earthsea 封面暂不可用")))
                 .andExpect(content().string(containsString("metadataTitle=A%20Wizard%20of%20Earthsea")));
     }
 
@@ -91,6 +95,10 @@ class MetadataControllerTests {
                 .andExpect(status().isOk())
                 .andExpect(view().name("metadata/series"))
                 .andExpect(content().string(containsString("Drama、Science-Fiction")))
+                .andExpect(content().string(containsString("data-cover-image")))
+                .andExpect(content().string(containsString("data-cover-fallback")))
+                .andExpect(content().string(containsString("hidden=\"hidden\"")))
+                .andExpect(content().string(containsString("Dark 封面暂不可用")))
                 .andExpect(content().string(containsString("metadataSeriesTitle=Dark")))
                 .andExpect(content().string(containsString("metadataSeriesDurationMinutes=52")));
     }

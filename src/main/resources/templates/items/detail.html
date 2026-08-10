@@ -22,12 +22,14 @@
     </nav>
 
     <article class="detail-layout">
-        <div class="detail-cover" th:style="|view-transition-name: item-cover-${item.id};|">
+        <div class="detail-cover" data-cover th:style="|view-transition-name: item-cover-${item.id};|">
             <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
-                 th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" decoding="async">
-            <div class="cover-placeholder cover-placeholder-large"
-                 th:unless="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}">
-                <span th:text="${item.mediaType.displayName}">书籍</span>
+                 data-cover-image th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" decoding="async">
+            <div class="cover-placeholder cover-placeholder-large" data-cover-fallback role="img"
+                 th:hidden="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                 th:attr="aria-label=|${item.title} 的${item.mediaType.displayName}封面暂不可用|">
+                <span class="cover-placeholder-label" th:text="${item.mediaType.displayName}">书籍</span>
+                <small th:text="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)} ? '封面暂不可用' : '暂无封面'">暂无封面</small>
             </div>
             <span class="detail-cover-glint" aria-hidden="true"></span>
         </div>
