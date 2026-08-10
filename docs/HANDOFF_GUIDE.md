@@ -85,7 +85,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
 - M9 功能提交：`feat: add backup import export and docker setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
-- M9 推送历史：2026-08-09 第 7 次有限重试后，`ba09940..33dbfb0` 已正常快进推送；其后又有 M9 推送确认与使用说明文档提交，当前同步基线以本节首条 `ff8bab5` 和实际 Git 核验为准。
+- M9 推送历史：2026-08-09 第 7 次有限重试后，`ba09940..33dbfb0` 已正常快进推送；其后又有 M9 推送确认与使用说明文档提交。该段历史 SHA 以 `git log` 为准，当前同步状态以本节 M12 摘要和实际 Git 核验为准。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
 - 第一大部分已完成并同步。2026-08-11 用户授权第二大部分按小阶段连续开发和本地稳定提交，并要求提升动画、动效与高级感；M12 完成后又明确授权检查并上传全部代码和文档，然后暂停。
 

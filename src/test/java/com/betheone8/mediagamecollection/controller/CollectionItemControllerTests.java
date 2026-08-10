@@ -192,6 +192,7 @@ class CollectionItemControllerTests {
                 .andExpect(content().string(containsString("aria-haspopup=\"dialog\"")))
                 .andExpect(content().string(containsString("aria-controls=\"smart-fill-dialog\"")))
                 .andExpect(content().string(containsString("aria-labelledby=\"smart-fill-title\"")))
+                .andExpect(content().string(containsString("#open-smart-fill, #reopen-smart-fill")))
                 .andExpect(content().string(containsString("id=\"smartTextFallback\"")))
                 .andExpect(content().string(containsString("Smart fill · 基础模式")))
                 .andExpect(content().string(containsString("role=\"group\" aria-label=\"表单操作\"")))
