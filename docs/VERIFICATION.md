@@ -5,13 +5,14 @@
 ## 最近一次完整自动验证
 
 - 日期：2026-08-10
-- 对应阶段：第一大部分收尾与 M10 外部资料增强完成
+- 对应阶段：第二大部分 M11 智能录入与站内引导
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
-- 定向执行 Open Library、TVmaze、元数据 Controller 与表单预填测试：37 个测试，0 失败、0 错误
-- 第一次不带本机进程级 URL 覆盖执行 `.\mvnw.cmd clean test`：因 KI-005 的 `Public Key Retrieval is not allowed` 失败；失败原因和安全边界已记录，未跳过数据库测试
-- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL（指向独立测试库 `media_game_collection_test`）重新执行 `.\mvnw.cmd clean test`：通过，104 个测试，0 失败、0 错误；Flyway 校验与迁移正常
-- 使用相同的进程级临时 URL 覆盖执行 `.\mvnw.cmd package`：通过，104 个测试全部通过并成功生成可执行 JAR
-- 仓库中的 `application.properties` 仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL 和真实密码均未写入文件
+- 定向执行 `SmartFillServiceTests`、`CollectionItemControllerTests` 与 `HelpControllerTests`：34 个测试，0 失败、0 错误
+- 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL（只指向 `127.0.0.1` 独立测试库）执行 `.\mvnw.cmd clean test`：通过，111 个测试，0 失败、0 错误；Flyway V1–V3 校验正常
+- 使用相同的进程级临时 URL 执行 `.\mvnw.cmd package`：通过，111 个测试全部通过并生成可执行 JAR
+- 打包应用端口 18085 HTTP 验收：帮助页、新增页、中文粘贴解析、书籍类型推断、标题回填与匹配摘要全部通过；自动回填前后测试库条目数均为 0
+- Edge 无头浏览器复核 1440px 帮助页和 500px 新增页；修正帮助标题孤行和窄屏导航截断后复核通过；应用进程停止且 18085 端口释放
+- 仓库中的 `application.properties` 仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL、真实密码和截图/日志均未进入受跟踪文件
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
 ## 分层覆盖矩阵
@@ -33,12 +34,14 @@
 | V-010 | JSON/CSV 往返和 Docker | `BackupServiceTests` 集成往返、`DataControllerTests`、真实 HTTP 导出→删除→导入恢复；Docker 配置已提供但本机无 Docker 未实测 | 通过（Docker 运行待外部环境验证） |
 | V-014 | 导入/体验记录收尾回归 | `BackupServiceTests.duplicateImportWithUnknownTagDoesNotCreateOrphanTag`、Service/Web 超长体验记录测试及真实 HTTP | 通过 |
 | V-015 | M10 外部资料查询与人工确认预填 | `OpenLibraryMetadataServiceTests`、`TvMazeMetadataServiceTests`、`MetadataControllerTests`、书籍/剧集表单预填 Web 测试；真实 TVmaze 候选与 Open Library 降级 HTTP | 通过（Open Library 当前网络限制按 KI-008 保留） |
+| V-016 | M11 粘贴自动填写、分类与站内引导 | `SmartFillServiceTests`（5 个）、`CollectionItemControllerTests` 自动回填/不保存断言、`HelpControllerTests`；真实 HTTP 条目数前后不变及桌面/窄屏截图复核 | 通过 |
 
 ## 运行与数据库验证
 
 - Windows 一键启动：根目录 `start.cmd` 调用 `scripts/start-mediashelf.ps1`；使用独立端口 18082 的无浏览器验证模式成功启动，`/`、`/items`、`/tags`、`/data` 均返回 HTTP 200；验证结束后启动器、Maven 与 Java 进程树均已停止，端口无残留监听。缺少 `MYSQL_PASSWORD` 时明确失败并返回退出码 1。
 - 2026-08-10 第一版收尾：独立测试库、端口 18083 创建临时书籍后，按 `bookAuthor` 关键词搜索命中，紧凑列表渲染并保留 `view=list`；86 个汉字体验记录显示 255 字节友好提示。临时条目 ID 289 已删除，详情 404，端口已释放。
 - 2026-08-10 M10 收尾（独立测试库、端口 18084）：`GET /metadata` HTTP 200 并显示书籍/剧集两类入口；`GET /metadata/series?query=Dark` HTTP 200，打包应用从 TVmaze 取得真实候选并生成预填链接；剧集新增表单正确预填标题、`SERIES/WISHLIST`、首播日期、时长和封面。`GET /metadata/books?query=Earthsea` 在约 5.0 秒进入 KI-008 友好降级，HTTP 200；成功响应映射由 Mock HTTP 测试覆盖。验收未提交表单或写入收藏，应用已停止，18084 无监听。
+- 2026-08-10 M11（独立测试库、端口 18085）：`GET /help` 和 `GET /items/new` HTTP 200；`POST /items/smart-fill` 用中文书籍文本返回 200，显示匹配摘要并预填标题、`BOOK` 类型、评分等字段；导出备份在操作前后均为 0 条，证明自动回填没有持久化；桌面/窄屏页面截图复核通过，应用已停止且端口释放。首次截图脚本因把数值 0 当布尔 false、以及无头浏览器子进程时序产生两次脚本误报，严格布尔断言和延迟截图后重跑通过，应用功能检查始终为真。
 - M0 曾验证 Spring Boot 成功启动、JPA/Hikari 连接 MySQL，`GET /` 返回 HTTP 200，Thymeleaf 显示中文测试首页。
 - M1 Repository 测试使用事务回滚；验证结束时 `collection_items` 记录数为 0，未残留测试行。
 - M2 使用打包 JAR 和真实 MySQL 验证 `GET /`、`GET /items`、`GET /items/new`、CSS、创建、详情、编辑、更新、删除以及删除后 404；最终列表不再包含验收条目。
@@ -81,11 +84,11 @@
 | 9 | JSON 和 CSV 导入导出实际往返 | 通过 | M9 `BackupServiceTests` 与真实 HTTP 往返验收 |
 | 10 | Flyway 可在空数据库建立完整结构 | 通过 | M8 空测试库从零迁移 V1–V3（V-009） |
 | 11 | 已有数据库不静默删除数据 | 通过 | M8 已有库基线 + 幂等迁移，行数前后一致（V-009） |
-| 12 | 自动测试和 Maven 构建全部通过 | 通过 | `.\mvnw.cmd clean test` 104 个测试、`.\mvnw.cmd package` |
+| 12 | 自动测试和 Maven 构建全部通过 | 通过 | `.\mvnw.cmd clean test` 111 个测试、`.\mvnw.cmd package` |
 | 13 | Docker 配置和运行说明完整 | 配置已提供，运行待外部环境验证 | Dockerfile、docker-compose.yml、README；本机无 Docker |
 | 14 | 新电脑可按 README 配置和运行 | 通过 | README 流程在本机（开发库/测试库）完整执行；Docker 路径待验证 |
 | 15 | 数据库密码和密钥未进入 Git | 通过 | 敏感信息扫描与 `git diff` 检查 |
-| 16 | 所有项目文档与实际代码状态一致 | 通过 | 2026-08-10 同步更新 CURRENT_STATUS/PROJECT_PLAN/LOG/KNOWN/TD/VERIFICATION/HANDOFF/USER_GUIDE |
+| 16 | 所有项目文档与实际代码状态一致 | 通过 | 2026-08-10 M11 同步更新 CURRENT_STATUS/PROJECT_PLAN/LOG/TD/VERIFICATION/HANDOFF/PRODUCT_DESIGN/USER_GUIDE/README |
 | 17 | 本地分支与 `origin/main` 同步 | 通过 | 网络恢复后普通推送成功同步 `ff8bab5..3a70948`；同步确认文档提交随后正常推送，最终引用由 Git 核验 |
 | 18 | 最终工作区干净 | 通过 | 第一大部分代码与文档全部提交；同步确认提交推送后工作区再次核验 |
 

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>使用帮助｜MediaShelf</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body>
+<div th:replace="~{fragments/header :: siteHeader('help')}"></div>
+
+<main class="shell page-main help-page">
+    <div class="page-heading help-heading">
+        <p class="eyebrow">Quick guide</p>
+        <h1>不用先读说明书，<span class="keep-together">三步就能开始</span></h1>
+        <p>MediaShelf 的核心只有“添加、找到、更新”三件事。每个页面都保留了下一步提示，这里只在你需要时补充细节。</p>
+    </div>
+
+    <section class="help-start" aria-labelledby="quick-start-title">
+        <h2 id="quick-start-title">第一次使用</h2>
+        <ol class="help-steps">
+            <li><span>1</span><div><h3>添加一部作品</h3><p>标题、媒体类型和收藏状态是仅有的必填项。</p><a th:href="@{/items/new}">去添加条目 →</a></div></li>
+            <li><span>2</span><div><h3>在收藏库找到它</h3><p>按标题、作者、导演、开发商搜索，或按类型、状态、标签筛选。</p><a th:href="@{/items}">打开收藏库 →</a></div></li>
+            <li><span>3</span><div><h3>随使用逐步补充</h3><p>进度、评分、感想和体验记录都可以以后再写，不需要一次填完。</p></div></li>
+        </ol>
+    </section>
+
+    <section class="help-section" id="smart-fill" aria-labelledby="smart-fill-help-title">
+        <div class="help-section-heading">
+            <div><p class="eyebrow">一键填写</p><h2 id="smart-fill-help-title">把整理好的文字直接变成表单</h2></div>
+            <a class="button button-primary" th:href="@{/items/new}">打开自动填写</a>
+        </div>
+        <p>在新增页点击“粘贴后自动填写”，每行写成“字段名：内容”。中文冒号、英文冒号和等号都可以；简介、感想、主演后面的连续文本会自动归入同一字段。</p>
+        <div class="format-example-grid">
+            <div>
+                <h3>可直接复制的书籍示例</h3>
+                <pre>标题：三体
+类型：书籍
+作者：刘慈欣
+出版社：重庆出版社
+ISBN：9787536692930
+状态：已完成
+评分：9.2
+总页数：302
+当前页数：302
+标签：科幻、中文</pre>
+            </div>
+            <div>
+                <h3>也能自动判断分类</h3>
+                <ul class="plain-check-list">
+                    <li>作者、ISBN、页数 → 书籍</li>
+                    <li>总集数、当前集数、首播日期 → 剧集</li>
+                    <li>开发商、游玩时长、游戏进度 → 游戏</li>
+                    <li>上映日期 → 电影</li>
+                </ul>
+                <p class="help-note">当线索冲突或电影 / 剧集无法区分时，系统会请你手动选择，不会猜测并保存。</p>
+            </div>
+        </div>
+        <details class="help-details">
+            <summary>查看支持的字段名</summary>
+            <p><strong>公共信息：</strong>标题、原始标题、类型、状态、封面 URL、简介、评分、平台、开始日期、完成日期、感想、标签。</p>
+            <p><strong>书籍：</strong>作者、出版社、ISBN、出版日期、总页数、当前阅读页数。</p>
+            <p><strong>影视：</strong>导演、主演、上映日期 / 首播日期、片长、总集数、当前观看集数。</p>
+            <p><strong>游戏：</strong>开发商、发行商、发售日期、游玩时长、游戏进度、是否通关、是否全成就。</p>
+            <p>日期建议使用 <code>2026-08-10</code>；评分为 0～10；进度为 0～100。标签只会勾选已经创建的标签。</p>
+        </details>
+    </section>
+
+    <section class="help-section" aria-labelledby="where-title">
+        <p class="eyebrow">页面地图</p>
+        <h2 id="where-title">需要做什么，就去哪里</h2>
+        <div class="help-map">
+            <a th:href="@{/}"><strong>首页</strong><span>看总量、最近活动和年度趋势</span></a>
+            <a th:href="@{/items}"><strong>收藏库</strong><span>搜索、筛选、排序、查看和编辑</span></a>
+            <a th:href="@{/tags}"><strong>标签</strong><span>建立自己的分类词汇</span></a>
+            <a th:href="@{/data}"><strong>数据</strong><span>导出备份和恢复收藏</span></a>
+        </div>
+    </section>
+
+    <section class="help-section help-faq" aria-labelledby="faq-title">
+        <p class="eyebrow">常见疑问</p>
+        <h2 id="faq-title">遇到问题时</h2>
+        <details><summary>自动填写会直接保存吗？</summary><p>不会。它只把识别结果放进新增表单，必须由你检查并点击“保存条目”后才会写入数据库。</p></details>
+        <details><summary>为什么有些字段没有被识别？</summary><p>先确认每一段以支持的字段名和冒号开头。结果区域会列出未识别行和格式提示，你也可以修改原文后再次匹配。</p></details>
+        <details><summary>新增时必须把所有内容填完吗？</summary><p>不需要。标题、类型和状态之外都可留空，详情页随时可以进入编辑。</p></details>
+        <details><summary>怎样避免数据丢失？</summary><p>到“数据”页定期导出 JSON 完整备份。导入不会静默覆盖同类型、同标题的已有条目。</p></details>
+    </section>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 清楚记录，轻松使用</div></footer>
+</body>
+</html>

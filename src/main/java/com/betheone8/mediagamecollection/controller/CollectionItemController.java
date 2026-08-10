@@ -4,6 +4,8 @@ import com.betheone8.mediagamecollection.domain.CollectionItem;
 import com.betheone8.mediagamecollection.domain.CollectionStatus;
 import com.betheone8.mediagamecollection.domain.MediaType;
 import com.betheone8.mediagamecollection.service.CollectionItemService;
+import com.betheone8.mediagamecollection.service.SmartFillResult;
+import com.betheone8.mediagamecollection.service.SmartFillService;
 import com.betheone8.mediagamecollection.service.TagService;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import jakarta.validation.Valid;
@@ -30,10 +32,16 @@ public class CollectionItemController {
 
     private final CollectionItemService service;
     private final TagService tagService;
+    private final SmartFillService smartFillService;
 
-    public CollectionItemController(CollectionItemService service, TagService tagService) {
+    public CollectionItemController(
+            CollectionItemService service,
+            TagService tagService,
+            SmartFillService smartFillService
+    ) {
         this.service = service;
         this.tagService = tagService;
+        this.smartFillService = smartFillService;
     }
 
     @GetMapping
@@ -97,6 +105,15 @@ public class CollectionItemController {
             model.addAttribute("metadataPrefilledSource", "Open Library");
         }
         prepareForm(model, form, "新增收藏", "/items");
+        return "items/form";
+    }
+
+    @PostMapping("/smart-fill")
+    public String smartFill(@RequestParam("smartText") String smartText, Model model) {
+        SmartFillResult result = smartFillService.parse(smartText, tagService.findAll());
+        model.addAttribute("smartFillResult", result);
+        model.addAttribute("smartFillText", limit(smartText, 30_000));
+        prepareForm(model, result.form(), "新增收藏", "/items");
         return "items/form";
     }
 

@@ -1,6 +1,6 @@
 # MediaShelf · 个人媒体收藏库
 
-MediaShelf 是面向个人长期使用的书籍、电影、剧集与游戏统一收藏库。第一版为服务端渲染的单体 Web 应用，支持条目管理、类型专属详情、标签、进度、体验记录、创作者搜索、卡片/紧凑列表、首页统计、JSON/CSV 备份与 Docker 本地运行；M10 另提供 Open Library 书籍和 TVmaze 剧集资料预填。
+MediaShelf 是面向个人长期使用的书籍、电影、剧集与游戏统一收藏库。第一版为服务端渲染的单体 Web 应用，支持条目管理、类型专属详情、标签、进度、体验记录、创作者搜索、卡片/紧凑列表、首页统计、JSON/CSV 备份与 Docker 本地运行；M10 提供 Open Library 书籍和 TVmaze 剧集资料预填，第二部分 M11 增加离线粘贴自动填写与站内渐进式帮助。
 
 ## 技术栈
 
@@ -113,11 +113,13 @@ $env:MYSQL_PASSWORD='你的数据库密码'
 - `GET /`：首页与收藏概览统计。
 - `GET /items`：收藏库（支持创作者关键词、类型/状态/标签、排序、分页及 `view=grid|list`）。
 - `GET /items/new`、`POST /items`、`GET /items/{id}`、`GET /items/{id}/edit`、`POST /items/{id}`、`POST /items/{id}/delete`：条目管理。
+- `POST /items/smart-fill`：M11 离线解析“字段名：内容”文本并回填新增表单；不直接保存条目。
 - `POST /items/{id}/logs`、`POST /items/{id}/logs/{logId}/delete`：体验记录。
 - `GET /tags` 及 `/tags/new`、`/tags/{id}/edit`、`/tags/{id}/delete`：标签管理。
 - `GET /data`：数据管理（JSON/CSV 导出、备份导入）；`GET /data/export/json`、`GET /data/export/csv` 下载备份；`POST /data/import` 上传导入。
 - `GET /metadata`：M10 外部资料入口。
 - `GET /metadata/books`：Open Library 书籍资料搜索；`GET /metadata/series`：TVmaze 剧集资料搜索。候选结果只预填新增表单，需用户确认后保存。
+- `GET /help`：面向站内操作的三步引导、自动填写格式、页面地图和常见问题。
 
 ## 项目结构
 
@@ -140,7 +142,7 @@ docker-compose.yml    # MySQL + 应用本地编排
 .env.example          # 环境变量示例（真实 .env 不提交）
 ```
 
-完整功能与备份说明见 `docs/USER_GUIDE.md`。
+完整功能与备份说明见 `docs/USER_GUIDE.md`；日常操作优先使用站内“帮助”和页面内提示，无需先通读外部说明书。
 
 ## 安全说明
 

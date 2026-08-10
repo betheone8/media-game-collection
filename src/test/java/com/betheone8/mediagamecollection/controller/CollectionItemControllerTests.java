@@ -8,6 +8,8 @@ import com.betheone8.mediagamecollection.domain.MediaType;
 import com.betheone8.mediagamecollection.domain.Tag;
 import com.betheone8.mediagamecollection.service.CollectionItemNotFoundException;
 import com.betheone8.mediagamecollection.service.CollectionItemService;
+import com.betheone8.mediagamecollection.service.SmartFillResult;
+import com.betheone8.mediagamecollection.service.SmartFillService;
 import com.betheone8.mediagamecollection.service.TagService;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import org.junit.jupiter.api.Test;
@@ -29,6 +31,7 @@ import static org.hamcrest.Matchers.hasProperty;
 import static org.hamcrest.Matchers.sameInstance;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -57,6 +60,9 @@ class CollectionItemControllerTests {
 
     @MockitoBean
     private TagService tagService;
+
+    @MockitoBean
+    private SmartFillService smartFillService;
 
     @BeforeEach
     void setUpTags() {
@@ -151,7 +157,38 @@ class CollectionItemControllerTests {
         mockMvc.perform(get("/items/new"))
                 .andExpect(status().isOk())
                 .andExpect(view().name("items/form"))
-                .andExpect(model().attributeExists("itemForm"));
+                .andExpect(model().attributeExists("itemForm"))
+                .andExpect(content().string(containsString("粘贴后自动填写")))
+                .andExpect(content().string(containsString("只需填写标题、类型和状态")));
+    }
+
+    @Test
+    void smartFillPrefillsFormAndShowsReviewResultWithoutSaving() throws Exception {
+        CollectionItemForm form = new CollectionItemForm();
+        form.setTitle("三体");
+        form.setMediaType(MediaType.BOOK);
+        form.setCollectionStatus(CollectionStatus.COMPLETED);
+        form.setBookAuthor("刘慈欣");
+        SmartFillResult result = new SmartFillResult(
+                form,
+                List.of("标题", "作者", "媒体类型（自动推断）", "收藏状态"),
+                List.of("以下标签尚未创建，未自动勾选：科幻。"),
+                List.of("未知字段：内容")
+        );
+        when(smartFillService.parse(eq("标题：三体\n作者：刘慈欣"), anyList())).thenReturn(result);
+
+        mockMvc.perform(post("/items/smart-fill")
+                        .param("smartText", "标题：三体\n作者：刘慈欣"))
+                .andExpect(status().isOk())
+                .andExpect(view().name("items/form"))
+                .andExpect(model().attribute("smartFillResult", sameInstance(result)))
+                .andExpect(model().attribute("itemForm", sameInstance(form)))
+                .andExpect(content().string(containsString("已匹配 4 项信息")))
+                .andExpect(content().string(containsString("以下标签尚未创建")))
+                .andExpect(content().string(containsString("未知字段：内容")))
+                .andExpect(content().string(containsString("value=\"三体\"")));
+
+        verify(service, never()).create(any(CollectionItemForm.class));
     }
 
     @Test

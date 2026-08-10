@@ -76,17 +76,18 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.1 Git 与阶段状态
 
 - 当前分支：`main`。
-- 第一大部分功能提交已创建：`85a0a44 feat: complete first release and M10 metadata enhancements`；其后的推送状态记录提交 SHA 以 `git log` 为准。
-- 网络恢复后，`ff8bab5..3a70948` 已通过普通快进推送同步到 `origin/main`；本次同步确认文档提交也应随后推送，最终 SHA 以 Git 实际核验为准。
+- 第一大部分功能提交：`85a0a44 feat: complete first release and M10 metadata enhancements`；同步确认提交：`8a7fc13 docs: confirm first part synchronization`。
+- M11 开始前 `HEAD` 与 `origin/main` 均为 `8a7fc13`；第二大部分 M11 已在当前工作区实现并验证，但尚未暂存、提交或推送。
+- M11 当前范围：离线粘贴自动填写、可靠线索分类、人工确认回填、站内帮助与表单可读性；无数据库迁移、依赖、外部 AI/API 或密钥。
 - M9 提交创建前，本地和 `origin/main` 均为 `ba09940e65c19f6cf35576ca99c8978e1454af68`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
-- M0 至 M9 的阶段提交已完成；第一版四项完成性缺口和完整 M10 已在当前未提交工作区实现并验证。远程尚未包含这些修改。
+- M0 至 M10 和第一大部分完成性修复均已提交并同步；远程尚未包含的是当前 M11 工作区修改。
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
 - M9 功能提交：`feat: add backup import export and docker setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
 - M9 推送历史：2026-08-09 第 7 次有限重试后，`ba09940..33dbfb0` 已正常快进推送；其后又有 M9 推送确认与使用说明文档提交，当前同步基线以本节首条 `ff8bab5` 和实际 Git 核验为准。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
-- 当前提交包含 Windows 一键启动、第一版收尾修复、M10 Open Library 书籍与 TVmaze 剧集资料查询及全部交接文档。2026-08-10 用户授权同步后，网络恢复窗口内的普通推送成功。第一大部分已完成并同步，第二大部分尚未定义。
+- 第一大部分已完成并同步。2026-08-10 用户明确启动第二大部分并提出两个目标；M11 已完成本地验证，Git 提交/推送仍需用户另行授权。
 
 本文件所在提交会晚于上述同步基线。恢复时必须以 `git log` 和 `origin/main` 的实际结果确认最新交接文档提交，不要只依赖这里的 SHA。
 
@@ -117,6 +118,8 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 卡片/紧凑列表双视图，筛选与分页保留视图参数。
 - 重复导入在创建标签前判重；体验记录超长输入有实体防御和友好页面提示。
 - M10 统一资料入口、Open Library 书籍与 TVmaze 剧集资料查询及新增表单预填；无需项目保存 API Key，外部失败不影响本地收藏。
+- M11 “字段名：内容”离线自动填写：公共/专属字段、日期/单位数值/布尔、多行内容、已有标签和可靠类型推断；冲突/错误/未识别内容可见，自动回填不保存。
+- 站内 `/help`、导航帮助入口、新增页三步引导、必填/可选标识、可复制示例和响应式可读性优化。
 
 ### 4.3 当前代码入口
 
@@ -147,13 +150,16 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 发布文件：`Dockerfile`、`docker-compose.yml`、`.env.example`
 - Windows 一键启动：根目录 `start.cmd`，实际逻辑位于 `scripts/start-mediashelf.ps1`
 - M10 元数据：`metadata/OpenLibraryMetadataService.java`、`metadata/TvMazeMetadataService.java`、`metadata/BookMetadataSuggestion.java`、`metadata/ScreenMetadataSuggestion.java`、`controller/MetadataController.java`、`templates/metadata/*.html`
-- 测试：应用上下文、Repository、Service、BackupService、Controller、两类元数据客户端、DataController、HomeController、TagController、TagService 和表单校验（104 个测试）。
+- M11 自动填写：`service/SmartFillService.java`、`service/SmartFillResult.java`、`controller/CollectionItemController.java` 的 `/items/smart-fill`、`templates/items/form.html`。
+- M11 帮助：`controller/HelpController.java`、`templates/help/index.html`、`templates/fragments/header.html` 与 `static/css/app.css`。
+- 测试：应用上下文、Repository、Service、SmartFillService、BackupService、Controller、HelpController、两类元数据客户端、DataController、HomeController、TagController、TagService 和表单校验（111 个测试）。
 
 ### 4.4 当前 Web 路由
 
 - `GET /`：首页（M7 起由 `StatsService` 提供仪表盘聚合统计）。
 - `GET /items`：收藏列表。
 - `GET /items/new`：新增表单。
+- `POST /items/smart-fill`：解析粘贴文本并回填新增表单，不保存。
 - `POST /items`：创建条目。
 - `GET /items/{id}`：条目详情。
 - `GET /items/{id}/edit`：编辑表单。
@@ -165,6 +171,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - `GET /items` 支持 `keyword`、`mediaType`、`collectionStatus`、`sort`、`page`、`view=grid|list` 查询参数；关键词覆盖标题及类型专属创作者字段。
 - `GET /items` 另支持 M6 起的 `tagId` 查询参数。
 - `GET /metadata`：M10 外部资料入口；`GET /metadata/books` 为 Open Library 书籍搜索；`GET /metadata/series` 为 TVmaze 剧集搜索。结果链接只预填 `GET /items/new`，不自动保存。
+- `GET /help`：M11 站内三步引导、自动填写格式、页面地图和常见问题。
 
 ### 4.5 数据库与配置
 
@@ -172,7 +179,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 表由 Flyway V1–V3 管理：`collection_items`、`book_details`、`screen_details`、`game_details`、`tags`、`collection_item_tags`、`experience_logs`。
 - 公共配置：`spring.jpa.hibernate.ddl-auto=validate`、`spring.flyway.locations=classpath:db/migration`、`spring.flyway.baseline-on-migrate=true`。
 - 开发库已写入 `flyway_schema_history`（基线 V1 + V2/V3）；后续结构变化必须新增 V4+ 迁移脚本。
-- M9、第一版收尾和当前 M10 单元均未修改数据库结构，未新增迁移脚本。
+- M9、第一版收尾、M10 和 M11 均未修改数据库结构，未新增迁移脚本。
 - 不得改为 `drop` 或 `create-drop`，不得改回 `update`，不得清空或重建用户现有数据库。
 - 当前 Windows 本机在 2026-08-09 直接使用默认 JDBC URL 时出现 `Public Key Retrieval is not allowed`；这属于 KI-005 记录的本机 MySQL 认证环境差异，不是已永久解决的公共配置问题。
 - `experience_logs.content` 为 TINYTEXT，与实体和现有库一致；如需长文本必须走 V4+ 迁移（KI-006）。
@@ -180,7 +187,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.6 最近验证基线
 
 - 一键启动入口已使用独立端口 18082 实际启动；`/`、`/items`、`/tags`、`/data` 返回 HTTP 200，验证进程树随后完整停止，无残留监听。
-- 2026-08-10 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd clean test` 的 104 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
+- 2026-08-10 M11 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd clean test` 的 111 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
 
 ```powershell
 $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
@@ -202,18 +209,19 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 - 数据库结构已由 Flyway 收敛；`ddl-auto=validate` 不再输出 Hibernate 自动 `ALTER TABLE`。
 - 端口 18083、独立测试库运行验收通过：创作者搜索命中、紧凑列表参数保留、超长体验记录友好提示；临时 ID 289 已删除，端口已释放。
 - M10 端口 18084 运行验收：`/metadata` HTTP 200；TVmaze `Dark` 真实候选与剧集预填通过；Open Library 当前 Java 网络路径约 5.0 秒友好降级，成功映射由 Mock HTTP 覆盖。没有写入收藏，进程与端口已清理。
+- M11 端口 18085 运行验收：`/help`、`/items/new` 和 `POST /items/smart-fill` HTTP 200；中文书籍文本正确回填标题并推断 `BOOK`，操作前后 JSON 备份均为 0 条。Edge 复核 1440px 帮助页与 500px 新增页，标题和导航修正后通过；进程与端口已清理。
 
 验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
 
-## 5. 下一开发单元：第二大部分立项前核验
+## 5. 下一开发单元：M11 交付确认与 M12 定义
 
-第一大部分 M0–M10 已在本地完成，不再自动扩展。新对话只执行以下边界：
+第一大部分 M0–M10 已同步；第二大部分 M11 已在本地完成但未提交。恢复时只执行以下边界：
 
-- 先核验当前未提交的一键启动、第一版收尾、M10 与文档修改；如果仍未提交，必须先向用户确认 Git 提交/推送授权，不得重置或绕过这批修改。
-- 用户在浏览器验收资料入口、TVmaze 剧集结果、Open Library 降级以及主要第一版流程。
-- 完成 Git 收尾后，由用户重新定义第二大部分的产品目标、优先级和验收条件，再在 `PROJECT_PLAN.md` 建立 M11+ 或新的阶段命名；不得根据旧聊天自行猜测。
-- KI-008、长体验记录、Docker/CI 外部验证可作为候选，但都不是默认下一任务。
-- 电影、游戏和外部 AI 接入因需要凭据已 `DEFERRED`；没有用户明确授权和安全密钥方案时不得实现。
+- 先核验 `HEAD`/`origin/main` 仍为 M11 开始前基线，以及当前工作区是否完整保留 SmartFill、帮助页、样式、测试和文档；不得重置或覆盖。
+- 用户在实际浏览器体验“粘贴后自动填写”和“帮助”，可用自己的文本重点检查字段别名、类型推断、提示语和阅读密度。
+- 只有用户明确授权时才暂存、提交和普通推送 M11；提交前重跑 111 个测试/打包、检查完整差异和敏感信息。
+- M12 的产品目标与优先级由用户定义，不根据 M10/M11 自行扩展。KI-008、长体验记录、Docker/CI 可作为候选，但不是默认任务。
+- 电影、游戏和外部 AI 接入因需要凭据仍为 `DEFERRED`；没有用户明确授权和安全密钥方案时不得实现。
 
 ## 6. 后续每个里程碑的交接更新清单
 
@@ -269,7 +277,7 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 ```text
 请接手当前 media-game-collection 仓库。本轮先只恢复上下文和核验状态，不修改文件、不开发功能、不提交、不推送。
 
-已知阶段边界：第一大部分 M0–M10 已在原环境完成本地实现和验证，但可能仍是未提交工作区；第二大部分尚未定义。不要把“文档写已完成”当成 Git 已同步，也不要自行开始 M11。
+已知阶段边界：第一大部分 M0–M10 已提交并同步；第二大部分 M11 已在当前工作区完成本地实现和验证，但尚未提交或推送。不要把“文档写已完成”当成 Git 已同步，也不要重置、覆盖或重复实现 M11。
 
 请严格执行：
 1. 运行 git status --short --branch、git log -8 --oneline --decorate、git remote -v、git rev-parse HEAD 和 git rev-parse origin/main。
@@ -279,15 +287,15 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 5. 测试前读取 KNOWN_ISSUES.md 的 KI-002、KI-005 和 KI-006；若出现 Public Key Retrieval is not allowed，不要擅自永久修改公共配置，只报告环境差异并按 KI-005 的安全边界处理。
 6. 以 Git、代码、测试和数据库事实为准；如果文档不一致，先列出差异，不要自行覆盖。
 7. 不得强推、硬重置、变基、切换分支、修改历史或删除用户修改。
-8. 用中文报告：当前分支与 HEAD、远程同步关系、工作区、第一大部分完成证据、最近验证、数据库与敏感配置状态、已知问题，以及开始第二大部分前还需用户决定什么。
+8. 用中文报告：当前分支与 HEAD、远程同步关系、M11 工作区、最近验证、数据库与敏感配置状态、已知问题，以及 M11 Git 交付和 M12 范围还需用户决定什么。
 
 确认恢复无误后停止，等待我决定是否开始下一开发单元。
 ```
 
-如果 Git 收尾已经完成，并且需要在新对话规划第二大部分，可在上述提示词后追加：
+如果 M11 Git 收尾已经完成，并且需要在新对话规划 M12，可在上述提示词后追加：
 
 ```text
-状态核验无误后，先根据我在新对话提供的第二大部分目标更新 PRODUCT_DESIGN.md 和 PROJECT_PLAN.md，明确首个独立开发单元、验收条件和禁止范围，再向我报告计划；不要自动延续 M10、不要索要或伪造外部服务密钥，也不要顺带实现尚未确认的功能。
+状态核验无误后，先根据我在新对话提供的 M12 目标更新 PRODUCT_DESIGN.md 和 PROJECT_PLAN.md，明确一个独立开发单元、验收条件和禁止范围，再向我报告计划；不要自动延续凭据型外部服务方向，不要索要或伪造密钥，也不要顺带实现尚未确认的功能。
 ```
 
 ## 10. 交接验收

@@ -18,14 +18,65 @@
         <div>
             <p class="eyebrow">Collection editor</p>
             <h1 th:text="${pageTitle}">添加收藏</h1>
-            <p>先记录作品的公共信息，之后随时可以回来补充和修改。</p>
+            <p>只需填写标题、类型和状态；其余信息可以以后慢慢补充。</p>
         </div>
-        <a class="button button-secondary" th:if="${formAction == '/items'}" th:href="@{/metadata}">从外部资料预填</a>
+        <div class="heading-actions" th:if="${formAction == '/items'}">
+            <button class="button button-primary" id="open-smart-fill" type="button">粘贴后自动填写</button>
+            <a class="button button-secondary" th:href="@{/metadata}">从外部资料预填</a>
+        </div>
     </div>
+
+    <dialog class="smart-fill-dialog" id="smart-fill-dialog" th:if="${formAction == '/items'}">
+        <form th:action="@{/items/smart-fill}" method="post">
+            <div class="dialog-heading">
+                <div>
+                    <p class="eyebrow">Smart fill</p>
+                    <h2>粘贴信息，一次填好</h2>
+                </div>
+                <button class="dialog-close" id="close-smart-fill" type="button" aria-label="关闭自动填写对话框">×</button>
+            </div>
+            <p class="dialog-intro">每行使用“字段名：内容”。简介、感想和主演可自然换行，系统会自动分段；保存前仍可逐项检查和修改。</p>
+            <label for="smartText">待匹配文本</label>
+            <textarea id="smartText" name="smartText" rows="13" maxlength="30000" required
+                      placeholder="标题：三体&#10;类型：书籍&#10;作者：刘慈欣&#10;状态：已完成&#10;评分：9.2&#10;简介：一部科幻小说……"
+                      th:text="${smartFillText}"></textarea>
+            <div class="format-hint">
+                <strong>常用字段</strong>
+                <span>标题、类型、状态、评分、平台、日期、简介、感想</span>
+                <span>以及作者 / ISBN、导演 / 集数、开发商 / 游戏进度等专属信息</span>
+                <a th:href="@{/help#smart-fill}">查看完整格式与示例</a>
+            </div>
+            <div class="dialog-actions">
+                <button class="button button-primary" type="submit">自动匹配并回填</button>
+                <button class="button button-secondary" id="cancel-smart-fill" type="button">暂不填写</button>
+            </div>
+        </form>
+    </dialog>
 
     <div class="flash-message" role="status" th:if="${metadataPrefilledSource}">
         已预填 <span th:text="${metadataPrefilledSource}">外部</span> 资料，请核对后再保存；外部数据不会自动写入数据库。
     </div>
+
+    <section class="smart-fill-result" role="status" th:if="${smartFillResult}">
+        <div class="smart-fill-summary">
+            <div>
+                <strong th:text="|已匹配 ${smartFillResult.matchedFieldCount()} 项信息|">已匹配信息</strong>
+                <p>内容已回填到下方表单。请检查带颜色的分类面板，确认无误后再保存。</p>
+            </div>
+            <button class="button button-secondary button-small" id="reopen-smart-fill" type="button">修改原文并重试</button>
+        </div>
+        <div class="matched-fields" th:if="${!#lists.isEmpty(smartFillResult.matchedFields())}">
+            <span th:each="field : ${smartFillResult.matchedFields()}" th:text="${field}">标题</span>
+        </div>
+        <div class="smart-fill-warnings" th:if="${!#lists.isEmpty(smartFillResult.warnings())}">
+            <strong>还需要你确认</strong>
+            <ul><li th:each="warning : ${smartFillResult.warnings()}" th:text="${warning}">提示</li></ul>
+        </div>
+        <details th:if="${!#lists.isEmpty(smartFillResult.unmatchedLines())}">
+            <summary th:text="|有 ${smartFillResult.unmatchedLines().size()} 行未识别，点击查看|">查看未识别内容</summary>
+            <ul><li th:each="line : ${smartFillResult.unmatchedLines()}" th:text="${line}">未识别内容</li></ul>
+        </details>
+    </section>
 
     <form class="item-form" th:action="${formAction}" th:object="${itemForm}" method="post">
         <div class="form-alert" role="alert" th:if="${#fields.hasAnyErrors()}">
@@ -35,6 +86,12 @@
                 <li th:each="error : ${#fields.allErrors()}" th:text="${error}">表单错误</li>
             </ul>
         </div>
+
+        <ol class="form-steps" aria-label="填写步骤">
+            <li class="is-current"><span>1</span><div><strong>先填必填项</strong><small>标题、类型、状态</small></div></li>
+            <li><span>2</span><div><strong>按需补充</strong><small>评分、进度与专属信息</small></div></li>
+            <li><span>3</span><div><strong>检查后保存</strong><small>以后仍可编辑</small></div></li>
+        </ol>
 
         <section class="form-section" aria-labelledby="basic-info-title">
             <div class="form-section-heading">
@@ -62,6 +119,7 @@
                         <option value="">请选择类型</option>
                         <option th:each="type : ${mediaTypes}" th:value="${type}" th:text="${type.displayName}">书籍</option>
                     </select>
+                    <p class="field-hint">选择后，下方只显示相应的书籍、影视或游戏字段。</p>
                     <p class="field-error" th:if="${#fields.hasErrors('mediaType')}" th:errors="*{mediaType}">请选择媒体类型</p>
                 </div>
                 <div class="field">
@@ -71,6 +129,7 @@
                         <option value="">请选择状态</option>
                         <option th:each="status : ${collectionStatuses}" th:value="${status}" th:text="${status.displayName}">想要体验</option>
                     </select>
+                    <p class="field-hint">不确定时可先选“想要体验”，之后再修改。</p>
                     <p class="field-error" th:if="${#fields.hasErrors('collectionStatus')}" th:errors="*{collectionStatus}">请选择收藏状态</p>
                 </div>
                 <div class="field field-wide">
@@ -91,7 +150,7 @@
         <section class="form-section" aria-labelledby="experience-title">
             <div class="form-section-heading">
                 <span>02</span>
-                <div><h2 id="experience-title">体验记录</h2><p>这些内容都可以稍后补充。</p></div>
+                <div><h2 id="experience-title">体验记录 <small class="optional-badge">可稍后补</small></h2><p>评分、日期和感想都不是保存所必需的。</p></div>
             </div>
             <div class="form-grid">
                 <div class="field">
@@ -131,7 +190,7 @@
         <section class="form-section" aria-labelledby="type-detail-title">
             <div class="form-section-heading">
                 <span>03</span>
-                <div><h2 id="type-detail-title">类型专属信息</h2><p>根据媒体类型填写对应信息，全部可留空。</p></div>
+                <div><h2 id="type-detail-title">类型专属信息 <small class="optional-badge">可选</small></h2><p>系统会根据媒体类型显示对应信息，全部可留空。</p></div>
             </div>
 
             <div class="type-detail-panel" id="book-detail-panel"
@@ -271,7 +330,7 @@
         <section class="form-section" aria-labelledby="tag-section-title">
             <div class="form-section-heading">
                 <span>04</span>
-                <div><h2 id="tag-section-title">标签</h2><p>可选，创建后可在收藏库按标签筛选。</p></div>
+                <div><h2 id="tag-section-title">标签 <small class="optional-badge">可选</small></h2><p>用熟悉的词归类，之后可在收藏库快速筛选。</p></div>
             </div>
             <div class="tag-picker" th:if="${!#lists.isEmpty(allTags)}">
                 <label class="tag-option" th:each="tag : ${allTags}">
@@ -314,6 +373,30 @@
         if (select) {
             select.addEventListener('change', toggleTypePanels);
         }
+        var smartFillDialog = document.getElementById('smart-fill-dialog');
+        var openButtons = [
+            document.getElementById('open-smart-fill'),
+            document.getElementById('reopen-smart-fill')
+        ];
+        openButtons.forEach(function (button) {
+            if (button && smartFillDialog) {
+                button.addEventListener('click', function () {
+                    smartFillDialog.showModal();
+                    var textArea = document.getElementById('smartText');
+                    if (textArea) {
+                        textArea.focus();
+                    }
+                });
+            }
+        });
+        ['close-smart-fill', 'cancel-smart-fill'].forEach(function (id) {
+            var button = document.getElementById(id);
+            if (button && smartFillDialog) {
+                button.addEventListener('click', function () {
+                    smartFillDialog.close();
+                });
+            }
+        });
         document.addEventListener('DOMContentLoaded', toggleTypePanels);
     })();
 </script>

@@ -2,70 +2,62 @@
 
 - 最后更新时间：2026-08-10
 - 当前分支：`main`
-- 第一大部分功能提交：`85a0a44 feat: complete first release and M10 metadata enhancements`
-- 当前 HEAD：本文件将随推送状态记录提交；以 `git rev-parse HEAD` 为准
-- 远程 `origin/main`：第一大部分提交已成功推送至 `3a70948`；本文件所在的同步确认提交随后也应正常推送，最终以 `git rev-parse origin/main` 为准
-- 当前里程碑：M10 可选增强 — `DONE`
-- 项目阶段：第一大部分（M0–M10、第一版及可选资料增强）实现与本地验证完成；第二大部分尚未定义、尚未开始
+- 当前 HEAD / 远程基线：`8a7fc13`（`HEAD` 与 `origin/main` 在 M11 开始前一致，最终以 Git 实际核验为准）
+- 第一大部分：M0–M10 已完成、提交并同步
+- 当前里程碑：M11 智能录入与站内引导 — `DONE`
+- 项目阶段：第二大部分首个可验证开发单元已实现并完成本地验证；M11 工作区尚未提交或推送
 
 ## 工作区与 Git
 
-第一大部分功能已提交为 `85a0a44`。本文件和相关交接记录是推送失败后的状态修正，提交后工作区应干净。已提交批次包含：
+M11 从干净且与 `origin/main` 一致的 `main` 开始。当前工作区只包含本开发单元的代码、页面、样式、测试和文档修改，没有切换分支、暂存、提交或推送，也没有覆盖用户的既有修改。
 
-1. Windows 一键启动入口：根目录 `start.cmd`、`scripts/start-mediashelf.ps1` 及说明。
-2. 第一版收尾：重复导入副作用、体验记录长度提示、创作者搜索、卡片/紧凑列表及测试。
-3. M10：Open Library 书籍资料、TVmaze 剧集资料、资料源入口、人工确认预填及测试。
-4. 与实际状态同步的 README、使用说明、计划、日志、决策、问题、验证与交接文档。
+第一大部分最终同步提交为 `8a7fc13 docs: confirm first part synchronization`；更早的功能提交为 `85a0a44 feat: complete first release and M10 metadata enhancements`。M11 的实际提交状态必须以 `git status`、`git log` 和 `git rev-parse origin/main` 重新核验，不得根据本文虚构 Commit ID。
 
-2026-08-10 用户明确授权同步本批次。早期 `git fetch`、`git ls-remote` 和多次普通推送因 GitHub 443 不可达或连接重置失败；网络恢复后，`git push origin main` 已将 `ff8bab5..3a70948` 正常快进推送。没有强推、变基、历史改写、认证失败或远程冲突。
+## M11 完成范围
 
-## 第一大部分完成范围
-
-- M0–M9 第一版功能和工程化里程碑均为 `DONE`。
-- 第一版完成性复核的四项缺口已关闭：重复导入不再创建孤立标签；体验记录超限有友好提示；关键词覆盖类型专属创作者；收藏库支持卡片/紧凑列表。
-- M10 资料入口 `GET /metadata` 已完成。
-- Open Library 书籍查询 `GET /metadata/books` 可预填标题、作者、ISBN 和封面；当前本机 Java 网络路径按 KI-008 在约 5 秒友好降级，Mock HTTP 测试覆盖成功映射。
-- TVmaze 剧集查询 `GET /metadata/series` 已真实取得候选，可预填标题、首播日期、单集时长、封面以及 `SERIES/WISHLIST` 默认值。
-- 所有外部结果都只预填新增表单，用户主动保存前不写数据库；外部失败不影响本地收藏。
-- 电影资料源 TMDB、游戏资料源 RAWG/IGDB 和外部 AI 推荐均需 API Key、账号授权或令牌，按 M10 的既定安全边界标记为 `DEFERRED`，不属于未完成缺陷。
+- `SmartFillService` 按“字段名：内容”离线解析粘贴文本，支持中文/英文冒号与等号、常用中英文别名、多行简介/感想/主演、日期、带单位数字、布尔值和已有标签。
+- 公共字段、书籍/影视/游戏专属字段均可回填；未显式填写类型时，作者/ISBN/页数、总集数/首播日期、开发商/游戏进度、上映日期等可靠线索可辅助推断分类。
+- 多种媒体线索冲突时不强行分类；错误日期、空字段、重复字段、未知标签和未识别行提供可理解提示。
+- `POST /items/smart-fill` 只把结果放回新增 `CollectionItemForm`，不调用保存；无状态输入默认“想要体验”，用户必须核对并主动点击“保存条目”。
+- 新增表单加入原生粘贴对话框、匹配摘要、三步填写顺序、必填/可选标识和现场字段提示；保留 M10 外部资料预填作为并列入口。
+- 新增 `GET /help` 与主导航“帮助”：三步上手、页面地图、可复制模板、分类边界、字段清单和 FAQ 使用渐进式展开。
+- 桌面与窄屏响应式样式已复核；修正帮助页标题孤行和新增导航项导致的窄屏截断。
 
 ## 最近验证
 
-- 定向元数据与表单测试：37 个测试，0 失败、0 错误。
-- 第一次直接执行 `.\mvnw.cmd clean test` 因本机 KI-005 的 MySQL 认证差异失败：`Public Key Retrieval is not allowed`；这不是代码回归。
-- 按 KI-005 仅在当前进程、仅对 `127.0.0.1` 测试库覆盖 JDBC URL 后，`.\mvnw.cmd clean test` 通过：104 个测试，0 失败、0 错误。
-- 使用相同本机测试覆盖执行 `.\mvnw.cmd package` 通过：104 个测试全部通过并生成可执行 JAR。
-- 打包应用连接独立测试库、端口 18084 的真实 HTTP 验收：`/metadata` 200；TVmaze `Dark` 实际候选显示；剧集预填页面标题、类型、日期、时长正确；Open Library 请求约 5.0 秒后友好降级。
-- 验收没有提交表单、没有新增收藏；应用 PID 已停止，端口 18084 无监听。
-- 数据库结构没有变化，Flyway 仍为 V1–V3，没有新增迁移；开发库个人数据未触碰。
+- 定向测试：34 个，0 失败、0 错误。
+- 进程级本机测试库 URL 覆盖下 `.\mvnw.cmd clean test`：111 个测试，0 失败、0 错误。
+- 同一安全边界下 `.\mvnw.cmd package`：111 个测试全部通过并生成可执行 JAR。
+- 打包应用连接独立测试库、端口 18085：`/help`、`/items/new`、中文自动匹配和书籍分类/回填均通过。
+- 自动回填前后 JSON 导出条目数均为 0，证明没有数据库写入；进程停止且 18085 无监听。
+- Edge 无头浏览器复核 1440px 帮助页和 500px 新增页；最终截图无导航截断或标题孤行。
+- 数据库结构没有变化，Flyway 仍为 V1–V3；没有新增依赖、外部请求、API Key 或环境变量。
 
 ## 保留问题与外部验证
 
-- KI-008（`WORKAROUND`）：当前本机 Java 访问 Open Library 超时；不得关闭 TLS 校验或硬编码第三方 IP。此问题不影响 TVmaze 和本地核心功能。
-- KI-006（`OPEN`）：体验记录数据库列仍为 `TINYTEXT`，当前产品限制为 UTF-8 255 字节；如第二大部分需要长篇记录，必须新增 V4+ 迁移。
+- KI-008（`WORKAROUND`）：当前本机 Java 访问 Open Library 超时；不影响 M11 离线自动填写、TVmaze 和本地核心功能。
+- KI-006（`OPEN`）：体验记录数据库列仍为 `TINYTEXT`，产品限制为 UTF-8 255 字节；M11 未修改该字段。
 - KI-005（`WORKAROUND`）：本机 MySQL 认证需要仅限回环地址的进程级 JDBC URL 覆盖；公共配置未放宽。
 - Docker 文件和说明完整，但本机没有 Docker，因此镜像构建与 Compose 启动仍需外部环境验证。
 - Mockito/Byte Buddy 的未来 JDK 动态代理警告为非阻塞 KI-001。
 
-## 新对话的准确起点
+## 准确下一步
 
-1. 依次读取 `AGENTS.md`、`HANDOFF_GUIDE.md`、本文件、`PROJECT_PLAN.md`、`DEVELOPMENT_LOG.md`、`KNOWN_ISSUES.md`、`TECHNICAL_DECISIONS.md`、`VERIFICATION.md`。
-2. 执行下方只读命令，确认当前 HEAD、工作区和远程差异；文档与事实冲突时以 Git、代码和测试为准。
-3. 第二大部分开始前只读核验本地 `HEAD` 与 `origin/main` 一致、工作区干净；如果不一致，先查明原因，不得自动合并、变基或强推。
-4. 第一大部分不再继续堆叠功能。第二大部分必须由用户重新确认目标和优先级，再建立新的里程碑；不要默认继续接入需要密钥的电影、游戏或 AI 服务。
+1. 用户在实际浏览器体验新增页“粘贴后自动填写”和站内“帮助”，重点确认字段别名、提示文字与阅读密度是否符合个人习惯。
+2. 如用户明确授权 Git 操作，再检查完整差异、未跟踪文件、敏感信息和暂存清单，以单一目的提交 M11 并普通推送；未经授权不得自行提交或推送。
+3. M12 或第二大部分下一目标由用户重新确定；不自动接入需要密钥的电影、游戏或外部 AI 服务。
 
 ## 恢复与复核命令
 
 ```powershell
 git status --short --branch
 git log -8 --oneline --decorate
-git remote -v
-Get-Content -Raw -Encoding UTF8 AGENTS.md
-Get-Content -Raw -Encoding UTF8 docs/HANDOFF_GUIDE.md
+git rev-parse HEAD
+git rev-parse origin/main
 Get-Content -Raw -Encoding UTF8 docs/CURRENT_STATUS.md
 $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
 .\mvnw.cmd clean test
 .\mvnw.cmd package
 ```
 
-上述 URL 只能用于已确认目标为本机 `127.0.0.1` 的测试库，不得写入公共配置、日志或用于远程数据库；不得输出 `MYSQL_PASSWORD` 的值。
+上述 URL 只能用于已确认目标为本机 `127.0.0.1` 的测试库，不得写入公共配置或用于远程数据库；不得输出 `MYSQL_PASSWORD` 的值。
