@@ -4,6 +4,21 @@
 
 本文件不是产品需求、实时状态或历史日志的替代品。产品行为、实时状态、历史、技术决策、问题和验证证据分别由对应文档维护；新智能体必须按本指南读取并用 Git、代码、测试和数据库事实进行校准。
 
+## 0. 项目梗概
+
+MediaShelf 是一个面向个人长期使用的本地媒体收藏库，把书籍、电影、剧集和游戏放进同一套档案体系。它不是只有增删改查的后台：除了收藏、搜索、筛选、标签、进度、体验记录、统计和备份，还包含离线智能填写、站内引导、昼夜主题、年度回顾、每日策展、收藏星图、主题展厅、典藏年轮、作品对照和体验航程等可视化阅读入口。
+
+项目采用 Java 21、Spring Boot 4.1.0、Spring MVC、Spring Data JPA、Thymeleaf、MySQL 8.4 和 Maven Wrapper。页面由服务端渲染，JavaScript 只承担渐进增强：脚本关闭、减少动态效果、强制色彩或窄屏环境下，核心内容和操作仍应可用。视觉基调是“私人藏书室”：米白纸张、墨蓝、铜金和暖色展柜玻璃；玻璃主要承载导航、筛选、对话框等功能层，不覆盖正文内容层。
+
+截至 2026-08-11，M0–M21 均已完成并验证，完整自动测试基线为 145 个测试。当前没有已批准的 M22 产品范围。接手者的第一任务不是继续堆功能，而是先确认 Git、文档、代码、数据库与验证事实一致，再根据新的明确目标建立单一里程碑。
+
+项目的四条核心边界：
+
+1. 本地收藏是核心，外部资料源只能预填，失败不能阻断本地功能。
+2. 用户必须确认后才保存；自动填写、资料查询、策展、星图、对照和航程都是可解释的本地处理或只读投影。
+3. 数据库结构只由 Flyway 管理，Hibernate 只做 `validate`；后续改表必须新增 V4+ 迁移。
+4. 密码和密钥不进入 Git；公共配置只引用 `MYSQL_PASSWORD`，接收方必须使用自己的本地凭据。
+
 ## 1. 获取正确的仓库
 
 首选方式是从已经同步到最新提交的 GitHub 仓库克隆：
@@ -12,13 +27,66 @@
 https://github.com/betheone8/media-game-collection
 ```
 
+接收方首次获取建议执行：
+
+```powershell
+git clone https://github.com/betheone8/media-game-collection.git
+Set-Location media-game-collection
+git status --short --branch
+git log -3 --oneline --decorate
+```
+
 如果本地存在尚未推送的提交，应使用以下任一方式交接：
 
 1. 先在原环境正常推送，再在新环境克隆。
 2. 复制整个 `media-game-collection` 目录，必须包含隐藏的 `.git` 目录。
 3. 使用包含完整引用的 Git bundle，再在新环境恢复。
 
+确实需要离线 bundle 时，原环境在仓库根目录执行：
+
+```powershell
+git bundle create media-game-collection.bundle --all
+git bundle verify media-game-collection.bundle
+```
+
+接收方恢复：
+
+```powershell
+git clone media-game-collection.bundle media-game-collection
+Set-Location media-game-collection
+git remote set-url origin https://github.com/betheone8/media-game-collection.git
+git status --short --branch
+```
+
+bundle 是离线传输完整 Git 历史的备用方式；恢复后仍要核对分支和远端，不应把 bundle 长期放进项目仓库。
+
 不得只复制 `src` 或文档目录，因为这样会丢失分支、提交历史、远程关系和未推送提交。不得把 `target/`、`.env`、`application-local.properties`、日志、IDE 缓存或真实密码作为交接材料。
+
+### 1.1 代码、数据和凭据必须分开交付
+
+“把项目发给别人”至少可能包含三种不同内容，不能混成一个压缩包：
+
+| 交付物 | 是否必须 | 正确方式 | 禁止方式 |
+| --- | --- | --- | --- |
+| 代码与历史 | 必须 | 克隆最新 GitHub 仓库，或复制包含 `.git` 的完整仓库 | 只复制 `src`、复制 `target`、丢失 `.git` |
+| 用户收藏数据 | 按需 | 原环境在 `/data` 导出 JSON 完整备份，脱敏后单独传输；接收方导入自己的数据库 | 把真实数据库密码、`.env` 或未经确认的生产库直接打包 |
+| 运行凭据 | 必须由接收方自备 | 接收方创建自己的 MySQL 用户/密码，并在本机设置 `MYSQL_PASSWORD` | 在聊天、文档、提交或压缩包中共享原环境密码 |
+| 视觉参考 | 可选 | 单独提供脱敏截图、录屏或设计目标 | 把截图、浏览器脚本和日志提交到仓库 |
+| 新任务说明 | 必须 | 写清目标、允许修改范围、禁止范围和验收标准 | 只说“继续优化”而不给边界 |
+
+仓库本身不包含用户的 MySQL 业务数据。只需要代码精修时，不应传输收藏数据；需要真实内容预览时，优先提供经过检查的 JSON 导出，而不是数据库物理目录或带凭据的 SQL 环境。封面通常是外部 URL，JSON 备份不会把远程图片二进制打进仓库。
+
+### 1.2 推荐交接包
+
+最稳妥的交接组合是：
+
+1. 最新 GitHub 仓库地址和预期分支/提交。
+2. 本指南路径 `docs/HANDOFF_GUIDE.md`。
+3. 一段明确的新任务说明；如果只做精修，要注明不改业务规则、数据库和依赖。
+4. 可选的脱敏 JSON 备份、截图或录屏，通过仓库之外的渠道发送。
+5. 接收方自己的 Java 21、MySQL 8.4 和 `MYSQL_PASSWORD`，不得由原环境代填。
+
+如果网络暂时无法推送，必须在交接消息中同时写出本地 `HEAD`、远程 `origin/main`、领先提交数和恢复命令。接收方只有在获得包含 `.git` 的完整本地目录后，才能看到未推送提交。
 
 ## 2. 新智能体的固定读取顺序
 
@@ -44,6 +112,19 @@ https://github.com/betheone8/media-game-collection
 5. 聊天记录或模型记忆。
 
 发现不一致时，先停止扩大开发范围，记录证据并修正文档，再继续下一开发单元。
+
+### 2.1 不同接手角色怎么看
+
+| 接手角色 | 建议阅读路径 | 重点 |
+| --- | --- | --- |
+| 普通使用者/验收者 | `README.md` → `docs/USER_GUIDE.md` → 运行网站 `/help` | 安装、启动、录入、备份和页面操作 |
+| 产品或视觉精修 | `PRODUCT_DESIGN.md` → `templates/` → `static/css/app.css` → `static/js/app.js` → Controller 页面测试 | 产品语义、页面层级、视觉 token、交互降级和响应式契约 |
+| Java 后端开发 | `AGENTS.md` → 本指南 → `CURRENT_STATUS.md` → `TECHNICAL_DECISIONS.md` → Controller/Service/Repository/Domain → 对应测试 | 分层边界、事务、查询、验证和异常行为 |
+| 数据库维护 | `TECHNICAL_DECISIONS.md` 的 TD-012/013 → `domain/` → `db/migration/` → `application*.properties` → Repository 测试 | Flyway、实体关系、备份格式和数据安全 |
+| 测试与发布 | `VERIFICATION.md` → `KNOWN_ISSUES.md` → `src/test/` → `Dockerfile`/Compose/启动脚本 | 现有证据、环境差异、回归矩阵和发布边界 |
+| 其他大模型/自动化代理 | `AGENTS.md` → 本指南全文 → `CURRENT_STATUS.md` → `PROJECT_PLAN.md` → 最近开发日志 → 已知问题/决策/验证 → 任务相关代码和测试 | 先恢复事实，后提出或实施修改；不得依赖聊天记忆 |
+
+阅读源码时建议沿一条请求链追踪，而不是从文件名随机浏览：`路由 Controller → 业务 Service → Repository/Domain → Thymeleaf 模板 → app.js/app.css → 同名测试`。例如 `/journeys` 应依次查看 `JourneyController`、`JourneyService`、`JourneyDashboard/JourneyItem`、`templates/journeys/index.html`、共享静态资源和 Journey 两类测试。
 
 ## 3. 首轮只读核验命令
 
@@ -81,7 +162,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - M12A 范围：暖色展柜功能玻璃、共享渐进增强脚本、移动菜单、滚动/reveal/按钮/卡片反馈、列表到详情封面转场，以及减少动态效果/键盘/强制色彩降级。M12B 范围：`view=showcase` 第三视图、查询参数保留和基于 `stats.recentAdded` 的首页五封面档案墙。M12C 范围：坏封面浏览器端回退、表单步骤和固定操作、无 JavaScript 基础模式、320px/200% 缩放、完整键盘路径、减少动态效果与强制色彩收尾。
 - M9 提交创建前，本地和 `origin/main` 均为 `ba09940e65c19f6cf35576ca99c8978e1454af68`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
-- M0 至 M21 均已实现并验证。M20 由 `004e033 feat: complete M20 collection comparison room` 保存，随后以 `fc60b72` 完成同步状态校准；M21 由本文件所在 `feat: complete M21 experience journey desk` 里程碑提交保存并普通推送。最终本地/远程 SHA 与工作区以实际 Git 复核为准。
+- M0 至 M21 均已实现并验证。M20 由 `004e033 feat: complete M20 collection comparison room` 保存，随后以 `fc60b72` 完成同步状态校准；M21 由 `1b0bac9 feat: complete M21 experience journey desk` 保存并普通推送。最终本地/远程 SHA 与工作区以实际 Git 复核为准。
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
 - M9 功能提交：`feat: add backup import export and docker setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
@@ -178,6 +259,209 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - M14 主题系统：全部完整模板 CSS 前加载的 `static/js/theme-init.js`、`templates/fragments/header.html` 的三态控制、`static/js/app.js` 的 `setupThemeControl`、`static/css/app.css` 的夜间 token/组件覆盖/主题转场，以及 `static/favicon.svg`。
 - 测试：应用上下文、Repository、核心 Service、年度回顾、典藏年轮、作品对照、体验航程、今日策展、收藏星图、主题展厅、智能填写、备份、全部页面 Controller、元数据客户端、标签与表单校验（145 个测试）。
 
+#### 4.3.1 根目录与工程文件
+
+| 文件 | 作用 | 接手时怎么看 |
+| --- | --- | --- |
+| `AGENTS.md` | 全仓库协作、安全、测试、文档和 Git 规则 | 任何修改前第一份完整阅读；其约束高于普通开发习惯 |
+| `README.md` | 面向使用者和开发者的安装、运行、测试、Docker 与页面入口 | 判断项目怎样启动，不作为实时进度来源 |
+| `pom.xml` | Maven 坐标、Java 21、Spring Boot 4.1.0、JPA/MVC/Thymeleaf/Flyway/MySQL/CSV 和测试依赖 | 新增依赖或升级版本前必须说明理由并评估兼容性 |
+| `mvnw`、`mvnw.cmd`、`.mvn/wrapper/maven-wrapper.properties` | 跨平台 Maven Wrapper | Linux/macOS 用 `./mvnw`，Windows 用 `.\mvnw.cmd`；不要要求接收方另装特定 Maven |
+| `start.cmd` | Windows 一键启动入口 | 只负责切到项目目录并调用 PowerShell 启动器 |
+| `scripts/start-mediashelf.ps1` | 检查 Java/MySQL/端口/密码，按需启动本机 MySQL，再启动应用并打开浏览器 | 仅用于本机便捷运行；不要把其中的回环地址兼容参数复制到远程生产环境 |
+| `Dockerfile` | 两阶段构建可执行 JAR，并用 Java 21 JRE 运行 | 配置已检查，本机尚无 Docker 实测证据 |
+| `docker-compose.yml` | 编排 MySQL 8.4、应用、健康检查和数据卷 | 从 `.env` 注入接收方自己的密码；数据卷不属于 Git |
+| `.env.example` | 环境变量模板 | 可复制为 `.env`，但 `.env` 禁止提交或交给他人复用 |
+| `.gitignore` | 排除构建输出、IDE、本地配置、日志和敏感文件 | 交付前确认新增临时文件仍被正确忽略 |
+| `.gitattributes` | 统一文本属性和跨平台行尾行为 | 遇到整文件行尾差异时先检查这里，不要盲目格式化 |
+
+`HELP.md`、`.idea/` 和 `target/` 可能存在于本地目录，但不是当前受跟踪的产品源码入口：`HELP.md` 是 Spring 初始化参考，`.idea/` 是 IDE 状态，`target/` 是构建/截图/临时验收输出。交接 Git 仓库时不依赖它们，尤其不得提交 `target/` 和机器专属 IDE 配置。
+
+#### 4.3.2 文档文件
+
+| 文件 | 唯一职责 |
+| --- | --- |
+| `docs/HANDOFF_GUIDE.md` | 当前这份跨人员、跨模型、跨平台的接收与恢复入口 |
+| `docs/CURRENT_STATUS.md` | 最简实时快照：当前阶段、Git、最近验证、阻塞和准确下一步 |
+| `docs/PROJECT_PLAN.md` | M0–M21 路线、状态、依赖和里程碑验收，不保存逐次操作日志 |
+| `docs/PRODUCT_DESIGN.md` | 页面行为、数据语义、视觉规则、非功能要求和产品验收标准 |
+| `docs/TECHNICAL_DECISIONS.md` | TD-001–TD-026 架构与实现选择的理由，回答“为什么这样做” |
+| `docs/KNOWN_ISSUES.md` | KI-* 未解决问题、环境差异、临时方案和安全边界 |
+| `docs/VERIFICATION.md` | 自动测试、构建、数据库、HTTP 与浏览器验收证据的唯一汇总 |
+| `docs/DEVELOPMENT_LOG.md` | 按时间记录实际开发过程、修正、验证、清理和 Git 结果 |
+| `docs/USER_GUIDE.md` | 面向最终使用者的功能操作、备份和恢复说明 |
+
+不要把同一段进度复制到所有文档。要知道“现在怎样”看 `CURRENT_STATUS`；“计划是什么”看 `PROJECT_PLAN`；“产品应该怎样”看 `PRODUCT_DESIGN`；“为什么这样实现”看 `TECHNICAL_DECISIONS`；“是否真的验证”看 `VERIFICATION`。
+
+#### 4.3.3 Java 应用、领域和持久化
+
+所有路径均相对于 `src/main/java/com/betheone8/mediagamecollection/`。
+
+| 文件 | 作用 |
+| --- | --- |
+| `MediaGameCollectionApplication.java` | Spring Boot 主入口；通常不放业务逻辑 |
+| `domain/CollectionItem.java` | 四类媒体共享主实体，承载标题、状态、日期、评分、平台、封面、备注及关联 |
+| `domain/MediaType.java` | `BOOK/MOVIE/SERIES/GAME` 类型枚举及中文显示 |
+| `domain/CollectionStatus.java` | 收藏状态枚举及中文显示 |
+| `domain/BookDetail.java` | 书籍专属一对一详情，如作者、ISBN、出版社、页数和阅读进度 |
+| `domain/ScreenDetail.java` | 电影/剧集专属一对一详情，如导演、年份、时长、总集数和当前集数 |
+| `domain/GameDetail.java` | 游戏专属一对一详情，如开发商、发行商、平台、游玩时长和百分比 |
+| `domain/Tag.java` | 标签实体，与收藏条目多对多关联 |
+| `domain/ExperienceLog.java` | 条目体验记录时间线；内容目前受 KI-006 的 255 字节边界约束 |
+| `repository/CollectionItemRepository.java` | 条目 CRUD、EntityGraph、统计查询和 Specification 查询入口 |
+| `repository/TagRepository.java` | 标签查重、查询和持久化 |
+| `repository/ExperienceLogRepository.java` | 体验记录查询、级联相关统计和全历史读取 |
+
+实体变更不是普通 Java 重命名：只要影响数据库列、索引或关系，就必须同时检查 Flyway、备份格式、测试和已有数据兼容性。
+
+#### 4.3.4 Web Controller 与输入边界
+
+| 文件 | 路由/职责 |
+| --- | --- |
+| `controller/HomeController.java` | `/` 首页与真实统计模型 |
+| `controller/CollectionItemController.java` | `/items` 收藏查询、CRUD、自动填写回填和体验记录操作 |
+| `controller/TagController.java` | `/tags` 标签增删改查 |
+| `controller/DataController.java` | `/data` JSON/CSV 导入导出 |
+| `controller/MetadataController.java` | `/metadata`、书籍/剧集外部资料搜索和新增表单预填 |
+| `controller/HelpController.java` | `/help` 站内说明 |
+| `controller/AnnualReviewController.java` | `/review` 单年时光回廊 |
+| `controller/DiscoveryController.java` | `/discover` 每日确定性策展 |
+| `controller/ConstellationController.java` | `/constellation` 收藏关系星图 |
+| `controller/ExhibitionController.java` | `/exhibitions` 标签展厅大厅和详情 |
+| `controller/ChronicleController.java` | `/chronicle` 全历史典藏年轮 |
+| `controller/ComparisonController.java` | `/compare` 双作品只读对照 |
+| `controller/JourneyController.java` | `/journeys` 当前体验航程台 |
+| `web/form/CollectionItemForm.java` | 条目页面输入 DTO、Bean Validation 和跨字段规则；不得直接用 JPA 实体接收表单 |
+| `web/form/TagForm.java` | 标签页面输入和校验 |
+| `web/error/GlobalExceptionHandler.java` | 将非法参数、未找到资源和未处理异常映射为友好错误页 |
+
+Controller 应只负责 HTTP 参数、表单校验、Model 和重定向；业务规则放 Service，数据库访问放 Repository。精修模板时也要保留 Controller 测试依赖的稳定语义契约。
+
+#### 4.3.5 核心 Service、备份和智能填写
+
+| 文件 | 作用 |
+| --- | --- |
+| `service/CollectionItemService.java` | 条目查询、CRUD、详情映射、标签、进度和体验记录的核心事务边界 |
+| `service/CollectionItemNotFoundException.java` | 条目不存在的业务异常，由全局异常处理转 404 |
+| `service/TagService.java`、`TagNotFoundException.java` | 标签业务、重名规则、删除边界及 404 |
+| `service/StatsService.java` | 首页数据库统计聚合 |
+| `service/DashboardStats.java`、`RatingBucket.java`、`PlatformCount.java`、`YearlyCount.java` | 首页统计的只读模型 |
+| `service/SmartFillService.java` | M11 离线解析“字段名：内容”、类型推断、冲突和回填 |
+| `service/SmartFillResult.java` | 自动填写的表单、提示、错误和未识别结果 |
+| `service/BackupService.java` | JSON/CSV 导出、导入、逐行校验、重复跳过和标签副作用边界 |
+| `service/BackupEnvelope.java`、`BackupItemRecord.java` | 版本化 JSON 备份结构 |
+| `service/ImportResult.java`、`ImportRowResult.java`、`ImportOutcome.java` | 导入汇总、逐行结果和结果枚举 |
+
+修改写入流程时，优先从 `CollectionItemServiceTests`、`BackupServiceTests` 或 `SmartFillServiceTests` 理解既有防御规则；不要在模板或 JavaScript 中重新实现服务端业务规则。
+
+#### 4.3.6 只读叙事功能 Service 与视图模型
+
+| 功能 | 文件 | 数据来源与边界 |
+| --- | --- | --- |
+| 首页统计 | `StatsService.java`、`DashboardStats.java`、`RatingBucket.java`、`PlatformCount.java`、`YearlyCount.java` | 对现有收藏做真实聚合 |
+| 年度回顾 | `AnnualReviewService.java`、`AnnualReview.java`、`MonthlyCount.java`、`ReviewMoment.java`、`ReviewMomentType.java` | 按入藏/完成/记录时间请求时聚合，不保存快照 |
+| 今日策展 | `DiscoveryService.java`、`DiscoveryShelf.java` | 日期/种子决定稳定顺序，不保存推荐 |
+| 收藏星图 | `ConstellationService.java`、`CollectionConstellation.java`、`ConstellationNode.java`、`ConstellationEdge.java`、`TagFrequency.java` | 有界生成节点和关系，浏览器只筛选/高亮 |
+| 主题展厅 | `ExhibitionService.java`、`ExhibitionHall.java`、`ExhibitionRoom.java`、`TagExhibition.java`、`ExhibitionMediaCount.java` | 从现有标签关系派生，不创建展览数据 |
+| 典藏年轮 | `ChronicleService.java`、`CollectionChronicle.java`、`ChronicleYear.java` | 全历史精确统计，页面事件数量有上限 |
+| 作品对照 | `ComparisonService.java`、`ItemComparison.java`、`ComparisonProfile.java`、`ComparisonFact.java`、`ProfileFact.java` | 读取两件作品生成公共/专属字段和标签集合，不保存比较结果 |
+| 体验航程 | `JourneyService.java`、`JourneyDashboard.java`、`JourneyItem.java` | 只对拥有自然分母的媒体换算百分比，不伪造电影进度 |
+
+这些模型大多是 Java `record`，用于把 Service 计算结果清晰传给 Thymeleaf。视觉精修通常只需改模板/CSS/渐进脚本；如果改变统计口径或分组含义，必须同步修改 Service、模型、测试、产品设计和技术决策。
+
+#### 4.3.7 外部资料模块
+
+| 文件 | 作用 |
+| --- | --- |
+| `metadata/OpenLibraryMetadataService.java` | 无密钥书籍查询，设置超时并将外部响应映射为内部候选 |
+| `metadata/BookMetadataSuggestion.java` | 书籍候选只读模型 |
+| `metadata/TvMazeMetadataService.java` | 无密钥剧集查询和候选映射 |
+| `metadata/ScreenMetadataSuggestion.java` | 剧集候选只读模型 |
+| `metadata/MetadataLookupException.java` | 外部查询失败的可降级异常 |
+
+外部资料只能生成预填链接，不能自动保存。不要关闭 TLS 校验、硬编码第三方 IP、在仓库保存代理凭据，或让外部服务成为本地收藏的启动依赖。
+
+#### 4.3.8 配置、迁移与静态资源
+
+| 文件 | 作用 |
+| --- | --- |
+| `src/main/resources/application.properties` | 开发库连接、密码占位符、Flyway、JPA `validate` 与 Thymeleaf 设置 |
+| `src/test/resources/application-test.properties` | 独立测试库配置；仍需要接收方本机 MySQL 和 `MYSQL_PASSWORD` |
+| `db/migration/V1__create_collection_items.sql` | 主条目表 |
+| `db/migration/V2__create_type_details.sql` | 书籍、影视、游戏专属详情表 |
+| `db/migration/V3__create_tags_and_experience.sql` | 标签、多对多中间表、体验记录及既有库兼容 |
+| `static/css/app.css` | 全站设计 token、布局、主题、响应式、动效和无障碍降级；当前为共享单文件样式入口 |
+| `static/js/theme-init.js` | CSS 前同步确定系统/日间/夜间主题，避免首次绘制闪烁；必须保持极小且无依赖 |
+| `static/js/app.js` | 移动菜单、滚动/reveal、封面回退、表单、Spotlight、主题控制和各叙事页可逆筛选 |
+| `static/favicon.svg` | 跟随项目视觉的矢量站点图标 |
+
+`app.js` 是渐进增强而不是应用运行前提。新增交互应让服务端 HTML 默认可读，并在 `.has-js` 成功增强后才显示脚本专属控件；同时检查 `prefers-reduced-motion`、键盘、触屏和强制色彩。
+
+#### 4.3.9 Thymeleaf 模板
+
+| 文件 | 页面作用 |
+| --- | --- |
+| `templates/index.html` | 首页 Hero、统计、最近收藏和各增强功能入口 |
+| `templates/fragments/header.html` | 全站共享头部、导航、移动菜单、主题控制和 Spotlight dialog |
+| `templates/items/list.html` | 收藏库搜索/筛选/分页及 grid/list/showcase 三视图 |
+| `templates/items/form.html` | 新增/编辑共享表单、类型面板、智能填写 dialog 和无脚本回填 |
+| `templates/items/detail.html` | 条目详情、类型信息、标签、进度、体验记录和操作入口 |
+| `templates/tags/list.html`、`tags/form.html` | 标签列表与新建/编辑表单 |
+| `templates/data/manage.html` | JSON/CSV 导出、上传导入和结果展示 |
+| `templates/metadata/index.html` | 外部资料源入口 |
+| `templates/metadata/books.html`、`metadata/series.html` | 书籍/剧集候选和预填链接 |
+| `templates/help/index.html` | 三步上手、自动填写格式、页面地图和 FAQ |
+| `templates/review/index.html` | M15 年度时光回廊 |
+| `templates/discover/index.html` | M16 今日策展厅 |
+| `templates/constellation/index.html` | M17 SVG 星图与文字索引 |
+| `templates/exhibitions/index.html`、`exhibitions/detail.html` | M18 展厅大厅和单标签展厅 |
+| `templates/chronicle/index.html` | M19 典藏年轮 |
+| `templates/compare/index.html` | M20 双作品对照 |
+| `templates/journeys/index.html` | M21 体验航程台 |
+| `templates/error.html` | Spring 通用错误兜底 |
+| `templates/error/400.html`、`404.html`、`500.html` | 三类明确友好错误页面 |
+
+修改共享头部、CSS/JS 引用或主题初始化时，要检查所有完整模板，不要只看首页。`th:*` 属性是服务端真实行为，不能为了静态预览删掉；占位文字只用于模板开发和无数据回退。
+
+#### 4.3.10 测试文件
+
+所有路径均相对于 `src/test/java/com/betheone8/mediagamecollection/`。测试名和生产类基本一一对应，是理解稳定行为契约的最快入口。
+
+| 文件 | 覆盖范围 |
+| --- | --- |
+| `MediaGameCollectionApplicationTests.java` | Spring 上下文、数据源、Flyway 与基础装配 |
+| `repository/CollectionItemRepositoryTests.java` | 实体持久化、关系、搜索、统计、回滚和数据库约束 |
+| `web/form/CollectionItemFormValidationTests.java` | Bean Validation、评分/URL/日期和跨字段规则 |
+| `service/CollectionItemServiceTests.java` | 核心 CRUD、映射、详情切换、标签、进度与记录防御 |
+| `service/TagServiceTests.java` | 标签查重、编辑和删除规则 |
+| `service/StatsServiceTests.java` | 首页统计组装 |
+| `service/BackupServiceTests.java` | JSON/CSV 往返、错误行、重复跳过与副作用边界 |
+| `service/SmartFillServiceTests.java` | 自动匹配、类型推断、日期/数值/标签、冲突和错误提示 |
+| `service/AnnualReviewServiceTests.java` | 年度聚合、月份、精选和时刻排序 |
+| `service/DiscoveryServiceTests.java` | 日期/种子稳定策展及各分组 |
+| `service/ConstellationServiceTests.java` | 节点、航线、标签频率和数量上限 |
+| `service/ExhibitionServiceTests.java` | 展厅摘要、焦点、媒体构成与完整目录 |
+| `service/ChronicleServiceTests.java` | 全历史年份、事件和媒体构成 |
+| `service/ComparisonServiceTests.java` | 公共/专属档案、标签交并集和边界状态 |
+| `service/JourneyServiceTests.java` | 跨媒体刻度、无刻度语义、焦点、均值与最近完成 |
+| `metadata/OpenLibraryMetadataServiceTests.java` | 书籍外部响应映射、限制和降级 |
+| `metadata/TvMazeMetadataServiceTests.java` | 剧集外部响应映射与降级 |
+| `controller/CollectionItemControllerTests.java` | 收藏全流程、视图参数、表单、错误页、智能回填和模板契约 |
+| `controller/TagControllerTests.java` | 标签页面与错误行为 |
+| `controller/DataControllerTests.java` | 导入导出 HTTP、文件校验和结果页 |
+| `controller/MetadataControllerTests.java` | 资料入口、查询、预填和降级页面 |
+| `controller/HomeControllerTests.java` | 首页统计、封面墙、入口与共享资源契约 |
+| `controller/HelpControllerTests.java` | 帮助内容、共享 CSS/JS、主题和跨页面入口契约 |
+| `controller/AnnualReviewControllerTests.java` | `/review` 页面状态和入口 |
+| `controller/DiscoveryControllerTests.java` | `/discover` 页面、种子和空态 |
+| `controller/ConstellationControllerTests.java` | `/constellation` 页面语义与数据绑定 |
+| `controller/ExhibitionControllerTests.java` | 展厅大厅/详情、404 和筛选契约 |
+| `controller/ChronicleControllerTests.java` | `/chronicle` 页面和筛选契约 |
+| `controller/ComparisonControllerTests.java` | `/compare` 选择、重复项、预选和渲染契约 |
+| `controller/JourneyControllerTests.java` | `/journeys` 摘要、空态、卡片和渐进增强契约 |
+
+Controller 测试主要锁定可访问语义、关键文案、数据属性、链接和服务端状态，不应锁死纯装饰 class。没有独立前端测试运行器；复杂浏览器交互采用真实 Edge/Chromium smoke，并把结论写入 `VERIFICATION.md`，临时脚本和截图不提交。
+
 ### 4.4 当前 Web 路由
 
 - `GET /`：首页（M7 起由 `StatsService` 提供仪表盘聚合统计）。
@@ -220,6 +504,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 
 - 一键启动入口已使用独立端口 18082 实际启动；`/`、`/items`、`/tags`、`/data` 返回 HTTP 200，验证进程树随后完整停止，无残留监听。
 - 2026-08-11 M21 最终 `.\mvnw.cmd test` 的 145 个测试和 `.\mvnw.cmd package` 均通过；若当前平台复发 KI-005，可使用以下仅指向本机独立测试库的进程级覆盖，该值未写入仓库：
+- 本轮交接增强后再次完成 145 个测试与打包；本指南覆盖 151 个受跟踪源码/配置/测试文件名，Markdown 相对链接、差异空白和敏感模式静态检查通过，证据见 `VERIFICATION.md`。
 
 ```powershell
 $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
