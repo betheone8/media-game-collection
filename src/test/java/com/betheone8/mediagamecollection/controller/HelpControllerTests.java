@@ -30,6 +30,7 @@ class HelpControllerTests {
                 .andExpect(content().string(containsString("href=\"/review\"")))
                 .andExpect(content().string(containsString("href=\"/discover\"")))
                 .andExpect(content().string(containsString("href=\"/constellation\"")))
+                .andExpect(content().string(containsString("href=\"/exhibitions\"")))
                 .andExpect(content().string(containsString("href=\"/favicon.svg\"")))
                 .andExpect(content().string(containsString("src=\"/js/theme-init.js\"")))
                 .andExpect(content().string(containsString("id=\"theme-control\"")))
@@ -53,6 +54,7 @@ class HelpControllerTests {
                 .andExpect(content().string(containsString("command-ready")))
                 .andExpect(content().string(containsString("setupCoverFallbacks")))
                 .andExpect(content().string(containsString("setupConstellation")))
+                .andExpect(content().string(containsString("setupExhibitionGallery")))
                 .andExpect(content().string(containsString("setupFormGuidance")))
                 .andExpect(content().string(containsString("[data-cover-image]")))
                 .andExpect(content().string(containsString("[data-cover-fallback]")));

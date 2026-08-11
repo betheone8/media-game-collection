@@ -31,8 +31,8 @@ class ConstellationServiceTests {
 
     @Test
     void buildsStableNodesSharedTagEdgesAndTopSignals() {
-        Tag classic = tag("经典");
-        Tag journey = tag("旅程");
+        Tag classic = tag(1L, "经典");
+        Tag journey = tag(2L, "旅程");
         CollectionItem book = item(11L, MediaType.BOOK, "9.0", classic, journey);
         CollectionItem movie = item(12L, MediaType.MOVIE, "8.0", classic);
         CollectionItem game = item(13L, MediaType.GAME, null, journey);
@@ -49,7 +49,7 @@ class ConstellationServiceTests {
         assertTrue(first.nodes().stream().allMatch(node -> node.y() >= 8 && node.y() <= 92));
         assertTrue(first.edges().stream().anyMatch(edge -> edge.sharedTag() && edge.label().equals("经典")));
         assertTrue(first.edges().stream().anyMatch(edge -> edge.sharedTag() && edge.label().equals("旅程")));
-        assertEquals(List.of(new TagFrequency("旅程", 2), new TagFrequency("经典", 2)), first.topTags());
+        assertEquals(List.of(new TagFrequency(2L, "旅程", 2), new TagFrequency(1L, "经典", 2)), first.topTags());
     }
 
     @Test
@@ -64,8 +64,9 @@ class ConstellationServiceTests {
         assertTrue(constellation.topTags().isEmpty());
     }
 
-    private static Tag tag(String name) {
+    private static Tag tag(long id, String name) {
         Tag tag = mock(Tag.class);
+        when(tag.getId()).thenReturn(id);
         when(tag.getName()).thenReturn(name);
         return tag;
     }

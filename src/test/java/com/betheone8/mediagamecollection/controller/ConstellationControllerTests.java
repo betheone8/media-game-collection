@@ -46,7 +46,7 @@ class ConstellationControllerTests {
                         new ConstellationNode(movie, 72, 28, 13, List.of("科幻"))
                 ),
                 List.of(new ConstellationEdge(31, 32, 24, 28, 72, 28, 1, "科幻", true)),
-                List.of(new TagFrequency("科幻", 2))
+                List.of(new TagFrequency(7L, "科幻", 2))
         );
         when(constellationService.getConstellation()).thenReturn(constellation);
 
@@ -61,6 +61,7 @@ class ConstellationControllerTests {
                 .andExpect(content().string(containsString("data-source=\"31\" data-target=\"32\"")))
                 .andExpect(content().string(containsString("关系索引")))
                 .andExpect(content().string(containsString("最强信号")))
+                .andExpect(content().string(containsString("href=\"/exhibitions/7\"")))
                 .andExpect(content().string(containsString("data-cover-image")))
                 .andExpect(content().string(containsString("href=\"/items/31\"")));
     }

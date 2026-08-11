@@ -26,6 +26,9 @@ public interface CollectionItemRepository extends JpaRepository<CollectionItem, 
 
     List<CollectionItem> findAllByTags_Id(Long tagId);
 
+    @EntityGraph(attributePaths = "tags")
+    List<CollectionItem> findAllByTags_IdOrderByUpdatedAtDesc(Long tagId);
+
     boolean existsByMediaTypeAndTitle(MediaType mediaType, String title);
 
     long countByMediaType(MediaType mediaType);

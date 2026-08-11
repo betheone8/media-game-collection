@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="|${exhibition.tag().name} · 主题展厅 · MediaShelf|">主题展厅 · MediaShelf</title>
+    <script th:src="@{/js/theme-init.js}" src="/js/theme-init.js"></script>
+    <link rel="icon" th:href="@{/favicon.svg}" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body class="exhibition-detail-page">
+<header th:replace="~{fragments/header :: siteHeader('exhibitions')}"></header>
+
+<main id="main-content" class="shell exhibition-main" th:classappend="| accent-${exhibition.accent()}|">
+    <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="@{/}">首页</a><span aria-hidden="true">/</span>
+        <a th:href="@{/exhibitions}">主题展厅</a><span aria-hidden="true">/</span>
+        <span aria-current="page" th:text="${exhibition.tag().name}">标签</span>
+    </nav>
+
+    <section class="exhibition-detail-hero" aria-labelledby="exhibition-title">
+        <div class="exhibition-detail-copy">
+            <p class="eyebrow">PRIVATE EXHIBITION · ROOM <span th:text="${exhibition.tag().id}">01</span></p>
+            <h1 id="exhibition-title" th:text="${exhibition.tag().name}">专题名称</h1>
+            <p th:if="${exhibition.hasItems()}">这间展厅收藏了 <strong th:text="${exhibition.items().size()}">0</strong> 件作品。它们跨越媒介，却因同一个私人词汇在这里相遇。</p>
+            <p th:if="${!exhibition.hasItems()}">这间展厅已经命名，仍在等待第一件作品入场。</p>
+            <dl th:if="${exhibition.hasItems()}">
+                <div><dt>作品</dt><dd th:text="${exhibition.items().size()}">0</dd></div>
+                <div><dt>已完成</dt><dd th:text="${exhibition.completedCount()}">0</dd></div>
+                <div><dt>平均评分</dt><dd th:text="${exhibition.averageRating() == null ? '—' : exhibition.averageRating()}">—</dd></div>
+            </dl>
+        </div>
+
+        <div th:if="${exhibition.hasItems()}" class="exhibition-feature-wall" aria-label="展厅精选封面">
+            <a th:each="item, stat : ${exhibition.spotlightItems()}" th:href="@{/items/{id}(id=${item.id})}"
+               class="exhibition-feature-frame" th:classappend="| frame-${stat.count}|" data-cover
+               th:attr="aria-label=|打开 ${item.title}|">
+                <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                     th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" loading="eager" data-cover-image>
+                <span class="cover-placeholder" data-cover-fallback
+                      th:hidden="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}" aria-hidden="true">
+                    <strong th:text="${item.mediaType.displayName}">类型</strong><small th:text="${item.title}">标题</small>
+                </span>
+            </a>
+        </div>
+        <div th:if="${!exhibition.hasItems()}" class="exhibition-feature-wall is-empty" aria-hidden="true">
+            <i></i><i></i><i></i>
+        </div>
+        <span class="exhibition-hero-plaque" aria-hidden="true">CURATED FROM YOUR ARCHIVE</span>
+    </section>
+
+    <section th:if="${!exhibition.hasItems()}" class="empty-state exhibition-empty">
+        <span aria-hidden="true">＋</span><h2>把第一件作品送进入展</h2>
+        <p>新增或编辑作品时勾选“<strong th:text="${exhibition.tag().name}">标签</strong>”，它就会出现在这里。</p>
+        <a class="button button-primary" th:href="@{/items/new}">添加作品</a>
+        <a class="button button-secondary" th:href="@{/exhibitions}">返回全部展厅</a>
+    </section>
+
+    <section th:if="${exhibition.hasItems()}" class="exhibition-composition" aria-labelledby="composition-title">
+        <header class="exhibition-section-heading">
+            <div><p class="eyebrow">ROOM NOTE · COMPOSITION</p><h2 id="composition-title">展厅构成</h2></div>
+            <p>四种媒介在同一个主题下各自占据一段墙面。</p>
+        </header>
+        <div class="exhibition-media-bars">
+            <article th:each="media : ${exhibition.mediaCounts()}" th:attr="data-media=${media.mediaType().name().toLowerCase()}">
+                <span><strong th:text="${media.mediaType().displayName}">类型</strong><small th:text="|${media.count()} 件|">0 件</small></span>
+                <i><b th:style="|--bar-width:${media.percent()}%|"></b></i>
+                <em th:text="|${media.percent()}%|">0%</em>
+            </article>
+        </div>
+    </section>
+
+    <section th:if="${exhibition.hasItems()}" class="exhibition-gallery" aria-labelledby="gallery-title" data-exhibition-gallery>
+        <header class="exhibition-section-heading">
+            <div><p class="eyebrow">GALLERY 01 · ALL WORKS</p><h2 id="gallery-title">沿展墙观看</h2></div>
+            <p aria-live="polite" aria-atomic="true"><span data-exhibition-count th:text="${exhibition.items().size()}">0</span> 件作品正在展出</p>
+        </header>
+        <div class="exhibition-filter-controls" role="group" aria-label="按媒体类型筛选展品">
+            <button type="button" class="is-active" data-exhibition-filter="ALL" aria-pressed="true">全部</button>
+            <button type="button" data-exhibition-filter="BOOK" aria-pressed="false">书籍</button>
+            <button type="button" data-exhibition-filter="MOVIE" aria-pressed="false">电影</button>
+            <button type="button" data-exhibition-filter="SERIES" aria-pressed="false">剧集</button>
+            <button type="button" data-exhibition-filter="GAME" aria-pressed="false">游戏</button>
+        </div>
+        <div class="exhibition-art-grid">
+            <a th:each="item, stat : ${exhibition.items()}" th:href="@{/items/{id}(id=${item.id})}"
+               class="exhibition-artwork" data-exhibition-item th:attr="data-media=${item.mediaType.name()}">
+                <span class="exhibition-art-number" th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                <span class="exhibition-art-cover" data-cover>
+                    <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                         th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" loading="lazy" data-cover-image>
+                    <span class="cover-placeholder" data-cover-fallback
+                          th:hidden="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}" aria-hidden="true">
+                        <strong th:text="${item.mediaType.displayName}">类型</strong><small>私人藏品</small>
+                    </span>
+                </span>
+                <span class="exhibition-art-copy">
+                    <small th:text="|${item.mediaType.displayName} · ${item.collectionStatus.displayName}|">类型</small>
+                    <strong th:text="${item.title}">作品标题</strong>
+                    <i th:text="${item.rating == null ? '尚未评分' : item.rating + ' / 10'}">评分</i>
+                </span>
+            </a>
+        </div>
+        <p class="exhibition-filter-note">筛选只改变当前展墙，不会修改标签或收藏。</p>
+    </section>
+
+    <section th:if="${exhibition.hasItems()}" class="exhibition-catalog" aria-labelledby="catalog-title">
+        <header class="exhibition-section-heading">
+            <div><p class="eyebrow">CATALOGUE · RECENTLY TOUCHED</p><h2 id="catalog-title">展览目录</h2></div>
+            <p>按最近更新时间排列，回到你最后整理过的作品。</p>
+        </header>
+        <ol>
+            <li th:each="item, stat : ${exhibition.items()}">
+                <span th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                <div><small th:text="${item.mediaType.displayName}">类型</small><strong th:text="${item.title}">标题</strong></div>
+                <time th:datetime="${item.updatedAt}" th:text="${#temporals.format(item.updatedAt, 'yyyy.MM.dd')}">2026.08.11</time>
+                <a th:href="@{/items/{id}(id=${item.id})}" th:aria-label="|打开 ${item.title}|">↗</a>
+            </li>
+        </ol>
+    </section>
+
+    <nav th:if="${exhibition.hasItems()}" class="exhibition-detail-actions" aria-label="展厅后续操作">
+        <a class="button button-secondary" th:href="@{/exhibitions}">返回全部展厅</a>
+        <a class="button button-secondary" th:href="@{/items(tagId=${exhibition.tag().id})}">在收藏库中筛选</a>
+        <a class="button button-primary" th:href="@{/items/new}">添加新作品</a>
+    </nav>
+</main>
+
+<footer class="site-footer"><div class="shell" th:text="|MediaShelf · ${exhibition.tag().name} 私人主题展|">MediaShelf · 私人主题展</div></footer>
+</body>
+</html>

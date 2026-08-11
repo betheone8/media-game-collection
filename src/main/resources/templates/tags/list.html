@@ -18,7 +18,10 @@
             <h1>标签管理</h1>
             <p>用自定义标签整理不同维度的收藏。</p>
         </div>
-        <a class="button button-primary" th:href="@{/tags/new}">＋ 新建标签</a>
+        <div class="hero-actions">
+            <a class="button button-secondary" th:href="@{/exhibitions}">浏览主题展厅</a>
+            <a class="button button-primary" th:href="@{/tags/new}">＋ 新建标签</a>
+        </div>
     </div>
 
     <div class="flash-message" role="status" th:if="${successMessage}" th:text="${successMessage}">
@@ -39,6 +42,7 @@
                 <p>ID <span th:text="${tag.id}">0</span></p>
             </div>
             <div class="tag-actions">
+                <a class="button button-secondary" th:href="@{/exhibitions/{id}(id=${tag.id})}">展厅</a>
                 <a class="button button-secondary" th:href="@{/tags/{id}/edit(id=${tag.id})}">编辑</a>
                 <form th:action="@{/tags/{id}/delete(id=${tag.id})}" method="post"
                       onsubmit="return confirm('确定要删除这个标签吗？收藏条目中的关联也会被移除。');">

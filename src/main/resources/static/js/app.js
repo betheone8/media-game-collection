@@ -513,7 +513,8 @@
             '.stat-card', '.dashboard-panel', '.feature-card', '.filter-bar',
             '.view-toolbar', '.item-card', '.detail-cover', '.detail-content > *',
             '.form-section', '.help-start', '.help-section', '.metadata-card',
-            '.metadata-source-card', '.tag-row', '.error-card'
+            '.metadata-source-card', '.tag-row', '.error-card', '.exhibition-room',
+            '.exhibition-media-bars article', '.exhibition-artwork'
         ];
         var targets = Array.prototype.slice.call(document.querySelectorAll(groups.join(',')));
         if (!targets.length) {
@@ -752,6 +753,49 @@
         applyFilter('ALL');
     }
 
+    function setupExhibitionGallery() {
+        var gallery = document.querySelector('[data-exhibition-gallery]');
+        if (!gallery) {
+            return;
+        }
+        var items = Array.prototype.slice.call(gallery.querySelectorAll('[data-exhibition-item]'));
+        var filters = Array.prototype.slice.call(gallery.querySelectorAll('[data-exhibition-filter]'));
+        var count = gallery.querySelector('[data-exhibition-count]');
+        if (!items.length || !filters.length || !count) {
+            return;
+        }
+
+        function applyFilter(media) {
+            var visible = 0;
+            filters.forEach(function (button) {
+                var active = button.dataset.exhibitionFilter === media;
+                button.classList.toggle('is-active', active);
+                button.setAttribute('aria-pressed', String(active));
+            });
+            items.forEach(function (item) {
+                var show = media === 'ALL' || item.dataset.media === media;
+                item.hidden = !show;
+                if (show) {
+                    visible++;
+                }
+            });
+            count.textContent = String(visible);
+        }
+
+        filters.forEach(function (button) {
+            button.addEventListener('click', function () {
+                applyFilter(button.dataset.exhibitionFilter);
+            });
+        });
+        gallery.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                applyFilter('ALL');
+                filters[0].focus();
+            }
+        });
+        applyFilter('ALL');
+    }
+
     setupThemeControl();
     setupNavigation();
     setupCommandPalette();
@@ -764,4 +808,5 @@
     setupTiltCards();
     setupPressEffects();
     setupConstellation();
+    setupExhibitionGallery();
 }());

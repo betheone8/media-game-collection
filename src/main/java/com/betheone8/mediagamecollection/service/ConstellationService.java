@@ -120,13 +120,19 @@ public class ConstellationService {
     }
 
     private List<TagFrequency> buildTopTags(List<CollectionItem> items) {
-        Map<String, Long> counts = new LinkedHashMap<>();
-        items.forEach(item -> item.getTags().forEach(tag -> counts.merge(tag.getName(), 1L, Long::sum)));
+        Map<Long, Long> counts = new LinkedHashMap<>();
+        Map<Long, String> names = new LinkedHashMap<>();
+        items.forEach(item -> item.getTags().forEach(tag -> {
+            if (tag.getId() != null) {
+                counts.merge(tag.getId(), 1L, Long::sum);
+                names.putIfAbsent(tag.getId(), tag.getName());
+            }
+        }));
         return counts.entrySet().stream()
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed()
-                        .thenComparing(Map.Entry::getKey, String.CASE_INSENSITIVE_ORDER))
+                .sorted(Map.Entry.<Long, Long>comparingByValue().reversed()
+                        .thenComparing(entry -> names.get(entry.getKey()), String.CASE_INSENSITIVE_ORDER))
                 .limit(8)
-                .map(entry -> new TagFrequency(entry.getKey(), entry.getValue()))
+                .map(entry -> new TagFrequency(entry.getKey(), names.get(entry.getKey()), entry.getValue()))
                 .toList();
     }
 

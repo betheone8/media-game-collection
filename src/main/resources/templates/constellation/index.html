@@ -114,7 +114,9 @@
     <aside th:if="${!#lists.isEmpty(constellation.topTags())}" class="constellation-frequency" aria-labelledby="frequency-title">
         <div><p class="eyebrow">SIGNALS · TOP TAGS</p><h2 id="frequency-title">最强信号</h2></div>
         <ol>
-            <li th:each="tag : ${constellation.topTags()}"><span th:text="${tag.name()}">标签</span><strong th:text="${tag.count()}">0</strong></li>
+            <li th:each="tag : ${constellation.topTags()}"><a th:href="@{/exhibitions/{id}(id=${tag.id()})}">
+                <span th:text="${tag.name()}">标签</span><strong th:text="${tag.count()}">0</strong>
+            </a></li>
         </ol>
     </aside>
 </main>

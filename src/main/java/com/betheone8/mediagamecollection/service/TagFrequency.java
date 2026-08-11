@@ -1,4 +1,4 @@
 package com.betheone8.mediagamecollection.service;
 
-public record TagFrequency(String name, long count) {
+public record TagFrequency(long id, String name, long count) {
 }

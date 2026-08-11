@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>主题展厅 · MediaShelf</title>
+    <script th:src="@{/js/theme-init.js}" src="/js/theme-init.js"></script>
+    <link rel="icon" th:href="@{/favicon.svg}" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body class="exhibition-hall-page">
+<header th:replace="~{fragments/header :: siteHeader('exhibitions')}"></header>
+
+<main id="main-content" class="shell exhibition-main">
+    <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="@{/}">首页</a><span aria-hidden="true">/</span><span aria-current="page">主题展厅</span>
+    </nav>
+
+    <section class="exhibition-hall-hero" aria-labelledby="hall-title">
+        <div>
+            <p class="eyebrow">PRIVATE EXHIBITIONS · CURATED BY TAGS</p>
+            <h1 id="hall-title">把标签，<br><em>变成一间间展厅。</em></h1>
+            <p>标签不再只是筛选条件。每一个词，都可以成为一条观看收藏的策展线索。</p>
+            <div class="exhibition-hero-actions">
+                <a class="button button-primary" href="#rooms">进入展厅</a>
+                <a class="button button-secondary" th:href="@{/tags}">管理标签</a>
+            </div>
+        </div>
+        <dl class="exhibition-hall-stats" th:if="${hall.hasRooms()}">
+            <div><dt>展厅</dt><dd th:text="${hall.rooms().size()}">0</dd></div>
+            <div><dt>入展作品</dt><dd th:text="${hall.taggedItems()}">0</dd></div>
+            <div><dt>标签连结</dt><dd th:text="${hall.tagConnections()}">0</dd></div>
+        </dl>
+        <span class="exhibition-hall-ticket" aria-hidden="true"><i>ADMIT ONE</i><b>MS</b><small>私人馆藏</small></span>
+    </section>
+
+    <section th:if="${!hall.hasRooms()}" class="empty-state exhibition-empty">
+        <span aria-hidden="true">◇</span>
+        <h2>展厅还没有名字</h2>
+        <p>先创建一个标签，再把它勾选到作品上；这里会自动为它打开一间私人展厅。</p>
+        <a class="button button-primary" th:href="@{/tags/new}">创建第一个标签</a>
+    </section>
+
+    <section th:if="${hall.hasRooms()}" id="rooms" class="exhibition-rooms" aria-labelledby="rooms-title">
+        <header class="exhibition-section-heading">
+            <div><p class="eyebrow">FLOOR 01 · EXHIBITION ROOMS</p><h2 id="rooms-title">选择一条策展线索</h2></div>
+            <p>有作品的展厅会展示最近更新的封面；空展厅也保留入口，等待下一件藏品。</p>
+        </header>
+        <div class="exhibition-room-grid">
+            <a th:each="room, stat : ${hall.rooms()}" th:href="@{/exhibitions/{id}(id=${room.tag().id})}"
+               class="exhibition-room" th:classappend="| accent-${room.accent()}|"
+               th:attr="data-empty=${!room.hasItems()}">
+                <span class="exhibition-room-number" th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                <span class="exhibition-room-wall" th:if="${room.hasItems()}">
+                    <span th:each="item : ${room.previewItems()}" class="exhibition-room-frame" data-cover>
+                        <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                             th:src="${item.coverUrl}" alt="" loading="lazy" data-cover-image>
+                        <span data-cover-fallback aria-hidden="true"
+                              th:hidden="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                              th:text="${item.mediaType.displayName.substring(0, 1)}">藏</span>
+                    </span>
+                </span>
+                <span class="exhibition-room-wall is-empty" th:if="${!room.hasItems()}" aria-hidden="true">
+                    <i></i><i></i><i></i>
+                </span>
+                <span class="exhibition-room-copy">
+                    <small>PRIVATE ROOM · <span th:text="${room.itemCount()}">0</span> WORKS</small>
+                    <strong th:text="${room.tag().name}">标签名称</strong>
+                    <span th:if="${room.hasItems()}">
+                        <i th:text="|${room.mediaKinds()} 种媒体|">1 种媒体</i>
+                        <i th:text="${room.averageRating() == null ? '等待评分' : '均分 ' + room.averageRating()}">均分</i>
+                    </span>
+                    <span th:if="${!room.hasItems()}"><i>等待第一件作品入展</i></span>
+                </span>
+                <span class="exhibition-room-enter">进入展厅 <i aria-hidden="true">↗</i></span>
+            </a>
+        </div>
+    </section>
+
+    <aside th:if="${hall.hasRooms()}" class="exhibition-hall-note">
+        <span aria-hidden="true">✦</span>
+        <div><p class="eyebrow">CURATOR'S NOTE</p><h2>同一件作品，可以进入不止一间展厅。</h2>
+            <p>给作品添加多个标签，它会沿着不同主题被重新看见。所有展厅都来自现有收藏，不复制数据，也不会改变条目。</p></div>
+        <a class="button button-secondary" th:href="@{/constellation}">前往收藏星图</a>
+    </aside>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 每一个标签，都是一条私人策展线索</div></footer>
+</body>
+</html>
