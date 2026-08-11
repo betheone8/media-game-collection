@@ -36,6 +36,9 @@ class HelpControllerTests {
                 .andExpect(header().string("Content-Type", containsString("javascript")))
                 .andExpect(content().string(containsString("prefers-reduced-motion")))
                 .andExpect(content().string(containsString("setupNavigation")))
+                .andExpect(content().string(containsString("setupCommandPalette")))
+                .andExpect(content().string(containsString("fuzzyMatches")))
+                .andExpect(content().string(containsString("command-ready")))
                 .andExpect(content().string(containsString("setupCoverFallbacks")))
                 .andExpect(content().string(containsString("setupFormGuidance")))
                 .andExpect(content().string(containsString("[data-cover-image]")))
@@ -49,6 +52,8 @@ class HelpControllerTests {
                 .andExpect(content().string(containsString("[hidden]")))
                 .andExpect(content().string(containsString("@media (forced-colors: active)")))
                 .andExpect(content().string(containsString("outline: 3px solid Highlight")))
+                .andExpect(content().string(containsString(".command-palette")))
+                .andExpect(content().string(containsString("command-palette-arrive")))
                 .andExpect(content().string(containsString("@media (max-width: 360px)")))
                 .andExpect(content().string(containsString(".collection-grid.collection-list")))
                 .andExpect(content().string(containsString("prefers-contrast: more")));

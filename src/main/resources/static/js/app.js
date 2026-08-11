@@ -47,6 +47,171 @@
         }, {passive: true});
     }
 
+    function setupCommandPalette() {
+        var trigger = document.getElementById('open-command-palette');
+        var dialog = document.getElementById('command-palette');
+        var input = document.getElementById('command-search-input');
+        var results = dialog && dialog.querySelector('.command-results');
+        var commands = results && Array.prototype.slice.call(results.querySelectorAll('[data-command]'));
+        var empty = dialog && dialog.querySelector('[data-command-empty]');
+        var count = document.getElementById('command-result-count');
+        var close = dialog && dialog.querySelector('[data-command-close]');
+        if (!trigger || !dialog || !input || !results || !commands || !commands.length ||
+                !empty || !count || !close || typeof dialog.showModal !== 'function') {
+            return;
+        }
+
+        var returnFocus = null;
+        var shortcut = trigger.querySelector('[data-command-shortcut]');
+        if (shortcut && /Mac|iPhone|iPad/.test(navigator.platform || '')) {
+            shortcut.textContent = '⌘ K';
+        }
+        root.classList.add('command-ready');
+
+        function normalize(value) {
+            return String(value || '').toLocaleLowerCase('zh-CN').replace(/\s+/g, ' ').trim();
+        }
+
+        function fuzzyMatches(text, query) {
+            var compactText = normalize(text).replace(/\s/g, '');
+            var compactQuery = normalize(query).replace(/\s/g, '');
+            if (!compactQuery || compactText.indexOf(compactQuery) !== -1) {
+                return true;
+            }
+            var cursor = 0;
+            for (var index = 0; index < compactQuery.length; index += 1) {
+                cursor = compactText.indexOf(compactQuery.charAt(index), cursor);
+                if (cursor === -1) {
+                    return false;
+                }
+                cursor += 1;
+            }
+            return true;
+        }
+
+        function visibleCommands() {
+            return commands.filter(function (command) {
+                return !command.hidden;
+            });
+        }
+
+        function filterCommands() {
+            var query = input.value;
+            var visibleCount = 0;
+            commands.forEach(function (command) {
+                var searchable = command.getAttribute('data-command-search') + ' ' + command.textContent;
+                var visible = fuzzyMatches(searchable, query);
+                command.hidden = !visible;
+                if (visible) {
+                    visibleCount += 1;
+                }
+            });
+            results.hidden = visibleCount === 0;
+            empty.hidden = visibleCount !== 0;
+            count.textContent = query.trim() ? '找到 ' + visibleCount + ' 个入口' : visibleCount + ' 个可用入口';
+        }
+
+        function openPalette() {
+            if (dialog.open) {
+                input.focus();
+                return;
+            }
+            returnFocus = document.activeElement;
+            var header = document.querySelector('.site-header');
+            var navToggle = document.querySelector('.nav-toggle');
+            if (header) {
+                header.classList.remove('is-menu-open');
+            }
+            if (navToggle) {
+                navToggle.setAttribute('aria-expanded', 'false');
+            }
+            input.value = '';
+            filterCommands();
+            dialog.showModal();
+            trigger.setAttribute('aria-expanded', 'true');
+            window.requestAnimationFrame(function () {
+                input.focus();
+            });
+        }
+
+        function closePalette() {
+            if (dialog.open) {
+                dialog.close();
+            }
+        }
+
+        function focusRelative(command, direction) {
+            var visible = visibleCommands();
+            var current = visible.indexOf(command);
+            if (!visible.length) {
+                input.focus();
+                return;
+            }
+            var next = (current + direction + visible.length) % visible.length;
+            visible[next].focus();
+        }
+
+        trigger.addEventListener('click', openPalette);
+        close.addEventListener('click', closePalette);
+        input.addEventListener('input', filterCommands);
+        input.addEventListener('keydown', function (event) {
+            var visible = visibleCommands();
+            if (event.key === 'ArrowDown' && visible.length) {
+                event.preventDefault();
+                visible[0].focus();
+            } else if (event.key === 'ArrowUp' && visible.length) {
+                event.preventDefault();
+                visible[visible.length - 1].focus();
+            } else if (event.key === 'Enter' && visible.length === 1) {
+                event.preventDefault();
+                visible[0].click();
+            }
+        });
+        results.addEventListener('keydown', function (event) {
+            var command = event.target.closest('[data-command]');
+            if (!command) {
+                return;
+            }
+            if (event.key === 'ArrowDown') {
+                event.preventDefault();
+                focusRelative(command, 1);
+            } else if (event.key === 'ArrowUp') {
+                event.preventDefault();
+                focusRelative(command, -1);
+            } else if (event.key === 'Home') {
+                event.preventDefault();
+                visibleCommands()[0].focus();
+            } else if (event.key === 'End') {
+                event.preventDefault();
+                var visible = visibleCommands();
+                visible[visible.length - 1].focus();
+            }
+        });
+        results.addEventListener('click', function (event) {
+            if (event.target.closest('[data-command]')) {
+                closePalette();
+            }
+        });
+        dialog.addEventListener('click', function (event) {
+            if (event.target === dialog) {
+                closePalette();
+            }
+        });
+        dialog.addEventListener('close', function () {
+            trigger.setAttribute('aria-expanded', 'false');
+            if (returnFocus && returnFocus.isConnected) {
+                returnFocus.focus();
+            }
+            returnFocus = null;
+        });
+        document.addEventListener('keydown', function (event) {
+            if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+                event.preventDefault();
+                openPalette();
+            }
+        });
+    }
+
     function setupScrollState() {
         var header = document.querySelector('.site-header');
         var progress = document.querySelector('.scroll-progress');
@@ -303,6 +468,7 @@
     }
 
     setupNavigation();
+    setupCommandPalette();
     setupScrollState();
     setupCoverFallbacks();
     setupFormGuidance();

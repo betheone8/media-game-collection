@@ -62,6 +62,12 @@ class HomeControllerTests {
                 .andExpect(content().string(containsString("aria-expanded=\"false\"")))
                 .andExpect(content().string(containsString("aria-controls=\"site-nav\"")))
                 .andExpect(content().string(containsString("id=\"site-nav\" aria-label=\"主导航\"")))
+                .andExpect(content().string(containsString("id=\"open-command-palette\"")))
+                .andExpect(content().string(containsString("aria-haspopup=\"dialog\" aria-controls=\"command-palette\"")))
+                .andExpect(content().string(containsString("id=\"command-palette\" aria-labelledby=\"command-palette-title\"")))
+                .andExpect(content().string(containsString("id=\"command-search-input\"")))
+                .andExpect(content().string(containsString("aria-label=\"快速前往结果\"")))
+                .andExpect(content().string(containsString("data-command-search=\"添加 新建 条目 add create 自动填写\"")))
                 .andExpect(content().string(containsString("src=\"/js/app.js\"")));
     }
 

@@ -5,14 +5,14 @@
 ## 最近一次完整自动验证
 
 - 日期：2026-08-11
-- 对应阶段：第二大部分 M12C 响应式、无障碍与运行韧性收尾（M12 完成）
+- 对应阶段：M13A 全站 Spotlight 快捷面板
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
-- 定向执行 `HomeControllerTests`、`CollectionItemControllerTests`、`MetadataControllerTests` 与 `HelpControllerTests`：38 个测试，0 失败、0 错误
+- JavaScript 语法与 `git diff --check` 通过；定向执行 `HomeControllerTests` 与 `HelpControllerTests`：4 个测试，0 失败、0 错误
 - 按 [KI-005](KNOWN_ISSUES.md#ki-005本机-mysql-公钥检索认证要求) 记录的本机进程级临时 URL（只指向 `127.0.0.1` 独立测试库）执行 `.\mvnw.cmd test`：通过，114 个测试，0 失败、0 错误；Flyway V1–V3 校验正常
 - 使用相同的进程级临时 URL 执行 `.\mvnw.cmd package`：通过，114 个测试全部通过并生成可执行 JAR
-- 真实应用浏览器矩阵：1440×1000、1024×768、720×900（200% 缩放等效）、390×844、320×640 的首页、三种收藏视图、详情、新增表单与帮助页均为 HTTP 200；无横向溢出、控制台错误或页面错误
-- 交互验收：运行时坏封面回退、三视图参数与紧凑列表单列、移动菜单/dialog 键盘路径、表单步骤与固定操作、无 JavaScript、减少动态效果和强制色彩焦点均通过
-- 临时条目 ID 685–690 全部清理并以详情 404 复核，应用进程停止且 8080 端口释放
+- 真实应用浏览器矩阵：1440×1000、390×844、320×640 验证快捷面板触发器、44px 目标、`Ctrl+K`、模糊匹配、方向键、单一结果 Enter、Escape、焦点归还和无横向溢出；非 favicon 的 HTTP/控制台/页面错误为零
+- 降级验收：`prefers-reduced-motion` 下无面板入场动画；禁用 JavaScript 时快捷触发器隐藏、完整主导航可用；动画结束后的桌面/移动截图目视确认对比度、层级与密度正常
+- 本阶段没有创建或修改业务数据，应用进程停止且 8080 端口释放
 - 仓库中的 `application.properties` 仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL、真实密码和截图/日志均未进入受跟踪文件
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
@@ -39,6 +39,7 @@
 | V-017 | M12A 视觉材质、渐进动效和可访问降级 | `HomeControllerTests`/`CollectionItemControllerTests` 新语义断言、`HelpControllerTests` 共享 CSS/JS 资源断言；四视口真实浏览器、菜单/dialog 焦点、普通/减少动态效果、横向溢出与控制台检查 | 通过 |
 | V-018 | M12B 首页真实封面展墙与收藏库沉浸陈列 | `HomeControllerTests` 真实最近条目展墙断言、`CollectionItemControllerTests` 第三视图/查询参数断言；1440/1024/390px 真实浏览器、详情跳转、普通/减少动态效果与横向溢出检查 | 通过 |
 | V-019 | M12C 坏封面、渐进增强与响应式/无障碍收尾 | 首页/列表/详情/资料候选的 `data-cover-*` 模板契约与运行时错误回退；表单/dialog/no-JS 语义；1440/1024/720/390/320px、键盘、减少动态效果、强制色彩和横向溢出检查 | 通过 |
+| V-020 | M13A 全站 Spotlight 快捷面板 | Home/Help WebMvc 语义与资源契约；1440/390/320px 真实浏览器的快捷键、模糊匹配、键盘前往、焦点归还、44px、减少动态效果、无 JavaScript 和横向溢出检查 | 通过 |
 
 ## 运行与数据库验证
 
@@ -49,6 +50,7 @@
 - 2026-08-11 M12A（独立测试库、端口 8080）：四视口复核首页、收藏库、新增页、帮助页和移动菜单；dialog 打开后焦点为 `smartText`、Escape 关闭后回到 `open-smart-fill`。普通动效模式无控制台错误且 reveal 全部可见；减少动态效果模式无横向溢出。临时条目 ID 540–544 均已删除，详情返回 404；应用进程仅用于验收，提交前停止并确认端口释放。
 - 2026-08-11 M12B（独立测试库、端口 8080）：两批临时条目验证首页五张最近封面展墙、收藏库深色沉浸陈列、卡片详情跳转及桌面/平板/手机布局；1440/1024/390px `scrollWidth - innerWidth = 0`，普通和减少动态效果均无控制台/页面错误。ID 620–634 均已删除，应用进程停止且端口释放。
 - 2026-08-11 M12C（独立测试库、端口 8080）：1440/1024/720/390/320px 复核首页、三种收藏视图、详情、新增表单和帮助页，全部无横向溢出；拦截远程封面返回无效图片后，首页、沉浸陈列和详情均隐藏失败图片并显示可访问占位。移动菜单和 dialog 焦点路径、表单步骤、无 JavaScript 基础模式、减少动态效果位移复位、首页展墙键盘焦点及移动端固定保存操作通过。ID 685–690 已删除并返回 404，进程停止且 8080 端口释放。
+- 2026-08-11 M13A（独立测试库、端口 8080）：1440/390/320px 复核 Spotlight 打开、搜索、键盘导航、Enter 前往、Escape/焦点归还、触控目标与横向溢出；`bkp` 子序列仅匹配数据管理，`add` 仅匹配添加条目。减少动态效果与无 JavaScript 模式单独通过，桌面/移动截图目视通过；没有写入业务数据，进程停止且 8080 端口释放。最初浏览器脚本曾用装饰 class 和经 PowerShell 管道损坏的中文字面量做断言，改为实际焦点和 ASCII 别名后重跑通过，应用行为未回退。
 - M0 曾验证 Spring Boot 成功启动、JPA/Hikari 连接 MySQL，`GET /` 返回 HTTP 200，Thymeleaf 显示中文测试首页。
 - M1 Repository 测试使用事务回滚；验证结束时 `collection_items` 记录数为 0，未残留测试行。
 - M2 使用打包 JAR 和真实 MySQL 验证 `GET /`、`GET /items`、`GET /items/new`、CSS、创建、详情、编辑、更新、删除以及删除后 404；最终列表不再包含验收条目。
@@ -95,9 +97,9 @@
 | 13 | Docker 配置和运行说明完整 | 配置已提供，运行待外部环境验证 | Dockerfile、docker-compose.yml、README；本机无 Docker |
 | 14 | 新电脑可按 README 配置和运行 | 通过 | README 流程在本机（开发库/测试库）完整执行；Docker 路径待验证 |
 | 15 | 数据库密码和密钥未进入 Git | 通过 | 敏感信息扫描与 `git diff` 检查 |
-| 16 | 所有项目文档与实际代码状态一致 | 通过 | 2026-08-11 M12C 同步更新 CURRENT_STATUS/PROJECT_PLAN/PRODUCT_DESIGN/DEVELOPMENT_LOG/VERIFICATION/HANDOFF |
-| 17 | 本地分支与 `origin/main` 同步 | 通过 | M12 收尾使用普通快进推送；最终以 `git rev-parse HEAD` 与 `git rev-parse origin/main` 相等复核 |
-| 18 | 最终工作区干净 | 通过 | M12 代码、测试和文档提交并推送后以 `git status --short --branch` 复核 |
+| 16 | 所有项目文档与实际代码状态一致 | 通过 | 2026-08-11 M13A 同步更新 CURRENT_STATUS/PROJECT_PLAN/PRODUCT_DESIGN/DEVELOPMENT_LOG/VERIFICATION/HANDOFF |
+| 17 | 本地分支与 `origin/main` 同步 | 通过 | M13A 使用普通快进推送；最终以 `git rev-parse HEAD` 与 `git rev-parse origin/main` 相等复核 |
+| 18 | 最终工作区干净 | 通过 | M13A 代码、测试和文档提交并推送后以 `git status --short --branch` 复核 |
 
 ## 更新规则
 

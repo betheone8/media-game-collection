@@ -12,6 +12,12 @@
                 <small>我的收藏书房</small>
             </span>
         </a>
+        <button class="command-trigger" id="open-command-palette" type="button"
+                aria-haspopup="dialog" aria-controls="command-palette" aria-expanded="false">
+            <span class="command-trigger-mark" aria-hidden="true">⌘</span>
+            <span class="command-trigger-copy">快速前往</span>
+            <kbd data-command-shortcut>Ctrl K</kbd>
+        </button>
         <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
             <span class="nav-toggle-lines" aria-hidden="true"><i></i><i></i></span>
             <span>菜单</span>
@@ -35,6 +41,73 @@
             <a class="nav-action" th:href="@{/items/new}">添加条目</a>
         </nav>
     </div>
+    <dialog class="command-palette" id="command-palette" aria-labelledby="command-palette-title">
+        <div class="command-palette-inner">
+            <div class="command-palette-heading">
+                <div>
+                    <p class="eyebrow">MediaShelf Spotlight</p>
+                    <h2 id="command-palette-title">想去哪里？</h2>
+                </div>
+                <button class="command-palette-close" type="button" data-command-close aria-label="关闭快速前往">×</button>
+            </div>
+            <label class="command-search" for="command-search-input">
+                <span aria-hidden="true">⌕</span>
+                <span class="visually-hidden">搜索页面或操作</span>
+                <input id="command-search-input" type="search" autocomplete="off"
+                       placeholder="搜索页面或操作，例如“添加”“备份”"
+                       aria-describedby="command-result-count">
+                <kbd aria-hidden="true">Esc</kbd>
+            </label>
+            <p class="command-result-count" id="command-result-count" aria-live="polite">7 个可用入口</p>
+            <nav class="command-results" aria-label="快速前往结果">
+                <a data-command data-command-search="首页 home 概览 仪表盘 最近收藏" th:href="@{/}">
+                    <span class="command-result-mark" aria-hidden="true">⌂</span>
+                    <span><strong>首页</strong><small>回到收藏概览与最近动态</small></span>
+                    <i aria-hidden="true">↗</i>
+                </a>
+                <a data-command data-command-search="收藏库 library 搜索 筛选 浏览 沉浸陈列" th:href="@{/items}">
+                    <span class="command-result-mark" aria-hidden="true">▦</span>
+                    <span><strong>收藏库</strong><small>搜索、筛选或欣赏全部作品</small></span>
+                    <i aria-hidden="true">↗</i>
+                </a>
+                <a data-command data-command-search="添加 新建 条目 add create 自动填写" th:href="@{/items/new}">
+                    <span class="command-result-mark" aria-hidden="true">＋</span>
+                    <span><strong>添加条目</strong><small>录入一本书、一部影视或一款游戏</small></span>
+                    <i aria-hidden="true">↗</i>
+                </a>
+                <a data-command data-command-search="外部资料 metadata 书籍 剧集 预填" th:href="@{/metadata}">
+                    <span class="command-result-mark" aria-hidden="true">◎</span>
+                    <span><strong>外部资料</strong><small>从书籍或剧集资料源预填</small></span>
+                    <i aria-hidden="true">↗</i>
+                </a>
+                <a data-command data-command-search="标签 tags 分类 管理" th:href="@{/tags}">
+                    <span class="command-result-mark" aria-hidden="true">◇</span>
+                    <span><strong>标签</strong><small>整理自定义分类与主题</small></span>
+                    <i aria-hidden="true">↗</i>
+                </a>
+                <a data-command data-command-search="数据 data 备份 backup 导出 导入 json csv" th:href="@{/data}">
+                    <span class="command-result-mark" aria-hidden="true">⇅</span>
+                    <span><strong>数据管理</strong><small>备份、导出或恢复收藏</small></span>
+                    <i aria-hidden="true">↗</i>
+                </a>
+                <a data-command data-command-search="帮助 help 使用说明 自动填写 教程" th:href="@{/help}">
+                    <span class="command-result-mark" aria-hidden="true">?</span>
+                    <span><strong>使用帮助</strong><small>查看三步上手与常见问题</small></span>
+                    <i aria-hidden="true">↗</i>
+                </a>
+            </nav>
+            <div class="command-empty" data-command-empty hidden role="status">
+                <span aria-hidden="true">⌁</span>
+                <strong>没有找到入口</strong>
+                <small>换个更短的关键词试试</small>
+            </div>
+            <footer class="command-palette-footer" aria-hidden="true">
+                <span><kbd>↑</kbd><kbd>↓</kbd> 选择</span>
+                <span><kbd>Enter</kbd> 前往</span>
+                <span>本地快捷导航</span>
+            </footer>
+        </div>
+    </dialog>
     <script defer th:src="@{/js/app.js}" src="/js/app.js"></script>
 </header>
 </body>
