@@ -5,13 +5,13 @@
 - 第一大部分：M0–M10 已完成、提交并同步
 - 第二大部分：M11–M20 已完成并验证
 - 当前开发单元：M20 作品对照室 — `DONE`
-- 任务状态：M20 已完整验证，本文件所在里程碑提交负责本地保存；GitHub HTTPS 路由仍异常，远程同步待恢复
+- 任务状态：M20 已完整验证、提交并同步；当前阶段交付闭合
 
 ## 工作区与 Git
 
-M20 的 27 个代码、测试与文档文件已经精确暂存并由本文件所在里程碑提交本地保存，`git diff --cached --check` 通过。此前 `.git/index.lock: Permission denied` 已在 2026-08-11 16:02 恢复；当前 `origin/main` 仍为 `f52649a feat: complete M19 lifetime archive chronicle`，因为 `github.com:443` 的 Git HTTPS 路由仍发生超时或连接重置。GitHub API 与 `ssh.github.com:443` 可达，但本机没有 GitHub SSH 公钥，因此没有擅自更换远端或认证方式。
+M20 的 27 个代码、测试与文档文件已由 `004e033 feat: complete M20 collection comparison room` 保存，并从 `f52649a` 普通快进推送到 `origin/main`。此前 `.git/index.lock: Permission denied` 与 GitHub HTTPS 路由超时/重置均已在有限重试中恢复，没有更换远端、强推或改写历史。
 
-本阶段没有切换分支、覆盖用户修改或暂存 `target/`、日志、截图及本机专属配置。本地提交完成后工作区应为干净状态，`main` 预计领先 `origin/main` 1 个提交；以提交后的 `git status` 与 SHA 复核为准。
+本阶段没有切换分支、覆盖用户修改或提交 `target/`、日志、截图及本机专属配置。本同步状态修正文档提交推送后，`main` 与 `origin/main` 应一致且工作区干净；以最终 Git 复核为准。
 
 ## M20 完成范围
 
@@ -38,7 +38,7 @@ M20 的 27 个代码、测试与文档文件已经精确暂存并由本文件所
 
 ## 准确下一步
 
-先对本文件所在 M20 提交完成本地 SHA 与干净工作区复核；GitHub HTTPS 路由恢复后执行 `git push origin main` 并确认 `HEAD == origin/main`。远程同步闭合后，才可依据用户最新“继续执行”指令定义 M21；不得在 M20 尚未上传时继续扩大开发范围。
+先完成本同步状态文档提交的 SHA、远程引用与干净工作区复核。M20 已闭合；后续若继续开发，先依据新的明确范围定义 M21 的单一产品目标、验收矩阵和文档边界，不重复实现 M11–M20。
 
 ## 恢复与复核命令
 

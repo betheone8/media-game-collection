@@ -111,8 +111,8 @@
 | 14 | 新电脑可按 README 配置和运行 | 通过 | README 流程在本机（开发库/测试库）完整执行；Docker 路径待验证 |
 | 15 | 数据库密码和密钥未进入 Git | 通过 | 敏感信息扫描与 `git diff` 检查 |
 | 16 | 所有项目文档与实际代码状态一致 | 通过 | 2026-08-11 完整 M20 同步更新 README/USER_GUIDE/CURRENT_STATUS/PROJECT_PLAN/PRODUCT_DESIGN/TECHNICAL_DECISIONS/DEVELOPMENT_LOG/VERIFICATION/HANDOFF |
-| 17 | 本地分支与 `origin/main` 同步 | 待完成 | `.git` 写权限已恢复；GitHub HTTPS Git 路由仍超时或重置，远程暂留 M19 `f52649a`，本地 M20 提交后预计领先 1 |
-| 18 | 最终工作区干净 | 通过 | M20 全部交付文件由本文件所在里程碑提交本地保存；提交后以 `git status` 再复核 |
+| 17 | 本地分支与 `origin/main` 同步 | 通过 | M20 `004e033` 已从 `f52649a` 普通快进推送；同步状态文档提交随后再次普通推送 |
+| 18 | 最终工作区干净 | 通过 | M20 功能提交与同步状态文档提交后复核；最终状态以 Git 输出为准 |
 
 ## 更新规则
 

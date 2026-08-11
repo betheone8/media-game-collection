@@ -81,7 +81,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - M12A 范围：暖色展柜功能玻璃、共享渐进增强脚本、移动菜单、滚动/reveal/按钮/卡片反馈、列表到详情封面转场，以及减少动态效果/键盘/强制色彩降级。M12B 范围：`view=showcase` 第三视图、查询参数保留和基于 `stats.recentAdded` 的首页五封面档案墙。M12C 范围：坏封面浏览器端回退、表单步骤和固定操作、无 JavaScript 基础模式、320px/200% 缩放、完整键盘路径、减少动态效果与强制色彩收尾。
 - M9 提交创建前，本地和 `origin/main` 均为 `ba09940e65c19f6cf35576ca99c8978e1454af68`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
-- M0 至 M20 均已实现并验证。M19 提交为 `f52649a` 且已同步；M20 的 27 个交付文件由本文件所在里程碑提交完成本地保存，工作区应为干净状态。`.git` 写权限已经恢复，但 `github.com:443` 的 Git HTTPS 路由仍超时或重置，因此远程暂留 `f52649a`，本地预计领先 1；以实际 `git status` 和 SHA 复核为准。
+- M0 至 M20 均已实现并验证。M19 提交为 `f52649a`；M20 的 27 个交付文件由 `004e033 feat: complete M20 collection comparison room` 保存，并已普通快进推送到 `origin/main`。此前 `.git` 写权限和 GitHub HTTPS 路由故障均已恢复；本同步状态文档提交推送后，本地与远程应一致且工作区干净，以实际 Git 复核为准。
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
 - M9 功能提交：`feat: add backup import export and docker setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
@@ -253,13 +253,12 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 
 验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
 
-## 5. 下一开发单元：先完成 M20 Git 交付，再定义 M21
+## 5. 下一开发单元：定义 M21
 
 M0–M20 已完成并验证。恢复时边界如下：
 
-- 先只读核验 `main`、工作区、最新日志及 `origin/main`；预期本地 M20 提交领先远程 M19 `f52649a` 1 个提交，工作区干净。不得重置、覆盖、变基或丢弃本地提交。
-- GitHub HTTPS 路由恢复后执行普通 `git push origin main`；如果仍失败，只记录原始网络错误，不强推、不改写历史，也不擅自更换认证方式。
-- 不重复实现 M11–M20；只有 M20 提交、推送、同步与干净工作区全部闭合后，才根据用户最新续行指令定义 M21 的单一范围、产品行为和验收矩阵。
+- 先只读核验 `main`、工作区、最新日志及 `origin/main`；预期 `HEAD == origin/main` 且工作区干净。不得重置、覆盖、变基或丢弃既有里程碑提交。
+- 不重复实现 M11–M20；根据后续明确指令定义 M21 的单一范围、产品行为和验收矩阵，再开始代码修改。
 - 不自动新增数据库结构、依赖、外部 AI 或凭据型服务。
 - 既定顺序已经执行完毕。用户此前的连续开发授权不等于无限扩展产品方向，也不授权接入新的外部系统、凭据或数据库结构。
 - 不接入需要凭据的电影、游戏或外部 AI 服务，不修改数据库结构或依赖，除非后续里程碑本身明确需要且先记录迁移/安全决策。

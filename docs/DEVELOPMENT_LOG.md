@@ -756,3 +756,4 @@ Git 与后续：
 
 - M20 的 27 个代码、测试和职责文档文件已精确暂存，`git diff --cached --check` 通过。首次提交尝试曾因受管环境无法创建 `.git/index.lock` 失败；2026-08-11 16:02 权限恢复后，事实校准文档已重新纳入暂存，本文件所在 `feat: complete M20 collection comparison room` 提交负责完成本地保存。
 - GitHub 网络仍有独立故障：系统 DNS 返回的 `github.com` 节点对 Git HTTPS 超时或重置；GitHub API 和 SSH-over-443 端口可达，但本机没有 GitHub SSH 公钥。远程因此暂留 M19 `f52649a`，本地提交后预计领先 1；不更改认证方式、不强推、不改写历史，网络恢复后仅执行普通 `git push origin main`，闭合前不开始 M21。
+- 本地 M20 提交最终创建为 `004e033`；随后普通 `git push origin main` 在网络恢复窗口成功，将 `f52649a..004e033` 快进同步。另以本同步状态文档提交校准 CURRENT_STATUS、HANDOFF 与 VERIFICATION，并再次普通推送；最终 SHA 与工作区状态以 Git 复核为准。
