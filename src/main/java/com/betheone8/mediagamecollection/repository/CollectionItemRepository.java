@@ -12,6 +12,8 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 import java.util.Optional;
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 public interface CollectionItemRepository extends JpaRepository<CollectionItem, Long>,
         JpaSpecificationExecutor<CollectionItem> {
@@ -44,6 +46,16 @@ public interface CollectionItemRepository extends JpaRepository<CollectionItem, 
     List<CollectionItem> findTop5ByOrderByCreatedAtDesc();
 
     List<CollectionItem> findTop5ByFinishDateIsNotNullOrderByFinishDateDesc();
+
+    List<CollectionItem> findAllByFinishDateBetweenOrderByFinishDateDesc(LocalDate start, LocalDate end);
+
+    List<CollectionItem> findAllByCreatedAtGreaterThanEqualAndCreatedAtLessThanOrderByCreatedAtDesc(
+            LocalDateTime start,
+            LocalDateTime end
+    );
+
+    @Query("select distinct year(c.createdAt) from CollectionItem c order by year(c.createdAt) desc")
+    List<Integer> findDistinctCreatedYears();
 
     @EntityGraph(attributePaths = {"tags", "experienceLogs"})
     @Query("select c from CollectionItem c where c.id = :id")

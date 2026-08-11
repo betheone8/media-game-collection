@@ -63,7 +63,7 @@
                        aria-describedby="command-result-count">
                 <kbd aria-hidden="true">Esc</kbd>
             </label>
-            <p class="command-result-count" id="command-result-count" aria-live="polite">7 个可用入口</p>
+            <p class="command-result-count" id="command-result-count" aria-live="polite">8 个可用入口</p>
             <nav class="command-results" aria-label="快速前往结果">
                 <section class="command-recent" data-command-recent hidden aria-labelledby="command-recent-title">
                     <p id="command-recent-title">最近打开的条目</p>
@@ -77,6 +77,11 @@
                 <a data-command data-command-search="收藏库 library 搜索 筛选 浏览 沉浸陈列" th:href="@{/items}">
                     <span class="command-result-mark" aria-hidden="true">▦</span>
                     <span><strong>收藏库</strong><small>搜索、筛选或欣赏全部作品</small></span>
+                    <i aria-hidden="true">↗</i>
+                </a>
+                <a data-command data-command-search="年度回顾 review 年终总结 时光回廊 统计 timeline" th:href="@{/review}">
+                    <span class="command-result-mark" aria-hidden="true">◷</span>
+                    <span><strong>年度时光回廊</strong><small>回望某一年的完成作品与体验片段</small></span>
                     <i aria-hidden="true">↗</i>
                 </a>
                 <a data-command data-command-search="添加 新建 条目 add create 自动填写" th:href="@{/items/new}">

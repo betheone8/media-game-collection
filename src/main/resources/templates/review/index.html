@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" th:href="@{/favicon.svg}" href="/favicon.svg" type="image/svg+xml">
+    <meta name="description" content="回望这一年的收藏、完成作品与体验记录">
+    <title th:text="|${review.year} 年度回顾｜MediaShelf|">年度回顾｜MediaShelf</title>
+    <script th:src="@{/js/theme-init.js}" src="/js/theme-init.js"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body class="page-review">
+<div th:replace="~{fragments/header :: siteHeader('review')}"></div>
+
+<main id="main-content" class="review-main">
+    <section class="review-hero shell" aria-labelledby="review-title">
+        <span class="review-ambient review-ambient-one" aria-hidden="true"></span>
+        <span class="review-ambient review-ambient-two" aria-hidden="true"></span>
+        <div class="review-hero-copy" data-reveal>
+            <p class="eyebrow">Annual archive · Your year in stories</p>
+            <h1 id="review-title"><span th:text="${review.year}">2026</span><small>年度时光回廊</small></h1>
+            <p>那些被收入书房、走到终点或值得写下一句感想的作品，在这里重新排成一条只属于你的时间线。</p>
+            <form class="review-year-form" method="get" th:action="@{/review}">
+                <label for="review-year">选择回望年份</label>
+                <div>
+                    <select id="review-year" name="year">
+                        <option th:each="availableYear : ${review.availableYears}"
+                                th:value="${availableYear}" th:text="|${availableYear} 年|"
+                                th:selected="${availableYear == review.year}">2026 年</option>
+                    </select>
+                    <button class="button button-secondary" type="submit">打开这一年</button>
+                </div>
+            </form>
+        </div>
+        <div class="review-year-seal" aria-hidden="true" data-reveal>
+            <span class="review-seal-orbit"></span>
+            <span class="review-seal-index">MS / ARCHIVE</span>
+            <strong th:text="${review.year}">2026</strong>
+            <small th:text="${review.hasActivity() ? 'A year, carefully archived' : 'Waiting for your first trace'}">A year, carefully archived</small>
+        </div>
+    </section>
+
+    <section class="review-metrics shell" aria-label="年度摘要" th:if="${review.hasActivity()}">
+        <article data-reveal>
+            <span>01</span><strong data-counter th:text="${review.addedCount}">0</strong><small>件作品入藏</small>
+        </article>
+        <article data-reveal>
+            <span>02</span><strong data-counter th:text="${review.completedCount}">0</strong><small>段体验完成</small>
+        </article>
+        <article data-reveal>
+            <span>03</span><strong data-counter th:text="${review.noteCount}">0</strong><small>条感受留下</small>
+        </article>
+        <article data-reveal>
+            <span>04</span><strong th:text="${review.averageRating != null ? review.averageRating : '—'}">—</strong><small>完成作品均分</small>
+        </article>
+    </section>
+
+    <section class="review-empty shell" th:unless="${review.hasActivity()}" aria-labelledby="review-empty-title" data-reveal>
+        <span aria-hidden="true">◌</span>
+        <p class="eyebrow">Quiet archive</p>
+        <h2 id="review-empty-title" th:text="|${review.year} 年还没有留下足迹|">这一年还没有留下足迹</h2>
+        <p>新增一件作品、填写完成日期或写下一条体验记录后，这里就会开始形成你的年度回廊。</p>
+        <div class="hero-actions">
+            <a class="button button-primary" th:href="@{/items/new}">添加一件作品</a>
+            <a class="button button-secondary" th:href="@{/items}">回到收藏库</a>
+        </div>
+    </section>
+
+    <div th:if="${review.hasActivity()}">
+        <section class="review-chapter shell" aria-labelledby="review-rhythm-title">
+            <div class="review-chapter-heading" data-reveal>
+                <div><p class="eyebrow">Chapter 01 · Rhythm</p><h2 id="review-rhythm-title">十二个月的完成节奏</h2></div>
+                <p>高低不必平均，每一次抵达终点都算数。</p>
+            </div>
+            <div class="review-months" role="img" th:attr="aria-label=|${review.year} 年各月完成数量|" data-reveal>
+                <div class="review-month" th:each="month : ${review.monthlyCompletions}"
+                     th:style="|--month-height: ${review.maxMonthlyCount() > 0 ? month.count * 100 / review.maxMonthlyCount() : 0}%; --month-index: ${month.month};|">
+                    <span class="review-month-count" th:text="${month.count}">0</span>
+                    <span class="review-month-track"><i></i></span>
+                    <small th:text="${month.label}">1月</small>
+                </div>
+            </div>
+        </section>
+
+        <section class="review-chapter review-types-chapter shell" aria-labelledby="review-types-title">
+            <div class="review-chapter-heading" data-reveal>
+                <div><p class="eyebrow">Chapter 02 · Constellation</p><h2 id="review-types-title">这一年的类型星图</h2></div>
+                <p th:text="|${review.completedCount} 件完成作品，在四种媒介之间留下不同轨迹。|">类型分布</p>
+            </div>
+            <div class="review-type-orbits" data-reveal>
+                <article th:each="entry, stat : ${review.mediaTypeCounts}"
+                         th:attr="data-media=${#strings.toLowerCase(entry.key.name())}"
+                         th:style="|--type-share: ${review.completedCount > 0 ? entry.value * 100 / review.completedCount : 0}%; --type-index: ${stat.index};|">
+                    <span class="review-type-ring" aria-hidden="true"><i></i></span>
+                    <strong th:text="${entry.value}">0</strong>
+                    <small th:text="${entry.key.displayName}">书籍</small>
+                </article>
+            </div>
+        </section>
+
+        <section class="review-chapter review-highlights-chapter shell" aria-labelledby="review-highlights-title"
+                 th:if="${not #lists.isEmpty(review.highlights)}">
+            <div class="review-chapter-heading" data-reveal>
+                <div><p class="eyebrow">Chapter 03 · Selected works</p><h2 id="review-highlights-title">值得再次看见的作品</h2></div>
+                <p>优先展示这一年评分更高、最近完成的作品。</p>
+            </div>
+            <div class="review-highlight-rail">
+                <a class="review-highlight" th:each="item, stat : ${review.highlights}" data-cover data-reveal
+                   th:href="@{/items/{id}(id=${item.id})}"
+                   th:attr="data-media=${#strings.toLowerCase(item.mediaType.name())},aria-label=|打开 ${item.title}|"
+                   th:style="|--highlight-index: ${stat.index}; view-transition-name: item-cover-${item.id};|">
+                    <span class="review-highlight-index" th:text="|0${stat.count}|">01</span>
+                    <span class="review-highlight-cover">
+                        <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                             data-cover-image th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" loading="lazy" decoding="async">
+                        <span class="cover-placeholder" data-cover-fallback role="img"
+                              th:hidden="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                              th:attr="aria-label=|${item.title} 的${item.mediaType.displayName}封面暂不可用|">
+                            <span class="cover-placeholder-label" th:text="${item.mediaType.displayName}">书籍</span>
+                            <small th:text="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl) ? '封面暂不可用' : '暂无封面'}">暂无封面</small>
+                        </span>
+                    </span>
+                    <span class="review-highlight-copy">
+                        <small th:text="|${item.mediaType.displayName} · ${#temporals.format(item.finishDate, 'MM.dd')}|">书籍 · 08.11</small>
+                        <strong th:text="${item.title}" th:style="|view-transition-name: item-title-${item.id};|">标题</strong>
+                        <i th:text="${item.rating != null ? item.rating + ' / 10' : '未评分'}">评分</i>
+                    </span>
+                </a>
+            </div>
+        </section>
+
+        <section class="review-chapter review-timeline-chapter shell" aria-labelledby="review-timeline-title"
+                 th:if="${not #lists.isEmpty(review.moments)}">
+            <div class="review-chapter-heading" data-reveal>
+                <div><p class="eyebrow">Final chapter · Traces</p><h2 id="review-timeline-title">这一年留下的片段</h2></div>
+                <p>最近 24 个入藏、完成和记录时刻。</p>
+            </div>
+            <ol class="review-timeline">
+                <li th:each="moment : ${review.moments}" data-reveal
+                    th:attr="data-moment=${#strings.toLowerCase(moment.type.name())}">
+                    <time th:datetime="${moment.occurredAt}" th:text="${#temporals.format(moment.occurredAt, 'MM.dd / HH:mm')}">08.11 / 20:26</time>
+                    <span class="review-moment-mark" aria-hidden="true" th:text="${moment.type.symbol}">✦</span>
+                    <article>
+                        <small th:text="${moment.type.displayName}">记录</small>
+                        <h3><a th:href="@{/items/{id}(id=${moment.item.id})}" th:text="${moment.item.title}">作品标题</a></h3>
+                        <p th:text="${moment.summary}">这一刻的记录</p>
+                    </article>
+                </li>
+            </ol>
+        </section>
+    </div>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 每一年，都值得被好好收藏</div></footer>
+</body>
+</html>

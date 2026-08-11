@@ -1,6 +1,6 @@
 # MediaShelf · 个人媒体收藏库
 
-MediaShelf 是面向个人长期使用的书籍、电影、剧集与游戏统一收藏库。第一版为服务端渲染的单体 Web 应用，支持条目管理、类型专属详情、标签、进度、体验记录、创作者搜索、三种收藏视图、首页统计、JSON/CSV 备份与 Docker 本地运行；后续增强提供外部资料预填、离线粘贴自动填写、站内帮助、全站 Spotlight，以及跟随系统/日间/夜间三态主题。
+MediaShelf 是面向个人长期使用的书籍、电影、剧集与游戏统一收藏库。第一版为服务端渲染的单体 Web 应用，支持条目管理、类型专属详情、标签、进度、体验记录、创作者搜索、三种收藏视图、首页统计、JSON/CSV 备份与 Docker 本地运行；后续增强提供外部资料预填、离线粘贴自动填写、站内帮助、全站 Spotlight、跟随系统/日间/夜间三态主题，以及年度时光回廊。
 
 ## 技术栈
 
@@ -120,6 +120,7 @@ $env:MYSQL_PASSWORD='你的数据库密码'
 - `GET /metadata`：M10 外部资料入口。
 - `GET /metadata/books`：Open Library 书籍资料搜索；`GET /metadata/series`：TVmaze 剧集资料搜索。候选结果只预填新增表单，需用户确认后保存。
 - `GET /help`：面向站内操作的三步引导、自动填写格式、页面地图和常见问题。
+- `GET /review`：M15 年度时光回廊；可用 `year` 参数切换年份，展示真实入藏/完成/记录摘要、月份节奏、类型分布、精选作品和合并时间线。
 
 ## 项目结构
 
@@ -128,14 +129,14 @@ src/main/java/com/betheone8/mediagamecollection
 ├── controller        # 页面控制器
 ├── domain            # 实体与枚举
 ├── repository        # Spring Data JPA 仓库
-├── service           # 业务与统计服务
+├── service           # 业务、仪表盘统计与年度回顾聚合服务
 ├── metadata          # M10 可选外部资料查询
 ├── web/form          # 表单 DTO
 └── web/error         # 统一异常处理
 src/main/resources
 ├── db/migration      # Flyway 迁移脚本
 ├── templates         # Thymeleaf 页面
-└── static/css        # 样式
+└── static            # 全站样式、渐进增强脚本、主题初始化与站点图标
 docs/                 # 项目计划、状态、交接、验证等文档
 Dockerfile            # 应用构建镜像
 docker-compose.yml    # MySQL + 应用本地编排

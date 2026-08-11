@@ -27,6 +27,7 @@ class HelpControllerTests {
                 .andExpect(content().string(containsString("标题：三体")))
                 .andExpect(content().string(containsString("自动填写会直接保存吗")))
                 .andExpect(content().string(containsString("href=\"/items/new\"")))
+                .andExpect(content().string(containsString("href=\"/review\"")))
                 .andExpect(content().string(containsString("href=\"/favicon.svg\"")))
                 .andExpect(content().string(containsString("src=\"/js/theme-init.js\"")))
                 .andExpect(content().string(containsString("id=\"theme-control\"")))
