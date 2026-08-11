@@ -8,8 +8,10 @@ import com.betheone8.mediagamecollection.domain.MediaType;
 import com.betheone8.mediagamecollection.domain.Tag;
 import com.betheone8.mediagamecollection.service.CollectionItemNotFoundException;
 import com.betheone8.mediagamecollection.service.CollectionItemService;
+import com.betheone8.mediagamecollection.service.DashboardStats;
 import com.betheone8.mediagamecollection.service.SmartFillResult;
 import com.betheone8.mediagamecollection.service.SmartFillService;
+import com.betheone8.mediagamecollection.service.StatsService;
 import com.betheone8.mediagamecollection.service.TagService;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import org.junit.jupiter.api.Test;
@@ -66,9 +68,26 @@ class CollectionItemControllerTests {
     @MockitoBean
     private SmartFillService smartFillService;
 
+    @MockitoBean
+    private StatsService statsService;
+
     @BeforeEach
     void setUpTags() {
         when(tagService.findAll()).thenReturn(List.of());
+        // Mock stats for category navigation
+        when(statsService.getDashboardStats()).thenReturn(
+            new DashboardStats(
+                0L,
+                java.util.Map.of(),
+                java.util.Map.of(),
+                java.util.List.of(),
+                java.util.List.of(),
+                java.util.List.of(),
+                java.util.List.of(),
+                java.util.List.of(),
+                java.util.List.of()
+            )
+        );
     }
 
     @Test

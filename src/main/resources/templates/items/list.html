@@ -25,6 +25,34 @@
         操作成功
     </div>
 
+    <!-- Category Navigation -->
+    <nav class="collection-category-nav" aria-label="收藏分类">
+        <a th:href="@{/items(keyword=${keyword ?: ''}, collectionStatus=${collectionStatus ?: ''}, tagId=${tagId ?: ''}, sort=${sort}, view=${view})}"
+           th:classappend="${mediaType == null or mediaType.toString() == ''} ? 'is-active'"
+           th:attr="aria-current=${mediaType == null or mediaType.toString() == ''} ? 'page' : null">
+            <span>全部收藏</span>
+            <span class="collection-category-badge" th:text="${stats.totalCount}">0</span>
+        </a>
+        <a th:href="@{/items(mediaType='BOOK', keyword=${keyword ?: ''}, collectionStatus=${collectionStatus ?: ''}, tagId=${tagId ?: ''}, sort=${sort}, view=${view})}"
+           th:classappend="${mediaType != null and mediaType.toString() == 'BOOK'} ? 'is-active'"
+           th:attr="aria-current=${mediaType != null and mediaType.toString() == 'BOOK'} ? 'page' : null">
+            <span>📚 书籍</span>
+            <span class="collection-category-badge" th:text="${stats.mediaTypeCounts['BOOK'] ?: 0}">0</span>
+        </a>
+        <a th:href="@{/items(mediaType='MOVIE,SERIES', keyword=${keyword ?: ''}, collectionStatus=${collectionStatus ?: ''}, tagId=${tagId ?: ''}, sort=${sort}, view=${view})}"
+           th:classappend="${mediaType != null and (mediaType.toString() == 'MOVIE' or mediaType.toString() == 'SERIES' or mediaType.toString() == 'MOVIE,SERIES')} ? 'is-active'"
+           th:attr="aria-current=${mediaType != null and (mediaType.toString() == 'MOVIE' or mediaType.toString() == 'SERIES' or mediaType.toString() == 'MOVIE,SERIES')} ? 'page' : null">
+            <span>🎬 影视</span>
+            <span class="collection-category-badge" th:text="${(stats.mediaTypeCounts['MOVIE'] ?: 0) + (stats.mediaTypeCounts['SERIES'] ?: 0)}">0</span>
+        </a>
+        <a th:href="@{/items(mediaType='GAME', keyword=${keyword ?: ''}, collectionStatus=${collectionStatus ?: ''}, tagId=${tagId ?: ''}, sort=${sort}, view=${view})}"
+           th:classappend="${mediaType != null and mediaType.toString() == 'GAME'} ? 'is-active'"
+           th:attr="aria-current=${mediaType != null and mediaType.toString() == 'GAME'} ? 'page' : null">
+            <span>🎮 游戏</span>
+            <span class="collection-category-badge" th:text="${stats.mediaTypeCounts['GAME'] ?: 0}">0</span>
+        </a>
+    </nav>
+
     <form class="filter-bar" method="get" th:action="@{/items}">
         <input type="hidden" name="view" th:value="${view}">
         <input type="search" name="keyword" th:value="${keyword}" placeholder="搜索标题、作者或主创" aria-label="关键词搜索">

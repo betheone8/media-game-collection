@@ -6,6 +6,7 @@ import com.betheone8.mediagamecollection.domain.MediaType;
 import com.betheone8.mediagamecollection.service.CollectionItemService;
 import com.betheone8.mediagamecollection.service.SmartFillResult;
 import com.betheone8.mediagamecollection.service.SmartFillService;
+import com.betheone8.mediagamecollection.service.StatsService;
 import com.betheone8.mediagamecollection.service.TagService;
 import com.betheone8.mediagamecollection.web.form.CollectionItemForm;
 import jakarta.validation.Valid;
@@ -33,15 +34,18 @@ public class CollectionItemController {
     private final CollectionItemService service;
     private final TagService tagService;
     private final SmartFillService smartFillService;
+    private final StatsService statsService;
 
     public CollectionItemController(
             CollectionItemService service,
             TagService tagService,
-            SmartFillService smartFillService
+            SmartFillService smartFillService,
+            StatsService statsService
     ) {
         this.service = service;
         this.tagService = tagService;
         this.smartFillService = smartFillService;
+        this.statsService = statsService;
     }
 
     @GetMapping
@@ -69,6 +73,7 @@ public class CollectionItemController {
         model.addAttribute("mediaTypes", MediaType.values());
         model.addAttribute("collectionStatuses", CollectionStatus.values());
         model.addAttribute("allTags", tagService.findAll());
+        model.addAttribute("stats", statsService.getDashboardStats());
         return "items/list";
     }
 

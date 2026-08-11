@@ -82,24 +82,24 @@
         </div>
         <div class="hero-shelf" th:if="${#lists.isEmpty(stats.recentAdded)}" aria-label="收藏类型示意">
             <span class="hero-aura" aria-hidden="true"></span>
-            <article class="shelf-card shelf-book">
+            <a class="shelf-card shelf-book" th:href="@{/items(mediaType='BOOK')}">
                 <span class="shelf-index">01</span>
                 <span class="shelf-glyph" aria-hidden="true">B</span>
                 <strong>书籍</strong>
                 <small>想读与读过</small>
-            </article>
-            <article class="shelf-card shelf-screen">
+            </a>
+            <a class="shelf-card shelf-screen" th:href="@{/items(mediaType='MOVIE,SERIES')}">
                 <span class="shelf-index">02</span>
                 <span class="shelf-glyph" aria-hidden="true">F</span>
                 <strong>影视</strong>
                 <small>电影与剧集</small>
-            </article>
-            <article class="shelf-card shelf-game">
+            </a>
+            <a class="shelf-card shelf-game" th:href="@{/items(mediaType='GAME')}">
                 <span class="shelf-index">03</span>
                 <span class="shelf-glyph" aria-hidden="true">G</span>
                 <strong>游戏</strong>
                 <small>冒险与回忆</small>
-            </article>
+            </a>
         </div>
     </section>
 
