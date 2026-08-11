@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" th:href="@{/favicon.svg}" href="/favicon.svg" type="image/svg+xml">
+    <meta name="description" content="从自己的收藏中发现今天适合继续、重逢或补写评分的作品">
+    <title>今日策展厅｜MediaShelf</title>
+    <script th:src="@{/js/theme-init.js}" src="/js/theme-init.js"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body class="page-discover">
+<div th:replace="~{fragments/header :: siteHeader('discover')}"></div>
+
+<main id="main-content" class="discovery-main">
+    <section class="discovery-hero shell" th:if="${discovery.hasItems()}" aria-labelledby="discovery-title">
+        <span class="discovery-beam discovery-beam-one" aria-hidden="true"></span>
+        <span class="discovery-beam discovery-beam-two" aria-hidden="true"></span>
+        <div class="discovery-hero-copy" data-reveal>
+            <p class="eyebrow">Today’s private curation · <span th:text="${#temporals.format(discovery.date, 'MM.dd')}">08.11</span></p>
+            <h1 id="discovery-title">今天，<br><span>和这一件作品重逢。</span></h1>
+            <p th:text="${discovery.featuredReason}">今天的策展理由</p>
+            <div class="discovery-feature-meta">
+                <span th:text="${discovery.featured.mediaType.displayName}">书籍</span>
+                <span th:text="${discovery.featured.collectionStatus.displayName}">进行中</span>
+                <span th:if="${discovery.featured.rating != null}" th:text="|${discovery.featured.rating} / 10|">9.0 / 10</span>
+            </div>
+            <h2 th:text="${discovery.featured.title}"
+                th:style="|view-transition-name: item-title-${discovery.featured.id};|">作品标题</h2>
+            <div class="hero-actions">
+                <a class="button button-primary" th:href="@{/items/{id}(id=${discovery.featured.id})}">打开这件作品</a>
+                <a class="button button-secondary" th:href="@{/discover(seed=${discovery.nextSeed})}">换一件看看</a>
+            </div>
+            <small>策展只读取你的收藏；同一天与同一批次会得到稳定结果。</small>
+        </div>
+        <a class="discovery-feature-cover" data-cover data-reveal
+           th:href="@{/items/{id}(id=${discovery.featured.id})}"
+           th:attr="data-media=${#strings.toLowerCase(discovery.featured.mediaType.name())},aria-label=|打开 ${discovery.featured.title}|"
+           th:style="|view-transition-name: item-cover-${discovery.featured.id};|">
+            <span class="discovery-cover-index">CURATION / <i th:text="${discovery.seed + 1}">01</i></span>
+            <img th:if="${discovery.featured.coverUrl != null and !#strings.isEmpty(discovery.featured.coverUrl)}"
+                 data-cover-image th:src="${discovery.featured.coverUrl}" th:alt="|${discovery.featured.title} 封面|" decoding="async">
+            <span class="cover-placeholder" data-cover-fallback role="img"
+                  th:hidden="${discovery.featured.coverUrl != null and !#strings.isEmpty(discovery.featured.coverUrl)}"
+                  th:attr="aria-label=|${discovery.featured.title} 的${discovery.featured.mediaType.displayName}封面暂不可用|">
+                <span class="cover-placeholder-label" th:text="${discovery.featured.mediaType.displayName}">书籍</span>
+                <small th:text="${discovery.featured.coverUrl != null and !#strings.isEmpty(discovery.featured.coverUrl) ? '封面暂不可用' : '私人典藏'}">私人典藏</small>
+            </span>
+            <span class="discovery-cover-glass" aria-hidden="true"></span>
+        </a>
+    </section>
+
+    <section class="discovery-empty shell" th:unless="${discovery.hasItems()}" aria-labelledby="discovery-empty-title" data-reveal>
+        <span aria-hidden="true">✦</span>
+        <p class="eyebrow">The gallery is waiting</p>
+        <h1 id="discovery-empty-title">策展厅还在等待第一件作品</h1>
+        <p>添加收藏后，这里会从你真实拥有、正在体验和已经完成的作品中组织每日展览。</p>
+        <a class="button button-primary" th:href="@{/items/new}">添加第一件作品</a>
+    </section>
+
+    <div th:if="${discovery.hasItems()}">
+        <section class="discovery-rail-section shell" aria-labelledby="continue-title"
+                 th:if="${not #lists.isEmpty(discovery.continueItems)}">
+            <div class="discovery-heading" data-reveal>
+                <div><p class="eyebrow">Gallery 01 · Continue</p><h2 id="continue-title">继续未完的旅程</h2></div>
+                <p>正在进行或暂时搁置的作品，不必从头开始。</p>
+            </div>
+            <div class="discovery-rail">
+                <a class="discovery-card" th:each="item : ${discovery.continueItems}" data-cover data-reveal
+                   th:href="@{/items/{id}(id=${item.id})}"
+                   th:attr="data-media=${#strings.toLowerCase(item.mediaType.name())},aria-label=|继续 ${item.title}|">
+                    <span class="discovery-card-cover">
+                        <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}" data-cover-image
+                             th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" loading="lazy" decoding="async">
+                        <span class="cover-placeholder" data-cover-fallback aria-hidden="true"
+                              th:hidden="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}">
+                            <span class="cover-placeholder-label" th:text="${item.mediaType.displayName}">书籍</span><small>继续体验</small>
+                        </span>
+                    </span>
+                    <span class="discovery-card-copy"><small th:text="${item.collectionStatus.displayName}">进行中</small><strong th:text="${item.title}">标题</strong><i>继续 ↗</i></span>
+                </a>
+            </div>
+        </section>
+
+        <section class="discovery-rail-section shell" aria-labelledby="revisit-title"
+                 th:if="${not #lists.isEmpty(discovery.revisitItems)}">
+            <div class="discovery-heading" data-reveal>
+                <div><p class="eyebrow">Gallery 02 · Revisit</p><h2 id="revisit-title">和久别的作品重逢</h2></div>
+                <p>从完成时间更早的作品开始，看看记忆有没有改变。</p>
+            </div>
+            <div class="discovery-rail discovery-rail-revisit">
+                <a class="discovery-card" th:each="item : ${discovery.revisitItems}" data-cover data-reveal
+                   th:href="@{/items/{id}(id=${item.id})}"
+                   th:attr="data-media=${#strings.toLowerCase(item.mediaType.name())},aria-label=|重看 ${item.title}|">
+                    <span class="discovery-card-cover">
+                        <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}" data-cover-image
+                             th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" loading="lazy" decoding="async">
+                        <span class="cover-placeholder" data-cover-fallback aria-hidden="true"
+                              th:hidden="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}">
+                            <span class="cover-placeholder-label" th:text="${item.mediaType.displayName}">书籍</span><small>值得重看</small>
+                        </span>
+                    </span>
+                    <span class="discovery-card-copy"><small th:text="|完成于 ${#temporals.format(item.finishDate, 'yyyy.MM')}|">完成时间</small><strong th:text="${item.title}">标题</strong><i th:text="${item.rating != null ? item.rating + ' / 10' : '再次打开 ↗'}">再次打开</i></span>
+                </a>
+            </div>
+        </section>
+
+        <section class="discovery-notes shell" aria-labelledby="unrated-title"
+                 th:if="${not #lists.isEmpty(discovery.unratedItems)}">
+            <div class="discovery-heading" data-reveal>
+                <div><p class="eyebrow">Gallery 03 · Unwritten</p><h2 id="unrated-title">还没有写下分数</h2></div>
+                <p>不是催促，只是为尚未落笔的感受留一盏灯。</p>
+            </div>
+            <ol class="discovery-note-list">
+                <li th:each="item, stat : ${discovery.unratedItems}" data-reveal>
+                    <span th:text="|0${stat.count}|">01</span>
+                    <div><small th:text="|${item.mediaType.displayName} · ${item.collectionStatus.displayName}|">类型</small><strong th:text="${item.title}">标题</strong></div>
+                    <a th:href="@{/items/{id}/edit(id=${item.id})}">补充评分 <span aria-hidden="true">↗</span></a>
+                </li>
+            </ol>
+        </section>
+
+        <section class="discovery-surprise shell" aria-labelledby="surprise-title"
+                 th:if="${not #lists.isEmpty(discovery.surpriseItems)}" data-reveal>
+            <div>
+                <p class="eyebrow">After hours · Random shelf</p>
+                <h2 id="surprise-title">再随手翻几件</h2>
+                <p th:text="|从 ${discovery.totalCount} 件私人收藏中排出的这一批，不修改任何记录。|">随机一批</p>
+                <a class="button button-secondary" th:href="@{/discover(seed=${discovery.nextSeed})}">重新洗牌</a>
+            </div>
+            <div class="discovery-spines" aria-label="随机收藏书脊">
+                <a th:each="item, stat : ${discovery.surpriseItems}" th:href="@{/items/{id}(id=${item.id})}"
+                   th:style="|--spine-index: ${stat.index};|" th:attr="data-media=${#strings.toLowerCase(item.mediaType.name())}">
+                    <small th:text="${item.mediaType.displayName}">书籍</small><strong th:text="${item.title}">标题</strong>
+                </a>
+            </div>
+        </section>
+    </div>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 从拥有的作品里，再发现一次喜欢</div></footer>
+</body>
+</html>

@@ -72,7 +72,9 @@ class HomeControllerTests {
                 .andExpect(content().string(containsString("data-command-query")))
                 .andExpect(content().string(containsString("data-command-search=\"添加 新建 条目 add create 自动填写\"")))
                 .andExpect(content().string(containsString("data-command-search=\"年度回顾 review 年终总结 时光回廊 统计 timeline\"")))
+                .andExpect(content().string(containsString("data-command-search=\"今日策展 discover 发现 推荐 随机 继续体验 重逢\"")))
                 .andExpect(content().string(containsString("href=\"/review\"")))
+                .andExpect(content().string(containsString("href=\"/discover\"")))
                 .andExpect(content().string(containsString("src=\"/js/app.js\"")));
     }
 

@@ -5,15 +5,13 @@
 ## 最近一次完整自动验证
 
 - 日期：2026-08-11
-- 对应阶段：M15 年度时光回廊
+- 对应阶段：M16 今日策展厅
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
-- 定向 `AnnualReviewServiceTests,AnnualReviewControllerTests,HomeControllerTests,HelpControllerTests`：8 个测试通过；覆盖聚合口径、月份/类型、均分、精选排序、合并时间线、空年份与三个站内入口
-- 执行 `.\mvnw.cmd test`：通过，118 个测试，0 失败、0 错误；Spring Boot 上下文、Spring Data 年份查询、Flyway V1–V3 和 MySQL 8.4 校验正常
-- 执行 `.\mvnw.cmd package`：通过，118 个测试全部通过并生成可执行 JAR
-- 打包 JAR 显式连接独立 `media_game_collection_test`；Edge/Chromium 以四类型临时条目和两条体验记录验证真实年度摘要、12 月节奏、四类型星图、坏封面回退、8 件上限内的精选作品、24 个上限内的合并时间线、首页/Spotlight 入口和空年份
-- 浏览器矩阵覆盖 1440×1000、1024×768、390×844、320×640；日间与夜间截图目视通过，根级横向溢出均为 0，非预期控制台/页面错误为 0
-- 降级验收：`prefers-reduced-motion` 下年度环境光/轨道动画关闭；禁用 JavaScript 时年份选择、统计内容和作品链接可用；封面请求失败时显示既有可访问占位
-- 临时条目与体验记录全部清理，开发库没有被本轮最终验收使用；应用进程停止且 8080 端口释放
+- 定向 `DiscoveryServiceTests,DiscoveryControllerTests,HomeControllerTests,HelpControllerTests`：8 个测试通过；覆盖种子归一/稳定/变化、语义分组、上限、空收藏与站内入口
+- 执行 `.\mvnw.cmd test` 与 `.\mvnw.cmd package`：通过，122 个测试，0 失败、0 错误，并生成可执行 JAR
+- 打包 JAR 显式连接独立测试库；Edge/Chromium 以 8 件四类型临时样本验证主推、继续、重逢、待评分、随机书架、坏封面和空收藏
+- 浏览器矩阵覆盖 1024×768、390×844、320×640，桌面日间与 320px 夜间截图目视通过；根级横向溢出为 0，非预期控制台/页面错误为 0
+- 降级验收：减少动态效果关闭光束动画；禁用 JavaScript 时核心分组和详情链接可用；临时样本全部清理，应用停止且 8080 端口释放
 - 仓库中的 `application.properties` 仍通过 `${MYSQL_PASSWORD}` 注入密码；临时 URL、真实密码和截图/日志均未进入受跟踪文件
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
@@ -43,6 +41,7 @@
 | V-020 | M13 全站效率与精细交互 | Home/Help WebMvc 语义与资源契约；1440/390/320px 真实浏览器的快捷键、模糊匹配、收藏直搜、会话最近条目、Servlet URL 重写、键盘/焦点、44px、减少动态效果、无 JavaScript 和横向溢出检查 | 通过 |
 | V-021 | M14 昼夜档案室主题系统 | Help WebMvc 与主题/图标资源契约；15 个模板初始化审计；打包 JAR 的系统/日间/夜间、持久化、系统实时变化、快速切换、7 路由+404、1440/390/320px、减少动态效果、强制色彩、无 JavaScript 与横向溢出检查 | 通过 |
 | V-022 | M15 年度时光回廊 | `AnnualReviewServiceTests`/`AnnualReviewControllerTests`、Home/Help 入口契约；打包 JAR 独立测试库四类型真实数据，1440/1024/390/320px、日夜主题、坏图、空年份、减少动态效果、无 JavaScript、控制台与横向溢出检查 | 通过 |
+| V-023 | M16 今日策展厅 | `DiscoveryServiceTests`/`DiscoveryControllerTests`、Home/Help 入口契约；打包 JAR 独立测试库 8 件四类型样本，种子稳定/变化、四组策展、坏图、空库、1024/390/320px、日夜、减少动态效果、无 JavaScript、控制台与横向溢出检查 | 通过 |
 
 ## 运行与数据库验证
 
@@ -56,6 +55,7 @@
 - 2026-08-11 M13（独立测试库、端口 8080）：1440/390/320px 复核 Spotlight 打开、静态与子序列命令、无命中词进入收藏库搜索、真实详情写入会话最近条目、键盘导航、Enter、Escape/焦点归还、触控目标与横向溢出。创建后的 `;jsessionid` 路径经规范化后正确记录为稳定详情 URL，404 不会入列；减少动态效果、无 JavaScript 及桌面/移动截图单独通过。首次脚本使用装饰 class 和经 PowerShell 管道损坏的中文字面量导致误报；最近条目首轮又暴露 URL 重写未归一化，修复后用最新静态资源重跑通过。ID 916–919 均删除并返回 404，进程停止且 8080 端口释放。
 - 2026-08-11 M14（开发库只读、端口 8080）：使用最终打包 JAR 复核 1440/390/320px 的首页、收藏库、新增、标签、数据、资料、帮助和 404；三态初始化、跨页记忆、系统偏好实时变化、快速连续点击、夜间表单/固定操作、44px 和无横向溢出通过。减少动态效果、强制色彩、无 JavaScript 与桌面/移动截图单独通过。首轮连续点击测试发现 View Transition 覆盖层短暂拦截下一次指针操作，增加覆盖层 `pointer-events: none` 后重打包并通过；视觉复核发现固定保存栏选择器把 `.has-js` 误写为后代，修正为根元素同类选择器后通过。没有创建条目或修改业务数据，进程停止且端口释放。
 - 2026-08-11 M15（独立测试库、端口 8080）：使用打包 JAR 创建书籍/电影/剧集/游戏各一件及两条体验记录，验证年度四项指标、2/4/8 月节奏、四类型星图、评分排序精选、入藏/完成/记录合并时间线、坏封面回退、首页与 Spotlight 入口和 2025 空年份。1440/1024/390/320px 根级横向溢出均为 0；日间桌面和 320px 夜间长截图、减少动态效果、无 JavaScript 单独通过。首轮浏览器脚本误用了 `browser.request`，随后又发现 Servlet `;jsessionid` 解析过严；均为验收脚本问题，修正后最终矩阵通过。所有临时条目已删除，测试应用停止且 8080 释放。
+- 2026-08-11 M16（独立测试库、端口 8080）：打包 JAR 创建 8 件四类型临时样本，验证日期/种子稳定结果与换种变化、继续/重逢/待评分/随机分组、坏封面回退和清空后的空态。1024/390/320px 根级横向溢出为 0；日间桌面、320px 夜间、减少动态效果与无 JavaScript 单独通过，非预期控制台错误为 0。样本全部删除，应用停止且端口释放。
 - M0 曾验证 Spring Boot 成功启动、JPA/Hikari 连接 MySQL，`GET /` 返回 HTTP 200，Thymeleaf 显示中文测试首页。
 - M1 Repository 测试使用事务回滚；验证结束时 `collection_items` 记录数为 0，未残留测试行。
 - M2 使用打包 JAR 和真实 MySQL 验证 `GET /`、`GET /items`、`GET /items/new`、CSS、创建、详情、编辑、更新、删除以及删除后 404；最终列表不再包含验收条目。
@@ -98,11 +98,11 @@
 | 9 | JSON 和 CSV 导入导出实际往返 | 通过 | M9 `BackupServiceTests` 与真实 HTTP 往返验收 |
 | 10 | Flyway 可在空数据库建立完整结构 | 通过 | M8 空测试库从零迁移 V1–V3（V-009） |
 | 11 | 已有数据库不静默删除数据 | 通过 | M8 已有库基线 + 幂等迁移，行数前后一致（V-009） |
-| 12 | 自动测试和 Maven 构建全部通过 | 通过 | `.\mvnw.cmd test` 118 个测试、`.\mvnw.cmd package`（M15） |
+| 12 | 自动测试和 Maven 构建全部通过 | 通过 | `.\mvnw.cmd test` 122 个测试、`.\mvnw.cmd package`（M16） |
 | 13 | Docker 配置和运行说明完整 | 配置已提供，运行待外部环境验证 | Dockerfile、docker-compose.yml、README；本机无 Docker |
 | 14 | 新电脑可按 README 配置和运行 | 通过 | README 流程在本机（开发库/测试库）完整执行；Docker 路径待验证 |
 | 15 | 数据库密码和密钥未进入 Git | 通过 | 敏感信息扫描与 `git diff` 检查 |
-| 16 | 所有项目文档与实际代码状态一致 | 通过 | 2026-08-11 完整 M15 同步更新 README/USER_GUIDE/CURRENT_STATUS/PROJECT_PLAN/PRODUCT_DESIGN/TECHNICAL_DECISIONS/DEVELOPMENT_LOG/VERIFICATION/HANDOFF |
+| 16 | 所有项目文档与实际代码状态一致 | 通过 | 2026-08-11 完整 M16 同步更新 README/USER_GUIDE/CURRENT_STATUS/PROJECT_PLAN/PRODUCT_DESIGN/TECHNICAL_DECISIONS/DEVELOPMENT_LOG/VERIFICATION/HANDOFF |
 | 17 | 本地分支与 `origin/main` 同步 | 通过 | 完整 M15 使用普通快进推送；最终以 `git rev-parse HEAD` 与 `git rev-parse origin/main` 相等复核 |
 | 18 | 最终工作区干净 | 通过 | 完整 M15 代码、测试和文档提交并推送后以 `git status --short --branch` 复核 |
 
