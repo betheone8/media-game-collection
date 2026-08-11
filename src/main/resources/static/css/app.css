@@ -746,7 +746,7 @@ button { cursor: pointer; }
 }
 ::view-transition-group(root) {
     background: var(--paper);
-    animation-duration: .52s;
+    animation-duration: .68s;
 }
 ::view-transition-image-pair(root) {
     isolation: auto;
@@ -757,15 +757,59 @@ button { cursor: pointer; }
     transform-origin: 50% 18%;
     backface-visibility: hidden;
 }
-::view-transition-old(root) { animation: page-leave .26s cubic-bezier(.4, 0, 1, 1) both; }
-::view-transition-new(root) { animation: page-enter .52s var(--ease-out) both; }
+::view-transition-old(root) { animation: page-leave .32s cubic-bezier(.4, 0, .6, 1) both; }
+::view-transition-new(root) { animation: page-enter .68s var(--ease-out) .06s both; }
+
+@keyframes page-leave {
+    to {
+        opacity: 0;
+        transform: translateY(-14px) scale(.98);
+        filter: blur(3px);
+    }
+}
+
+@keyframes page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(.96);
+        filter: blur(5px);
+    }
+}
 
 .page-transition-fallback body {
-    animation: fallback-page-enter .42s var(--ease-out) both;
+    animation: fallback-page-enter .58s var(--ease-out) both;
 }
 .page-transition-fallback.is-page-leaving body {
     pointer-events: none;
-    animation: fallback-page-leave .18s cubic-bezier(.4, 0, 1, 1) both;
+    animation: fallback-page-leave .28s cubic-bezier(.4, 0, .6, 1) both;
+}
+
+@keyframes fallback-page-leave {
+    to {
+        opacity: 0;
+        transform: translateY(-12px) scale(.98);
+        filter: blur(2px);
+    }
+}
+
+@keyframes fallback-page-enter {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(.97);
+        filter: blur(4px);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+        animation: none !important;
+    }
+
+    .page-transition-fallback body,
+    .page-transition-fallback.is-page-leaving body {
+        animation: none !important;
+    }
 }
 
 .skip-link {
@@ -1203,10 +1247,18 @@ details summary::-webkit-details-marker { display: none; }
 .motion-ready [data-reveal].is-visible .yearly-bar-fill { animation: column-grow .85s var(--ease-out) both; transform-origin: bottom; }
 
 @keyframes page-leave {
-    to { opacity: 0; transform: translateY(-7px) scale(.992); }
+    to {
+        opacity: 0;
+        transform: translateY(-14px) scale(.98);
+        filter: blur(3px);
+    }
 }
 @keyframes page-enter {
-    from { opacity: 0; transform: translateY(16px) scale(.988); }
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(.96);
+        filter: blur(5px);
+    }
 }
 @keyframes fallback-page-leave {
     to { opacity: 0; transform: translateY(-5px) scale(.995); }
@@ -2072,8 +2124,8 @@ details summary::-webkit-details-marker { display: none; }
     --sky-blue-light: #a0b5cc;
     --navy: #7a93a8;
     --navy-deep: #6a8396;
-    --copper: #e8956f;
-    --copper-dark: #d67d55;
+    --copper: #c9956d;
+    --copper-dark: #b8835a;
     --line: #3d3227;
     --success: #7a9d88;
     --danger: #d68876;
@@ -2150,13 +2202,13 @@ html.theme-transitioning::view-transition-new(root) {
 
 :root[data-theme="dark"] body {
     background:
-        radial-gradient(circle at 0 0, rgba(232, 149, 111, .09), transparent 28rem),
+        radial-gradient(circle at 0 0, rgba(201, 149, 109, .08), transparent 28rem),
         linear-gradient(150deg, #1a1612 0%, #1e1814 58%, #140f0c 100%);
 }
 :root[data-theme="dark"] body::before {
     background:
-        radial-gradient(65rem 48rem at 98% 2%, rgba(232, 149, 111, .13), transparent 58%),
-        radial-gradient(50rem 38rem at 2% 98%, rgba(139, 163, 192, .09), transparent 52%);
+        radial-gradient(65rem 48rem at 98% 2%, rgba(201, 149, 109, .11), transparent 58%),
+        radial-gradient(50rem 38rem at 2% 98%, rgba(139, 163, 192, .08), transparent 52%);
 }
 :root[data-theme="dark"] body::after { opacity: .08; filter: invert(1); }
 
@@ -2220,7 +2272,7 @@ html.theme-transitioning::view-transition-new(root) {
     color: #fff;
     background: var(--copper);
     border-color: var(--copper);
-    box-shadow: 0 6px 18px rgba(232, 149, 111, .28);
+    box-shadow: 0 4px 14px rgba(201, 149, 109, .24);
 }
 :root[data-theme="dark"] .collection-category-badge {
     background: rgba(255, 255, 255, .15);
@@ -2267,8 +2319,8 @@ html.theme-transitioning::view-transition-new(root) {
 
 :root[data-theme="dark"] .button-secondary { border-color: #4a3828; color: var(--ink); background: rgba(255, 255, 255, .05); }
 :root[data-theme="dark"] .button-secondary:hover { border-color: var(--copper); background: rgba(200, 146, 42, .1); }
-:root[data-theme="dark"] .button-primary { color: #fff; background: var(--copper); box-shadow: 0 12px 30px rgba(232, 149, 111, .28); }
-:root[data-theme="dark"] .button-primary:hover { background: var(--copper-dark); }
+:root[data-theme="dark"] .button-primary { color: #fff; background: var(--copper); box-shadow: 0 8px 20px rgba(201, 149, 109, .22); }
+:root[data-theme="dark"] .button-primary:hover { background: var(--copper-dark); box-shadow: 0 12px 28px rgba(201, 149, 109, .28); }
 :root[data-theme="dark"] .long-copy { color: #c4b8a0; }
 :root[data-theme="dark"] .breadcrumb a,
 :root[data-theme="dark"] .text-link,
