@@ -593,53 +593,6 @@
         });
     }
 
-    function setupPointerLight() {
-        if (!finePointer.matches || reducedMotion.matches) {
-            return;
-        }
-        var pointerFrame = 0;
-        var pointerX = window.innerWidth * 0.72;
-        var pointerY = window.innerHeight * 0.22;
-
-        document.addEventListener('pointermove', function (event) {
-            pointerX = event.clientX;
-            pointerY = event.clientY;
-            if (pointerFrame) {
-                return;
-            }
-            pointerFrame = window.requestAnimationFrame(function () {
-                root.style.setProperty('--pointer-x', pointerX + 'px');
-                root.style.setProperty('--pointer-y', pointerY + 'px');
-                pointerFrame = 0;
-            });
-        }, {passive: true});
-    }
-
-    function setupTiltCards() {
-        if (!finePointer.matches || reducedMotion.matches) {
-            return;
-        }
-        var cards = document.querySelectorAll('.item-card, .feature-card, .hero-shelf, .hero-archive');
-        cards.forEach(function (card) {
-            card.classList.add('can-tilt');
-            card.addEventListener('pointermove', function (event) {
-                var bounds = card.getBoundingClientRect();
-                var x = (event.clientX - bounds.left) / bounds.width;
-                var y = (event.clientY - bounds.top) / bounds.height;
-                card.style.setProperty('--tilt-x', ((0.5 - y) * 4).toFixed(2) + 'deg');
-                card.style.setProperty('--tilt-y', ((x - 0.5) * 5).toFixed(2) + 'deg');
-                card.style.setProperty('--card-light-x', (x * 100).toFixed(1) + '%');
-                card.style.setProperty('--card-light-y', (y * 100).toFixed(1) + '%');
-            });
-            card.addEventListener('pointerleave', function () {
-                card.style.setProperty('--tilt-x', '0deg');
-                card.style.setProperty('--tilt-y', '0deg');
-                card.style.setProperty('--card-light-x', '50%');
-                card.style.setProperty('--card-light-y', '0%');
-            });
-        });
-    }
-
     function setupPressEffects() {
         document.addEventListener('pointerdown', function (event) {
             if (reducedMotion.matches) {
@@ -928,8 +881,7 @@
     setupFormGuidance();
     setupRevealMotion();
     setupCounters();
-    setupPointerLight();
-    setupTiltCards();
+
     setupPressEffects();
     setupConstellation();
     setupExhibitionGallery();
