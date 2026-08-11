@@ -19,4 +19,11 @@
     document.documentElement.dataset.theme = resolved;
     document.documentElement.dataset.themePreference = preference;
     document.documentElement.style.colorScheme = resolved;
+    document.documentElement.style.backgroundColor = resolved === 'dark' ? '#1a1410' : '#f8f6f1';
+
+    var supportsCrossDocumentTransition = 'onpageswap' in window && window.CSS &&
+        window.CSS.supports('view-transition-name: root');
+    if (!supportsCrossDocumentTransition) {
+        document.documentElement.classList.add('page-transition-fallback');
+    }
 }());

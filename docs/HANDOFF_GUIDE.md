@@ -157,6 +157,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.1 Git 与阶段状态
 
 - 当前分支：`main`。
+- `9baa984` 之后的当前工作区包含一个未提交的页面切换维护批次：增强跨文档 View Transition、为旧浏览器增加链接级降级动画，并用当前主题根背景消除深色切页白闪；145 个测试与打包、Edge 原生/降级/减少动态效果 smoke 已通过。恢复时不得把这些修改误当成无关脏文件或直接丢弃，准确状态以 `CURRENT_STATUS.md` 和 `git diff` 为准。
 - 第一大部分功能提交：`85a0a44 feat: complete first release and M10 metadata enhancements`；同步确认提交：`8a7fc13 docs: confirm first part synchronization`。
 - 第二大部分 M11、M12A、M12B 分别以 `529cd03 feat: add smart fill and in-app guidance`、`9f55453 feat: add immersive visual and motion foundation`、`ef963bc feat: add immersive collection showcase` 保存；M12C 与无 JavaScript 回填收尾分别以 `11a5911`、`90d714e` 保存并同步。
 - M12A 范围：暖色展柜功能玻璃、共享渐进增强脚本、移动菜单、滚动/reveal/按钮/卡片反馈、列表到详情封面转场，以及减少动态效果/键盘/强制色彩降级。M12B 范围：`view=showcase` 第三视图、查询参数保留和基于 `stats.recentAdded` 的首页五封面档案墙。M12C 范围：坏封面浏览器端回退、表单步骤和固定操作、无 JavaScript 基础模式、320px/200% 缩放、完整键盘路径、减少动态效果与强制色彩收尾。
@@ -504,6 +505,7 @@ Controller 测试主要锁定可访问语义、关键文案、数据属性、链
 
 - 一键启动入口已使用独立端口 18082 实际启动；`/`、`/items`、`/tags`、`/data` 返回 HTTP 200，验证进程树随后完整停止，无残留监听。
 - 2026-08-11 M21 最终 `.\mvnw.cmd test` 的 145 个测试和 `.\mvnw.cmd package` 均通过；若当前平台复发 KI-005，可使用以下仅指向本机独立测试库的进程级覆盖，该值未写入仓库：
+- 2026-08-11 页面切换维护批次重新执行 `.\mvnw.cmd package`，145 个测试全部通过；Edge 深色原生跨页转场、390px 降级动画与减少动态效果路径通过，根背景不再暴露白色画布。该批次当前仍未提交。
 - 本轮交接增强后再次完成 145 个测试与打包；本指南覆盖 151 个受跟踪源码/配置/测试文件名，Markdown 相对链接、差异空白和敏感模式静态检查通过，证据见 `VERIFICATION.md`。
 
 ```powershell
@@ -542,11 +544,12 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 
 验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
 
-## 5. 下一开发单元：定义 M22
+## 5. 下一开发单元：先闭合页面切换维护批次，再定义 M22
 
-M0–M21 已完成并验证。恢复时边界如下：
+M0–M21 已完成并验证；当前另有已实现、已验证但未提交的页面切换维护批次。恢复时边界如下：
 
-- 先只读核验 `main`、工作区、最新日志及 `origin/main`；预期 `HEAD == origin/main` 且工作区干净。不得重置、覆盖、变基或丢弃既有里程碑提交。
+- 先只读核验 `main`、工作区、最新日志及 `origin/main`；预期 `HEAD == origin/main == 9baa984`，但页面切换代码、测试和文档会使工作区非干净。不得重置、覆盖、变基或丢弃这批已验证修改。
+- 先由用户验收页面切换节奏；只有获得明确 Git 授权后才提交和推送。闭合该维护批次后，下一产品开发单元仍是定义 M22。
 - 不重复实现 M11–M21；根据后续明确指令定义 M22 的单一范围、产品行为和验收矩阵，再开始代码修改。
 - 不自动新增数据库结构、依赖、外部 AI 或凭据型服务。
 - 既定顺序已经执行完毕。用户此前的连续开发授权不等于无限扩展产品方向，也不授权接入新的外部系统、凭据或数据库结构。

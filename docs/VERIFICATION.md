@@ -5,6 +5,17 @@
 ## 最近一次完整自动验证
 
 - 日期：2026-08-11
+- 对应阶段：页面切换动效与主题白闪修复（page-transition，未提交工作区）
+- 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4 独立测试库；数据库密码由 `MYSQL_PASSWORD` 注入
+- bundled Node 对 `app.js`、`theme-init.js` 语法检查通过；`HelpControllerTests` 2 个测试通过
+- 执行 `.\mvnw.cmd package`：**145 个测试，0 失败、0 错误，BUILD SUCCESS**，生成最新可执行 JAR
+- Edge/Chromium 原生路径：深色首页→收藏库的 `pageswap`/`pagereveal` 均携带 View Transition；切页前后 HTML 根背景为 `rgb(26, 20, 16)`，无控制台错误、根级横向溢出为 0
+- 390px 降级路径：`fallback-page-leave` 生效并在约 180ms 后导航；减少动态效果时动画为 `none` 且不增加脚本等待
+- 应用仅连接独立测试库且未创建数据；验收进程停止，端口 18086 已释放
+
+## 上一次完整自动验证
+
+- 日期：2026-08-11
 - 对应阶段：配色重构与鼠标特效清理（color-rework，commit `ce39d3d`）
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
 - 纯 CSS/JS 变更，无业务逻辑、数据库结构或 Thymeleaf `th:*` 属性改动
@@ -12,7 +23,7 @@
 - 仓库中的 `application.properties` 仍通过 `${MYSQL_PASSWORD}` 注入密码；无新增密钥或外部服务
 - 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
 
-## 上一次完整自动验证
+## 前一次完整自动验证
 
 - 日期：2026-08-11
 - 对应阶段：前端视觉精修（frontend-polish，commit `72ab242`）
@@ -75,9 +86,11 @@
 | V-026 | M19 典藏年轮 | `ChronicleServiceTests`/`ChronicleControllerTests`、AnnualReview/Home/Help 回归；打包 JAR 独立测试库 8 件/2 记录/4 年份/18 事件，生涯摘要、年份互链、四媒体构成、筛选/Escape、坏图、1024/390/320px、日夜、减少动态效果、无 JavaScript、控制台与横向溢出检查 | 通过 |
 | V-027 | M20 作品对照室 | `ComparisonServiceTests`/`ComparisonControllerTests`、CollectionItem/Home/Help 回归；打包 JAR 独立测试库 2 件/3 标签，详情预选、公共/专属刻度、标签交并集、交换/重复选择、坏图、1440/1024/390/320px、日夜、减少动态效果、无 JavaScript、reveal、控制台与横向溢出检查 | 通过 |
 | V-028 | M21 体验航程台 | `JourneyServiceTests`/`JourneyControllerTests`、Home/Help 回归；打包 JAR 独立测试库 4 条活动航程/1 条完成记录，跨媒体刻度、无刻度文字、焦点/均值/最近抵达、筛选/Escape、坏图、1440/1024/390/320px、日夜、减少动态效果、无 JavaScript、reveal、控制台与横向溢出检查 | 通过 |
+| V-029 | 页面切换动效与主题白闪修复 | Help 静态资源契约；Edge/Chromium 原生 `pageswap`/`pagereveal`、深色根背景、390px 降级动画、减少动态效果、控制台与横向溢出检查 | 通过 |
 
 ## 运行与数据库验证
 
+- 2026-08-11 页面切换动效（独立测试库、端口 18086）：Edge/Chromium 深色首页→收藏库触发原生跨文档 View Transition，HTML 根背景在切页前后保持暖棕 `rgb(26, 20, 16)`；模拟不支持 `pageswap` 时，390px 页面执行短促退出动画后导航；减少动态效果时不播放动画、不增加延时。三条路径均无根级横向溢出，原生路径无控制台错误；应用停止且端口释放。
 - Windows 一键启动：根目录 `start.cmd` 调用 `scripts/start-mediashelf.ps1`；使用独立端口 18082 的无浏览器验证模式成功启动，`/`、`/items`、`/tags`、`/data` 均返回 HTTP 200；验证结束后启动器、Maven 与 Java 进程树均已停止，端口无残留监听。缺少 `MYSQL_PASSWORD` 时明确失败并返回退出码 1。
 - 2026-08-10 第一版收尾：独立测试库、端口 18083 创建临时书籍后，按 `bookAuthor` 关键词搜索命中，紧凑列表渲染并保留 `view=list`；86 个汉字体验记录显示 255 字节友好提示。临时条目 ID 289 已删除，详情 404，端口已释放。
 - 2026-08-10 M10 收尾（独立测试库、端口 18084）：`GET /metadata` HTTP 200 并显示书籍/剧集两类入口；`GET /metadata/series?query=Dark` HTTP 200，打包应用从 TVmaze 取得真实候选并生成预填链接；剧集新增表单正确预填标题、`SERIES/WISHLIST`、首播日期、时长和封面。`GET /metadata/books?query=Earthsea` 在约 5.0 秒进入 KI-008 友好降级，HTTP 200；成功响应映射由 Mock HTTP 测试覆盖。验收未提交表单或写入收藏，应用已停止，18084 无监听。

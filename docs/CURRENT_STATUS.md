@@ -4,8 +4,32 @@
 - 当前分支：`main`
 - 第一大部分：M0–M10 已完成、提交并同步
 - 第二大部分：M11–M21 已完成并验证
-- 当前开发单元：配色重构与鼠标特效清理（无编号独立批次）— `DONE`
-- 任务状态：配色重构已完整实施并验证通过，commit `ce39d3d` 已推送
+- 当前开发单元：页面切换动效与主题白闪修复（无编号独立批次）— `DONE`
+- 任务状态：实现与验证已完成；当前工作区尚未提交、尚未推送
+
+## 本轮修改范围（page-transition）
+
+**目标**：站内页面不再直接闪切；为支持跨文档 View Transition 的浏览器提供清晰但克制的旧页退出/新页进入动画，为不支持的浏览器提供链接级降级动画，并消除深色主题切页时露出默认白色画布的问题。
+
+### 已改动文件
+
+- `static/css/app.css`：HTML 与 View Transition 过渡层使用当前主题纸张色；根页面采用 0.26 秒退出和 0.52 秒进入动画；新增无原生转场浏览器的进入/退出动画；减少动态效果时全部关闭。
+- `static/js/theme-init.js`：首帧同步写入主题背景色，并检测 `pageswap` 能力以启用降级路径。
+- `static/js/app.js`：新增站内普通链接降级转场，跳过外部链接、下载、新窗口、修饰键和同页锚点；主题切换同步维护根背景色。
+- `HelpControllerTests`：增加原生转场、主题背景、降级路径和无障碍规则的静态资源契约。
+
+### 验证结果
+
+- bundled Node 对 `app.js`、`theme-init.js` 的语法检查通过。
+- `HelpControllerTests`：2 个测试通过。
+- `.\mvnw.cmd package`：145 个测试，0 失败、0 错误，BUILD SUCCESS，并生成最新 JAR。
+- Edge/Chromium：1280px 深色首页→收藏库触发原生 `pageswap`/`pagereveal`，根背景全程为暖棕主题色，无控制台错误、无横向溢出。
+- 390px 降级模拟：旧页退出 class 与动画生效，约 180ms 后导航；目标页无横向溢出。
+- `prefers-reduced-motion: reduce`：降级动画为 `none`，导航不增加人为等待。
+
+### 工作区与 Git
+
+当前基线仍为 `main` 的 `9baa984`，与本地跟踪的 `origin/main` 一致。上述页面转场代码、测试和文档仍是未提交修改；未强推、未变基、未改写历史。
 
 ## 本轮修改范围（color-rework）
 
@@ -77,10 +101,9 @@
 
 ## 准确下一步
 
-若继续视觉精修，建议方向：
-1. narrative 页面（review / chronicle / discover / constellation / exhibitions / compare / journeys）统一 hero 高度与内容卡风格；
-2. 全局 `@keyframes` reveal 动画时序调优；
-3. 移动端 390/320px 断点复核，重点检查 hero-explore chips 换行与 detail-cover sticky 行为。
+1. 由用户在实际浏览器中确认页面切换的速度与位移是否符合预期；需要更快或更柔和时只调整本批次 motion 参数。
+2. 用户明确授权后，将页面切换代码、测试和职责文档作为单一目的提交并普通推送；当前不得声称已提交或已同步。
+3. 闭合该维护批次后，如继续产品开发，再为 M22 定义单一范围和验收矩阵。
 
 ## 恢复与复核命令
 

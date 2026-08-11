@@ -6,6 +6,51 @@
     var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     root.classList.add('has-js');
 
+    function setupPageTransitions() {
+        if (!root.classList.contains('page-transition-fallback') || reducedMotion.matches) {
+            return;
+        }
+
+        var navigating = false;
+        document.addEventListener('click', function (event) {
+            if (navigating || event.defaultPrevented || event.button !== 0 ||
+                event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+                return;
+            }
+
+            var link = event.target.closest && event.target.closest('a[href]');
+            if (!link || link.hasAttribute('download') || link.dataset.noPageTransition !== undefined ||
+                (link.target && link.target !== '_self')) {
+                return;
+            }
+
+            var destination;
+            try {
+                destination = new URL(link.href, window.location.href);
+            } catch (error) {
+                return;
+            }
+
+            if (destination.origin !== window.location.origin ||
+                (destination.pathname === window.location.pathname &&
+                    destination.search === window.location.search && destination.hash)) {
+                return;
+            }
+
+            event.preventDefault();
+            navigating = true;
+            root.classList.add('is-page-leaving');
+            window.setTimeout(function () {
+                window.location.assign(destination.href);
+            }, 180);
+        });
+
+        window.addEventListener('pageshow', function () {
+            navigating = false;
+            root.classList.remove('is-page-leaving');
+        });
+    }
+
     function setupThemeControl() {
         var control = document.getElementById('theme-control');
         var icon = control && control.querySelector('[data-theme-icon]');
@@ -49,6 +94,7 @@
             root.dataset.themePreference = value;
             root.dataset.theme = resolved;
             root.style.colorScheme = resolved;
+            root.style.backgroundColor = resolved === 'dark' ? '#1a1410' : '#f8f6f1';
             updateControl();
         }
 
@@ -873,6 +919,7 @@
         applyFilter('ALL');
     }
 
+    setupPageTransitions();
     setupThemeControl();
     setupNavigation();
     setupCommandPalette();

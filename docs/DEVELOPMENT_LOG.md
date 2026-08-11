@@ -836,3 +836,25 @@ Git 与后续：
 
 - `.\mvnw.cmd test`：**145 个测试，0 失败、0 错误，BUILD SUCCESS**；纯 CSS/JS 变更，无业务逻辑、数据库结构或 Thymeleaf 属性变更。
 - 改动以 `style: dark mode warm study palette + remove mouse glow/tilt effects` 提交 `ce39d3d` 普通推送至 `origin/main`，不强推、不改写历史。
+
+### 2026-08-11：页面切换动效与主题白闪修复
+
+#### 范围与实现
+
+- 用户要求站内页面切换不再直接闪过，并指出切页时可能短暂露出白底。本轮保持 Spring MVC/Thymeleaf 普通导航，不改业务路由、数据库、依赖或表单行为。
+- 保留既有 `@view-transition { navigation: auto; }` 和条目封面/标题具名转场，重新设计根页面节奏：旧页 0.26 秒淡出并轻微上移，新页 0.52 秒从下方淡入归位。
+- 为 `html`、`::view-transition` 和根过渡组设置当前主题的 `--paper` 背景；主题初始化与运行时切换同步写入根背景色，避免根快照透明时露出浏览器默认白色画布。
+- `theme-init.js` 使用 `pageswap` 能力检测标记降级环境；`app.js` 对站内普通链接提供 0.18 秒退出动画，明确跳过外部链接、下载、新窗口、修饰键点击和同页锚点。
+- `prefers-reduced-motion` 下原生和降级动画均关闭，降级脚本不增加导航等待。新增 Help 静态资源契约，锁定主题背景、原生转场层和降级路径。
+
+#### 验证
+
+- bundled Node 对 `app.js`、`theme-init.js` 执行 `--check`，语法通过；`HelpControllerTests` 2/2 通过。
+- 使用 KI-005 规定的本机回环独立测试库执行 `.\mvnw.cmd package`：145 个测试通过，0 失败、0 错误，生成最新可执行 JAR。
+- 打包 JAR 连接独立测试库、端口 18086：Edge/Chromium 1280px 深色首页→收藏库的 `pageswap` 与 `pagereveal` 均携带原生 View Transition；切页前后根背景均为 `rgb(26, 20, 16)`，无控制台错误和横向溢出。
+- 390px 模拟缺少 `pageswap`：旧页 `fallback-page-leave` 正常生效，约 180ms 后进入收藏库；目标页无横向溢出。减少动态效果模拟中动画为 `none` 且导航无脚本人为延时。
+- 初次降级 smoke 在 390px 直接点击折叠导航链接而超时，改用可见首页主操作后通过；这是验收脚本选择器问题，不是应用回归。应用进程已停止，18086 端口释放，没有创建或修改业务数据。
+
+#### Git 与后续
+
+- 当前基线为 `9baa984`；本轮代码、测试和文档尚未提交、尚未推送。下一步是用户验收视觉节奏后按明确授权提交，或继续微调动画时长与位移。
