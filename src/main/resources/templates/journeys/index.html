@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" th:href="@{/favicon.svg}" href="/favicon.svg" type="image/svg+xml">
+    <meta name="description" content="把正在阅读、观看和游玩的作品汇成一张清晰的体验航程图">
+    <title>体验航程台｜MediaShelf</title>
+    <script th:src="@{/js/theme-init.js}" src="/js/theme-init.js"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body class="page-journeys">
+<div th:replace="~{fragments/header :: siteHeader('journeys')}"></div>
+
+<main id="main-content" class="journey-main">
+    <section class="journey-hero" aria-labelledby="journey-title">
+        <div class="shell journey-hero-inner">
+            <div class="journey-hero-copy" data-reveal>
+                <p class="eyebrow">Voyage desk · Personal progress atlas</p>
+                <h1 id="journey-title">把每一段正在发生的体验，<span>放回自己的航线上。</span></h1>
+                <p>页数、集数和游戏百分比会保留各自语义；没有自然刻度的作品只展示状态，不制造虚假的精确度。</p>
+                <div class="hero-actions">
+                    <a class="button button-primary" href="#active-journeys" th:if="${journeys.hasActive()}">查看当前航程</a>
+                    <a class="button button-primary" th:href="@{/items/new}" th:unless="${journeys.hasCollection()}">添加第一件作品</a>
+                    <a class="button button-secondary" th:href="@{/items(collectionStatus='IN_PROGRESS')}">打开进行中收藏</a>
+                </div>
+                <p class="journey-privacy"><span aria-hidden="true">●</span> 仅依据本地收藏即时计算 · 不保存额外轨迹</p>
+            </div>
+            <div class="journey-radar" aria-hidden="true" data-reveal>
+                <span class="journey-radar-ring ring-one"></span>
+                <span class="journey-radar-ring ring-two"></span>
+                <span class="journey-radar-ring ring-three"></span>
+                <span class="journey-radar-sweep"></span>
+                <span class="journey-radar-point point-one"></span>
+                <span class="journey-radar-point point-two"></span>
+                <strong th:text="${journeys.activeItems.size()}">0</strong>
+                <small>ACTIVE<br>VOYAGES</small>
+            </div>
+        </div>
+    </section>
+
+    <section class="journey-console shell" aria-labelledby="journey-console-title" data-reveal>
+        <div class="journey-console-heading">
+            <div>
+                <p class="eyebrow">Live instruments</p>
+                <h2 id="journey-console-title">此刻的航行仪表</h2>
+            </div>
+            <p>只统计进行中与已搁置作品；平均进度仅使用拥有真实总量或百分比的条目。</p>
+        </div>
+        <div class="journey-stats" aria-label="体验航程摘要">
+            <article><span>01</span><strong class="stat-value" th:text="${journeys.underwayCount}">0</strong><small>正在航行</small></article>
+            <article><span>02</span><strong class="stat-value" th:text="${journeys.heldCount}">0</strong><small>暂泊航线</small></article>
+            <article><span>03</span><strong class="stat-value" th:text="${journeys.nearFinishCount}">0</strong><small>接近抵达</small></article>
+            <article><span>04</span><strong th:text="${journeys.measuredCount > 0 ? journeys.averageProgress + '%' : '—'}">—</strong><small>有刻度均值</small></article>
+        </div>
+    </section>
+
+    <section class="journey-empty shell" th:unless="${journeys.hasCollection()}" aria-labelledby="journey-empty-title" data-reveal>
+        <span aria-hidden="true">⌁</span>
+        <div>
+            <p class="eyebrow">No signal yet</p>
+            <h2 id="journey-empty-title">航程台还在等待第一束信号</h2>
+            <p>添加作品并把状态设为“进行中”，这里就会自动整理阅读、观看和游玩进度。</p>
+            <div class="hero-actions">
+                <a class="button button-primary" th:href="@{/items/new}">添加第一件作品</a>
+                <a class="button button-secondary" th:href="@{/help}">查看三步上手</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="journey-quiet shell" th:if="${journeys.hasCollection() and !journeys.hasActive()}"
+             aria-labelledby="journey-quiet-title" data-reveal>
+        <span aria-hidden="true">✓</span>
+        <div>
+            <p class="eyebrow">Harbor is quiet</p>
+            <h2 id="journey-quiet-title">当前没有未完航程</h2>
+            <p>所有作品都已抵达、尚未开始或已经放下。可以从收藏库挑一件，把状态改为“进行中”。</p>
+            <a class="button button-primary" th:href="@{/items}">从收藏库选择</a>
+        </div>
+    </section>
+
+    <section class="journey-focus shell" th:if="${journeys.hasActive()}" aria-labelledby="journey-focus-title">
+        <div class="journey-section-heading" data-reveal>
+            <div><p class="eyebrow">Nearest signal</p><h2 id="journey-focus-title">下一束最清晰的信号</h2></div>
+            <p th:text="${journeys.focus.hasMeasuredProgress() ? '从拥有明确刻度的航程中选择当前进度最高的一件。' : '当前航程尚无统一刻度，先从最近更新的一件继续。'}">焦点说明</p>
+        </div>
+        <article class="journey-focus-card" data-cover data-reveal
+                 th:attr="data-media=${journeys.focus.item.mediaType.name()}">
+            <a class="journey-focus-cover" th:href="@{/items/{id}(id=${journeys.focus.item.id})}"
+               th:style="|view-transition-name: item-cover-${journeys.focus.item.id};|">
+                <img th:if="${journeys.focus.item.coverUrl != null and !#strings.isEmpty(journeys.focus.item.coverUrl)}"
+                     data-cover-image th:src="${journeys.focus.item.coverUrl}" th:alt="|${journeys.focus.item.title} 封面|" decoding="async">
+                <span class="cover-placeholder" data-cover-fallback role="img"
+                      th:hidden="${journeys.focus.item.coverUrl != null and !#strings.isEmpty(journeys.focus.item.coverUrl)}"
+                      th:attr="aria-label=|${journeys.focus.item.title} 的${journeys.focus.item.mediaType.displayName}封面暂不可用|">
+                    <span class="cover-placeholder-label" th:text="${journeys.focus.item.mediaType.displayName}">书籍</span>
+                    <small>航程焦点</small>
+                </span>
+                <span class="journey-cover-glint" aria-hidden="true"></span>
+            </a>
+            <div class="journey-focus-copy">
+                <div class="item-badges">
+                    <span class="badge" th:text="${journeys.focus.item.mediaType.displayName}">书籍</span>
+                    <span class="badge badge-status" th:text="${journeys.focus.item.collectionStatus.displayName}">进行中</span>
+                    <span class="badge journey-near-badge" th:if="${journeys.focus.nearFinish}">接近抵达</span>
+                </div>
+                <p class="journey-card-kicker" th:text="${journeys.focus.progressKind}">阅读航标</p>
+                <h3 th:text="${journeys.focus.item.title}"
+                    th:style="|view-transition-name: item-title-${journeys.focus.item.id};|">作品标题</h3>
+                <div class="journey-focus-meter">
+                    <div class="journey-meter-track" aria-hidden="true">
+                        <i th:style="${journeys.focus.hasMeasuredProgress()} ? |width:${journeys.focus.progressPercent}%;| : 'width:0'"></i>
+                    </div>
+                    <strong th:text="${journeys.focus.progressLabel}">进度</strong>
+                    <small th:if="${journeys.focus.hasMeasuredProgress()}" th:text="|${journeys.focus.progressPercent}% 已记录|">78% 已记录</small>
+                    <small th:unless="${journeys.focus.hasMeasuredProgress()}">保留原始记录，不换算百分比</small>
+                </div>
+                <div class="journey-card-actions">
+                    <a class="button button-primary" th:href="@{/items/{id}/edit(id=${journeys.focus.item.id})}">更新进度</a>
+                    <a class="button button-secondary" th:href="@{/items/{id}(id=${journeys.focus.item.id})}">打开档案</a>
+                </div>
+            </div>
+        </article>
+    </section>
+
+    <section class="journey-board shell" id="active-journeys" th:if="${journeys.hasActive()}"
+             aria-labelledby="active-journeys-title" data-journey-board>
+        <div class="journey-section-heading" data-reveal>
+            <div><p class="eyebrow">Active routes</p><h2 id="active-journeys-title">全部未完航程</h2></div>
+            <p><span data-journey-count th:text="${journeys.activeItems.size()}">0</span> 条航线正在显示；按 Escape 返回全部。</p>
+        </div>
+        <div class="journey-filters" aria-label="筛选体验航程">
+            <button type="button" class="is-active" data-journey-filter="ALL" aria-pressed="true">全部</button>
+            <button type="button" data-journey-filter="IN_PROGRESS" aria-pressed="false">进行中</button>
+            <button type="button" data-journey-filter="ON_HOLD" aria-pressed="false">已搁置</button>
+            <button type="button" data-journey-filter="BOOK" aria-pressed="false">书籍</button>
+            <button type="button" data-journey-filter="SERIES" aria-pressed="false">剧集</button>
+            <button type="button" data-journey-filter="GAME" aria-pressed="false">游戏</button>
+            <button type="button" data-journey-filter="MOVIE" aria-pressed="false">电影</button>
+        </div>
+        <div class="journey-grid">
+            <article class="journey-card" th:each="journey, stat : ${journeys.activeItems}"
+                     data-journey-item data-cover data-reveal
+                     th:attr="data-media=${journey.item.mediaType.name()},data-status=${journey.item.collectionStatus.name()}">
+                <a class="journey-card-cover" th:href="@{/items/{id}(id=${journey.item.id})}"
+                   th:attr="aria-label=|打开 ${journey.item.title}|">
+                    <img th:if="${journey.item.coverUrl != null and !#strings.isEmpty(journey.item.coverUrl)}"
+                         data-cover-image th:src="${journey.item.coverUrl}" th:alt="|${journey.item.title} 封面|" loading="lazy" decoding="async">
+                    <span class="cover-placeholder" data-cover-fallback aria-hidden="true"
+                          th:hidden="${journey.item.coverUrl != null and !#strings.isEmpty(journey.item.coverUrl)}">
+                        <span class="cover-placeholder-label" th:text="${journey.item.mediaType.displayName}">书籍</span><small>进行中的作品</small>
+                    </span>
+                    <span class="journey-card-index" th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                </a>
+                <div class="journey-card-copy">
+                    <div class="item-badges">
+                        <span class="badge" th:text="${journey.item.mediaType.displayName}">书籍</span>
+                        <span class="badge badge-status" th:text="${journey.item.collectionStatus.displayName}">进行中</span>
+                    </div>
+                    <p class="journey-card-kicker" th:text="${journey.progressKind}">阅读航标</p>
+                    <h3 th:text="${journey.item.title}">作品标题</h3>
+                    <div class="journey-card-progress">
+                        <span class="journey-progress-ring"
+                              th:classappend="${journey.hasMeasuredProgress()} ? '' : ' is-unmeasured'"
+                              th:style="${journey.hasMeasuredProgress()} ? |--journey-progress:${journey.progressPercent * 3.6}deg;| : null"
+                              role="img"
+                              th:attr="aria-label=${journey.hasMeasuredProgress()} ? |已完成 ${journey.progressPercent}%| : '没有可换算的百分比'">
+                            <i th:text="${journey.hasMeasuredProgress()} ? |${journey.progressPercent}%| : '—'">—</i>
+                        </span>
+                        <div><strong th:text="${journey.progressLabel}">进度说明</strong><small th:text="${journey.nearFinish ? '接近抵达，保持自己的节奏' : '每一次更新都会留在原条目中'}">提示</small></div>
+                    </div>
+                    <div class="journey-card-actions">
+                        <a th:href="@{/items/{id}/edit(id=${journey.item.id})}">更新进度 <span aria-hidden="true">↗</span></a>
+                        <a th:href="@{/items/{id}(id=${journey.item.id})}">档案</a>
+                    </div>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="journey-arrivals shell" th:if="${journeys.hasRecentCompleted()}" aria-labelledby="journey-arrivals-title">
+        <div class="journey-section-heading" data-reveal>
+            <div><p class="eyebrow">Recent arrivals</p><h2 id="journey-arrivals-title">最近抵达的港口</h2></div>
+            <p>最多展示六件已完成作品；完成日期优先，未填写日期的作品仍保留。</p>
+        </div>
+        <ol class="journey-arrival-list">
+            <li th:each="journey, stat : ${journeys.recentCompleted}" data-reveal>
+                <span th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                <div><small th:text="|${journey.item.mediaType.displayName} · ${journey.item.finishDate != null ? #temporals.format(journey.item.finishDate, 'yyyy.MM.dd') : '完成日期未记录'}|">类型</small><strong th:text="${journey.item.title}">标题</strong></div>
+                <em th:text="${journey.progressLabel}">抵达记录</em>
+                <a th:href="@{/items/{id}(id=${journey.item.id})}" th:attr="aria-label=|打开 ${journey.item.title}|">↗</a>
+            </li>
+        </ol>
+    </section>
+
+    <section class="journey-afterword shell" data-reveal>
+        <span aria-hidden="true">◌</span>
+        <div><p class="eyebrow">The pace is yours</p><h2>进度是坐标，不是催促。</h2><p>搁置、慢读和中途改变方向都属于真实的收藏生活。航程台只负责让它们更容易被看见。</p></div>
+        <a class="button button-secondary" th:href="@{/compare}">去作品对照室</a>
+    </section>
+</main>
+
+<footer class="site-footer">
+    <div class="shell"><span>MediaShelf</span><span>体验航程台 · 只读实时投影</span></div>
+</footer>
+</body>
+</html>

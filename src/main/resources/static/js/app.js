@@ -516,7 +516,10 @@
             '.metadata-source-card', '.tag-row', '.error-card', '.exhibition-room',
             '.exhibition-media-bars article', '.exhibition-artwork', '.chronicle-year-card',
             '.chronicle-type-orbit article', '.chronicle-moment', '.compare-profile',
-            '.compare-ledger-row', '.compare-tag-wing', '.compare-tag-core', '.compare-lab-grid > article'
+            '.compare-ledger-row', '.compare-tag-wing', '.compare-tag-core', '.compare-lab-grid > article',
+            '.journey-hero-copy', '.journey-radar', '.journey-console', '.journey-section-heading',
+            '.journey-empty', '.journey-quiet', '.journey-stats article', '.journey-focus-card',
+            '.journey-card', '.journey-arrival-list li', '.journey-afterword'
         ];
         var targets = Array.prototype.slice.call(document.querySelectorAll(groups.join(',')));
         if (!targets.length) {
@@ -874,6 +877,49 @@
         updateSwapState();
     }
 
+    function setupJourneyFilters() {
+        var board = document.querySelector('[data-journey-board]');
+        if (!board) {
+            return;
+        }
+        var items = Array.prototype.slice.call(board.querySelectorAll('[data-journey-item]'));
+        var filters = Array.prototype.slice.call(board.querySelectorAll('[data-journey-filter]'));
+        var count = board.querySelector('[data-journey-count]');
+        if (!items.length || !filters.length || !count) {
+            return;
+        }
+
+        function applyFilter(filter) {
+            var visible = 0;
+            filters.forEach(function (button) {
+                var active = button.dataset.journeyFilter === filter;
+                button.classList.toggle('is-active', active);
+                button.setAttribute('aria-pressed', String(active));
+            });
+            items.forEach(function (item) {
+                var show = filter === 'ALL' || item.dataset.status === filter || item.dataset.media === filter;
+                item.hidden = !show;
+                if (show) {
+                    visible += 1;
+                }
+            });
+            count.textContent = String(visible);
+        }
+
+        filters.forEach(function (button) {
+            button.addEventListener('click', function () {
+                applyFilter(button.dataset.journeyFilter);
+            });
+        });
+        board.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                applyFilter('ALL');
+                filters[0].focus();
+            }
+        });
+        applyFilter('ALL');
+    }
+
     setupThemeControl();
     setupNavigation();
     setupCommandPalette();
@@ -889,4 +935,5 @@
     setupExhibitionGallery();
     setupChronicleFilters();
     setupComparison();
+    setupJourneyFilters();
 }());
