@@ -22,14 +22,37 @@
             <div class="hero-actions">
                 <a class="button button-primary" th:href="@{/items}">浏览收藏库</a>
                 <a class="button button-secondary" th:href="@{/items/new}">添加第一条收藏</a>
-                <a class="button button-secondary" th:href="@{/review}">年度时光回廊</a>
-                <a class="button button-secondary" th:href="@{/chronicle}">典藏年轮</a>
-                <a class="button button-secondary" th:href="@{/discover}">今日策展厅</a>
-                <a class="button button-secondary" th:href="@{/constellation}">收藏星图</a>
-                <a class="button button-secondary" th:href="@{/exhibitions}">主题展厅</a>
-                <a class="button button-secondary" th:href="@{/compare}">作品对照室</a>
-                <a class="button button-secondary" th:href="@{/journeys}">体验航程台</a>
             </div>
+            <nav class="hero-explore" aria-label="探索功能">
+                <a class="hero-explore-item" th:href="@{/review}">
+                    <span class="hero-explore-mark" aria-hidden="true">◷</span>
+                    <span>年度时光回廊</span>
+                </a>
+                <a class="hero-explore-item" th:href="@{/chronicle}">
+                    <span class="hero-explore-mark" aria-hidden="true">◎</span>
+                    <span>典藏年轮</span>
+                </a>
+                <a class="hero-explore-item" th:href="@{/discover}">
+                    <span class="hero-explore-mark" aria-hidden="true">✦</span>
+                    <span>今日策展厅</span>
+                </a>
+                <a class="hero-explore-item" th:href="@{/constellation}">
+                    <span class="hero-explore-mark" aria-hidden="true">✧</span>
+                    <span>收藏星图</span>
+                </a>
+                <a class="hero-explore-item" th:href="@{/exhibitions}">
+                    <span class="hero-explore-mark" aria-hidden="true">▣</span>
+                    <span>主题展厅</span>
+                </a>
+                <a class="hero-explore-item" th:href="@{/compare}">
+                    <span class="hero-explore-mark" aria-hidden="true">⇄</span>
+                    <span>作品对照室</span>
+                </a>
+                <a class="hero-explore-item" th:href="@{/journeys}">
+                    <span class="hero-explore-mark" aria-hidden="true">◉</span>
+                    <span>体验航程台</span>
+                </a>
+            </nav>
             <p class="system-note"><span aria-hidden="true">●</span> 私人典藏 · 本地保存 · 随时回望</p>
         </div>
         <div class="hero-archive" th:if="${not #lists.isEmpty(stats.recentAdded)}" aria-label="最近加入的收藏展墙">
@@ -214,17 +237,20 @@
             <h2 id="feature-title">为每一种喜欢留出位置</h2>
         </div>
         <div class="feature-grid">
-            <article class="feature-card">
+            <article class="feature-card" data-reveal>
+                <span class="feature-card-no" aria-hidden="true">01</span>
                 <span class="feature-icon" aria-hidden="true">⌁</span>
                 <h3>统一整理</h3>
                 <p>用同一套状态管理书籍、电影、剧集和游戏，不再让清单散落各处。</p>
             </article>
-            <article class="feature-card">
+            <article class="feature-card" data-reveal>
+                <span class="feature-card-no" aria-hidden="true">02</span>
                 <span class="feature-icon" aria-hidden="true">✦</span>
                 <h3>记下体验</h3>
                 <p>保存平台、日期、评分和个人感想，让收藏不只是一个作品名称。</p>
             </article>
-            <article class="feature-card">
+            <article class="feature-card" data-reveal>
+                <span class="feature-card-no" aria-hidden="true">03</span>
                 <span class="feature-icon" aria-hidden="true">◎</span>
                 <h3>随时回望</h3>
                 <p>从想要体验到已经完成，清楚看见自己的兴趣轨迹与收藏生活。</p>
@@ -234,7 +260,13 @@
 </main>
 
 <footer class="site-footer">
-    <div class="shell">MediaShelf · 为个人收藏而生</div>
+    <div class="shell footer-inner">
+        <span class="footer-brand">MediaShelf · 为个人收藏而生</span>
+        <nav class="footer-links" aria-label="页脚导航">
+            <a th:href="@{/help}">使用帮助</a>
+            <a th:href="@{/data}">数据管理</a>
+        </nav>
+    </div>
 </footer>
 </body>
 </html>
