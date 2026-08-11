@@ -794,3 +794,25 @@ Git 与后续：
 - 对 Markdown 相对链接、受跟踪文件清单、文档职责和敏感模式执行静态检查：指南覆盖 151 个受跟踪源码/配置/测试文件名，本地相对链接无缺失目标，`git diff --check` 无空白错误，敏感令牌/私钥模式无命中。
 - 按仓库规范重新执行 `.\mvnw.cmd test` 与 `.\mvnw.cmd package`，145 个测试全部通过，0 失败、0 错误，JAR 生成成功；仅保留已知 KI-001 警告。
 - 文档差异以单一目的提交保存并普通推送；不提交用户数据、`.env`、`target/`、截图、日志或机器专属代理配置。
+
+### 2026-08-11：前端视觉精修（无里程碑编号独立批次）
+
+#### 范围与实现
+
+- 用户要求在 M0–M21 已完成基础上降低"AI 味"，使界面更接近真实产品，策略为"华丽但克制"：私人典藏馆 / 归档室氛围。本轮不新增产品功能、不修改业务逻辑、不变更数据库、不引入外部服务。
+- **首页 `index.html`**：footer 由单行文字改为 `.footer-inner` flex 布局 + `.footer-brand` + `.footer-links`（使用帮助 / 数据管理）。
+- **`app.css` — 按钮系统**：hover 提升 -2px + 分层阴影，`:active` 按压 `scale(.975)` + 时间缩短至 .08s，各变体（primary / secondary / danger）独立阴影层次。
+- **`app.css` — `.hero-explore`**：新增导航芯片组样式（pill、hover 上浮、copper 高亮），含 `data-theme="dark"` patch。
+- **`app.css` — `item-card`**：新增 `--card-accent-rgb` 变量，hover 时边框颜色由媒体类型决定；新增顶部 3px `::after` 彩条，随 hover 从左展开。
+- **`app.css` — `feature-card`**：新增 hover 过渡（上浮 -3px + 铜色边框 + 阴影），`.feature-icon` 加过渡。
+- **`app.css` — `collection-list`**：hover 改为斜向滑动 `translateX(4px) translateY(-1px)`。
+- **`app.css` — `view-switcher`**：active pill 加深阴影，hover / active 态分离，最小高度收紧。
+- **`app.css` — `detail-cover`**：改为 `position: sticky; top: 98px`，hover 加深阴影；`metadata-list dt` 改为全大写 + 字距排版。
+- **`app.css` — `notes-section`**：铜色左边框收为 3px + 圆角右侧，hover 暖色背景。
+- **`app.css` — `form-steps li`**：加 `border: 1px solid transparent` + 过渡，`.is-current` 新增阴影提升。
+
+#### 验证与保存
+
+- `.\mvnw.cmd test`：145 个测试，0 失败、0 错误，BUILD SUCCESS；无业务逻辑、数据库结构或 Thymeleaf 属性变更。
+- 玻璃态仅用于允许范围（Header、Spotlight、filter-bar、Dialog 等），内容卡与表单区无 `backdrop-filter`。
+- 改动以 `style: frontend polish` 提交 `72ab242` 普通推送至 `origin/main`，不强推、不改写历史。
