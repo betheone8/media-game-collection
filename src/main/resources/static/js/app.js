@@ -655,6 +655,103 @@
         });
     }
 
+    function setupConstellation() {
+        var explorer = document.querySelector('[data-constellation]');
+        if (!explorer) {
+            return;
+        }
+        var nodes = Array.prototype.slice.call(explorer.querySelectorAll('[data-node-id]'));
+        var edges = Array.prototype.slice.call(explorer.querySelectorAll('.constellation-lines line'));
+        var filters = Array.prototype.slice.call(explorer.querySelectorAll('[data-constellation-filter]'));
+        var count = explorer.querySelector('[data-constellation-count]');
+        if (!nodes.length || !filters.length || !count) {
+            return;
+        }
+
+        function visibleNodeIds() {
+            var ids = new Set();
+            nodes.forEach(function (node) {
+                if (!node.hidden) {
+                    ids.add(node.dataset.nodeId);
+                }
+            });
+            return ids;
+        }
+
+        function clearRelations() {
+            nodes.forEach(function (node) {
+                node.classList.remove('is-related', 'is-dimmed');
+            });
+            edges.forEach(function (edge) {
+                edge.classList.remove('is-related');
+            });
+        }
+
+        function highlight(node) {
+            clearRelations();
+            var nodeId = node.dataset.nodeId;
+            var relatedIds = new Set([nodeId]);
+            edges.forEach(function (edge) {
+                if (edge.hidden) {
+                    return;
+                }
+                if (edge.dataset.source === nodeId || edge.dataset.target === nodeId) {
+                    edge.classList.add('is-related');
+                    relatedIds.add(edge.dataset.source);
+                    relatedIds.add(edge.dataset.target);
+                }
+            });
+            nodes.forEach(function (candidate) {
+                if (candidate.hidden) {
+                    return;
+                }
+                var related = relatedIds.has(candidate.dataset.nodeId);
+                candidate.classList.toggle('is-related', related);
+                candidate.classList.toggle('is-dimmed', !related);
+            });
+        }
+
+        function applyFilter(media) {
+            clearRelations();
+            filters.forEach(function (button) {
+                var active = button.dataset.constellationFilter === media;
+                button.classList.toggle('is-active', active);
+                button.setAttribute('aria-pressed', String(active));
+            });
+            nodes.forEach(function (node) {
+                node.hidden = media !== 'ALL' && node.dataset.media !== media;
+            });
+            var ids = visibleNodeIds();
+            edges.forEach(function (edge) {
+                edge.hidden = !ids.has(edge.dataset.source) || !ids.has(edge.dataset.target);
+            });
+            count.textContent = String(ids.size);
+        }
+
+        filters.forEach(function (button) {
+            button.addEventListener('click', function () {
+                applyFilter(button.dataset.constellationFilter);
+            });
+        });
+        nodes.forEach(function (node) {
+            node.addEventListener('pointerenter', function () { highlight(node); });
+            node.addEventListener('pointerleave', function () {
+                if (document.activeElement !== node) {
+                    clearRelations();
+                }
+            });
+            node.addEventListener('focus', function () { highlight(node); });
+            node.addEventListener('blur', clearRelations);
+        });
+        explorer.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                clearRelations();
+                filters[0].focus();
+            }
+        });
+        applyFilter('ALL');
+    }
+
     setupThemeControl();
     setupNavigation();
     setupCommandPalette();
@@ -666,4 +763,5 @@
     setupPointerLight();
     setupTiltCards();
     setupPressEffects();
+    setupConstellation();
 }());

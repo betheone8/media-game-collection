@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>收藏星图 · MediaShelf</title>
+    <script th:src="@{/js/theme-init.js}" src="/js/theme-init.js"></script>
+    <link rel="icon" th:href="@{/favicon.svg}" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body class="constellation-page">
+<header th:replace="~{fragments/header :: siteHeader('constellation')}"></header>
+
+<main id="main-content" class="shell constellation-main">
+    <nav class="breadcrumb" aria-label="面包屑">
+        <a th:href="@{/}">首页</a><span aria-hidden="true">/</span><span aria-current="page">收藏星图</span>
+    </nav>
+
+    <section class="constellation-hero" aria-labelledby="constellation-title">
+        <div class="constellation-hero-copy">
+            <p class="eyebrow">COLLECTION ATLAS · LIVING CONNECTIONS</p>
+            <h1 id="constellation-title">让收藏，<br><em>连成宇宙。</em></h1>
+            <p>每件作品是一颗星。共同标签织出明亮航线，同类媒体留下更轻的轨道。</p>
+        </div>
+        <dl class="constellation-stats" th:if="${constellation.hasItems()}">
+            <div><dt>馆藏</dt><dd th:text="${constellation.totalCount()}">0</dd></div>
+            <div><dt>入图</dt><dd th:text="${constellation.nodes().size()}">0</dd></div>
+            <div><dt>关系</dt><dd th:text="${constellation.edges().size()}">0</dd></div>
+        </dl>
+        <span class="constellation-orbit orbit-one" aria-hidden="true"></span>
+        <span class="constellation-orbit orbit-two" aria-hidden="true"></span>
+    </section>
+
+    <section th:if="${!constellation.hasItems()}" class="empty-state constellation-empty">
+        <span aria-hidden="true">✦</span>
+        <h2>宇宙还没有第一颗星</h2>
+        <p>添加第一件作品后，它会在这里找到自己的位置；标签越丰富，作品之间的航线也越清晰。</p>
+        <a class="button primary" th:href="@{/items/new}">添加第一件作品</a>
+    </section>
+
+    <section th:if="${constellation.hasItems()}" class="constellation-explorer"
+             aria-labelledby="atlas-title" data-constellation>
+        <header class="constellation-section-heading">
+            <div>
+                <p class="eyebrow">ATLAS 01 · INTERACTIVE MAP</p>
+                <h2 id="atlas-title">作品关系星图</h2>
+            </div>
+            <p><span data-constellation-count th:text="${constellation.nodes().size()}">0</span> 颗星正在显现</p>
+        </header>
+
+        <div class="constellation-controls" role="group" aria-label="按媒体类型筛选星图">
+            <button type="button" class="is-active" data-constellation-filter="ALL" aria-pressed="true">全部</button>
+            <button type="button" data-constellation-filter="BOOK" aria-pressed="false">书籍</button>
+            <button type="button" data-constellation-filter="MOVIE" aria-pressed="false">电影</button>
+            <button type="button" data-constellation-filter="SERIES" aria-pressed="false">剧集</button>
+            <button type="button" data-constellation-filter="GAME" aria-pressed="false">游戏</button>
+        </div>
+
+        <div class="constellation-stage">
+            <div class="constellation-quadrants" aria-hidden="true">
+                <span>书籍</span><span>电影</span><span>剧集</span><span>游戏</span>
+            </div>
+            <svg class="constellation-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                <line th:each="edge : ${constellation.edges()}"
+                      th:attr="x1=${edge.sourceX()},y1=${edge.sourceY()},x2=${edge.targetX()},y2=${edge.targetY()},data-source=${edge.sourceId()},data-target=${edge.targetId()},data-kind=${edge.sharedTag()} ? 'tag' : 'type'"
+                      th:classappend="|weight-${edge.weight()}|">
+                    <title th:text="${edge.label()}">共同关系</title>
+                </line>
+            </svg>
+
+            <a th:each="node : ${constellation.nodes()}"
+               class="constellation-node"
+               th:classappend="| type-${node.item().mediaType.name()}|"
+               th:href="@{/items/{id}(id=${node.item().id})}"
+               th:style="|--node-x:${node.x()}%;--node-y:${node.y()}%;--node-size:${node.size()}px;|"
+               th:attr="data-node-id=${node.item().id},data-media=${node.item().mediaType.name()},aria-label=|${node.item().title}，${node.item().mediaType.displayName}|">
+                <span class="constellation-star" data-cover>
+                    <img th:if="${node.item().coverUrl != null and !#strings.isEmpty(node.item().coverUrl)}"
+                         th:src="${node.item().coverUrl}" th:alt="|${node.item().title} 封面|"
+                         loading="lazy" data-cover-image>
+                    <span class="constellation-star-fallback" data-cover-fallback
+                          th:hidden="${node.item().coverUrl != null and !#strings.isEmpty(node.item().coverUrl)}"
+                          aria-hidden="true" th:text="${node.item().mediaType.displayName.substring(0, 1)}">藏</span>
+                </span>
+                <span class="constellation-node-copy">
+                    <strong th:text="${node.item().title}">作品标题</strong>
+                    <small th:text="${#lists.isEmpty(node.tagNames()) ? node.item().mediaType.displayName : #strings.listJoin(node.tagNames(), ' · ')}">类型</small>
+                </span>
+            </a>
+        </div>
+        <p class="constellation-instruction">悬停或聚焦一颗星可看见它的关系；筛选只改变眼前的星图，不会修改收藏。</p>
+    </section>
+
+    <section th:if="${constellation.hasItems()}" class="constellation-index" aria-labelledby="index-title">
+        <header class="constellation-section-heading">
+            <div>
+                <p class="eyebrow">ATLAS 02 · READING INDEX</p>
+                <h2 id="index-title">关系索引</h2>
+            </div>
+            <p th:if="${constellation.totalCount() > constellation.nodes().size()}">星图优先展示最近更新的 24 件作品</p>
+        </header>
+        <div class="constellation-index-grid">
+            <a th:each="node, stat : ${constellation.nodes()}" th:href="@{/items/{id}(id=${node.item().id})}"
+               class="constellation-index-row">
+                <span th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                <span><strong th:text="${node.item().title}">作品标题</strong>
+                    <small th:text="${node.item().mediaType.displayName + ' · ' + node.item().collectionStatus.displayName}">类型</small></span>
+                <span class="constellation-index-tags" th:text="${#lists.isEmpty(node.tagNames()) ? '尚未添加标签' : #strings.listJoin(node.tagNames(), ' / ')}">标签</span>
+                <i aria-hidden="true">↗</i>
+            </a>
+        </div>
+    </section>
+
+    <aside th:if="${!#lists.isEmpty(constellation.topTags())}" class="constellation-frequency" aria-labelledby="frequency-title">
+        <div><p class="eyebrow">SIGNALS · TOP TAGS</p><h2 id="frequency-title">最强信号</h2></div>
+        <ol>
+            <li th:each="tag : ${constellation.topTags()}"><span th:text="${tag.name()}">标签</span><strong th:text="${tag.count()}">0</strong></li>
+        </ol>
+    </aside>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 收藏不是清单，也可以是一片有引力的宇宙</div></footer>
+</body>
+</html>

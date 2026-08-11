@@ -20,6 +20,10 @@ public interface CollectionItemRepository extends JpaRepository<CollectionItem, 
 
     List<CollectionItem> findAllByOrderByUpdatedAtDesc();
 
+    @EntityGraph(attributePaths = "tags")
+    @Query("select distinct c from CollectionItem c order by c.updatedAt desc")
+    List<CollectionItem> findAllWithTagsOrderByUpdatedAtDesc();
+
     List<CollectionItem> findAllByTags_Id(Long tagId);
 
     boolean existsByMediaTypeAndTitle(MediaType mediaType, String title);
