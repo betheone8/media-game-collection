@@ -5,6 +5,16 @@
 ## 最近一次完整自动验证
 
 - 日期：2026-08-11
+- 对应阶段：配色重构与鼠标特效清理（color-rework，commit `ce39d3d`）
+- 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
+- 纯 CSS/JS 变更，无业务逻辑、数据库结构或 Thymeleaf `th:*` 属性改动
+- 执行 `.\mvnw.cmd test`：**145 个测试，0 失败、0 错误，BUILD SUCCESS**
+- 仓库中的 `application.properties` 仍通过 `${MYSQL_PASSWORD}` 注入密码；无新增密钥或外部服务
+- 非阻塞警告：Mockito/Byte Buddy 动态代理加载提醒，跟踪于 [KI-001](KNOWN_ISSUES.md#ki-001mockitobyte-buddy-动态代理加载警告)
+
+## 上一次完整自动验证
+
+- 日期：2026-08-11
 - 对应阶段：前端视觉精修（frontend-polish，commit `72ab242`）
 - 环境：Java 21、Spring Boot 4.1.0、MySQL 8.4；数据库密码由 `MYSQL_PASSWORD` 注入
 - 纯 CSS/HTML 变更，无业务逻辑、数据库结构或 Thymeleaf `th:*` 属性改动

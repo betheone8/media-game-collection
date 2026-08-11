@@ -4,8 +4,37 @@
 - 当前分支：`main`
 - 第一大部分：M0–M10 已完成、提交并同步
 - 第二大部分：M11–M21 已完成并验证
-- 当前开发单元：前端视觉精修（无编号独立批次）— `DONE`
-- 任务状态：前端精修已完整实施并验证通过
+- 当前开发单元：配色重构与鼠标特效清理（无编号独立批次）— `DONE`
+- 任务状态：配色重构已完整实施并验证通过，commit `ce39d3d` 已推送
+
+## 本轮修改范围（color-rework）
+
+**目标**：深色模式"宁静的书房"（暖棕色调）、浅色模式"明亮的海边别墅"（沙色/纯白/海洋蓝）；取消鼠标光晕与卡片 3D 倾斜特效；减少色块应用。
+
+### 已改动文件
+
+#### `src/main/resources/static/css/app.css`
+- **`:root` tokens**：`--paper/#f8f6f1`、`--surface/#ffffff`、`--ink/#18181b`（去蓝绿）、`--navy/#1b4f6e`（纯净海洋蓝）、`--copper/#b5633a` 等全量更新。
+- **`:root[data-theme="dark"]` tokens**：`--paper/#1a1410`、`--surface/#201611`、`--ink/#f0e8d8`（羊皮纸白）、`--navy/#6b8f72`（鼠尾草绿替代冷钢蓝）、`--copper/#c8922a`（琥珀金）、`--line/#3a2e24`、`--glass` 暖色底。
+- **深色模式全部组件覆盖**：hero、header、nav、panels、filter-bar、form inputs、buttons、item-card、badges、dialogs、review、discovery、constellation、exhibition — 冷色调全部替换为暖棕系。
+- **`stat-card-primary`**：navy 渐变背景移除 → 白底 + 左边框 navy accent。
+- **Badges**：重色块 → 极浅底色 + 彩色细边框。
+- **`item-card`**：`::before` spotlight `display:none`，倾斜 CSS 移除，hover 改为简洁阴影。
+- **零散硬编码修复**：`#314f58` → `#3d2c1e`、`rgba(9,24,30,.12)` → `rgba(20,12,8,.12)` 等。
+
+#### `src/main/resources/static/js/app.js`
+- `setupPointerLight()` 函数体及调用完全删除（`--pointer-x/y` 鼠标追踪）。
+- `setupTiltCards()` 函数体及调用完全删除（3D tilt + `--card-light-x/y` glow）。
+
+## 工作区与 Git
+
+配色重构提交 `ce39d3d` 保存于 `main`，`origin/main` 同步，无 force-push / rebase / 历史重写。
+
+## 验证结果
+
+- `.\mvnw.cmd test`：**145 个测试，0 失败，0 错误**，BUILD SUCCESS。
+- 纯 CSS/JS 变更，无业务逻辑修改、无 Thymeleaf `th:*` 属性删除、无新增外部依赖。
+
 
 ## 本轮精修范围（frontend-polish）
 

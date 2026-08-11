@@ -816,3 +816,23 @@ Git 与后续：
 - `.\mvnw.cmd test`：145 个测试，0 失败、0 错误，BUILD SUCCESS；无业务逻辑、数据库结构或 Thymeleaf 属性变更。
 - 玻璃态仅用于允许范围（Header、Spotlight、filter-bar、Dialog 等），内容卡与表单区无 `backdrop-filter`。
 - 改动以 `style: frontend polish` 提交 `72ab242` 普通推送至 `origin/main`，不强推、不改写历史。
+
+### 2026-08-11：配色重构与鼠标特效清理
+
+#### 范围与实现
+
+- 用户明确：现有配色"AI味太浓"，深色模式蓝绿色调不协调；要求深色模式参照"宁静的书房"、浅色模式参照"明亮的海边别墅"；取消鼠标光晕与卡片 3D 倾斜特效；减少色块应用。
+- **配色 token 浅色模式（`:root`）**：`--paper` 改为更中性沙色 `#f8f6f1`，`--surface` 改为纯白 `#ffffff`，`--ink` 改为中性黑 `#18181b`（去蓝绿），`--navy` 改为纯净海洋蓝 `#1b4f6e`，`--copper` 调整为更鲜亮的赤陶 `#b5633a`，`--muted`、`--line` 等同步调整。
+- **配色 token 深色模式（`:root[data-theme="dark"]`）**：`--paper` 改为暖棕 `#1a1410`，`--surface` 改为深棕 `#201611`，`--ink` 改为羊皮纸白 `#f0e8d8`（去蓝绿），`--navy` 改为鼠尾草绿 `#6b8f72`（替代冷钢蓝 `#345967`），`--copper` 改为琥珀金 `#c8922a`，`--copper-dark` 改为蜂蜜金 `#e8b86d`，`--line` 改为暖棕 `#3a2e24`，`--glass` / `--glass-strong` 使用暖色底。
+- **深色模式组件覆盖**：全部 `data-theme="dark"` 规则中冷色调引用（`rgba(214,229,228,...)`, `rgba(25,40,45,...)`, `#0d171b`, `#34474d`, `#314f58`, `#42565c`, `#111f24`, `rgba(9,24,30,...)` 等）替换为对应暖棕色系；覆盖范围包括 hero、header、nav、panels、filter-bar、form-inputs、buttons、item-card、badges、dialogs、review、discovery、constellation、exhibition 等所有深色区块。
+- **`stat-card-primary`**：移除 navy 渐变背景和白色文字，改为白底 + 左边框 navy accent，与其他卡片视觉层次一致。
+- **Badges**：`badge-type` 由填充型改为极浅底色 + 彩色边框；各媒体类型 badge 由重色块改为半透明底 + 细边框。
+- **`item-card` 光晕/倾斜**：CSS 端 `::before` spotlight 设为 `display:none`，移除 `.can-tilt` 倾斜变换，hover 改为简洁阴影提升。
+- **鼠标特效 JS 清理**：删除 `setupPointerLight()`（`--pointer-x/y` 追踪）和 `setupTiltCards()`（3D tilt + `--card-light-x/y`）函数体及其在 `init()` 中的调用，函数不再存在于 `app.js`。
+- **`body::before` 深色模式**：从动态鼠标跟踪渐变改为静态双角暖光（顶左琥珀、底右鼠尾草），与浅色模式静态渐变保持一致。
+- **零散硬编码**：`archive-volume` 背景 `#314f58` 改为暖棕 `#3d2c1e`；review ambient 深色引用 `rgba(9,24,30,.12)` 改为 `rgba(20,12,8,.12)`。
+
+#### 验证与保存
+
+- `.\mvnw.cmd test`：**145 个测试，0 失败、0 错误，BUILD SUCCESS**；纯 CSS/JS 变更，无业务逻辑、数据库结构或 Thymeleaf 属性变更。
+- 改动以 `style: dark mode warm study palette + remove mouse glow/tilt effects` 提交 `ce39d3d` 普通推送至 `origin/main`，不强推、不改写历史。
