@@ -98,6 +98,14 @@ button { cursor: pointer; }
     border-bottom: 1px solid var(--line);
     background: rgba(248, 246, 241, .92);
     backdrop-filter: blur(14px);
+    animation: header-fade-in .4s ease-out both;
+}
+
+@keyframes header-fade-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
 }
 
 .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 28px; }
@@ -746,7 +754,7 @@ button { cursor: pointer; }
 }
 ::view-transition-group(root) {
     background: var(--paper);
-    animation-duration: .68s;
+    animation-duration: .5s;
 }
 ::view-transition-image-pair(root) {
     isolation: auto;
@@ -754,25 +762,23 @@ button { cursor: pointer; }
 ::view-transition-old(root),
 ::view-transition-new(root) {
     mix-blend-mode: normal;
-    transform-origin: 50% 18%;
+    transform-origin: 50% 50%;
     backface-visibility: hidden;
 }
-::view-transition-old(root) { animation: page-leave .32s cubic-bezier(.4, 0, .6, 1) both; }
-::view-transition-new(root) { animation: page-enter .68s var(--ease-out) .06s both; }
+::view-transition-old(root) { animation: page-leave .22s ease-out both; }
+::view-transition-new(root) { animation: page-enter .5s ease-out both; }
 
 @keyframes page-leave {
     to {
         opacity: 0;
-        transform: translateY(-14px) scale(.98);
-        filter: blur(3px);
+        transform: scale(0.98);
     }
 }
 
 @keyframes page-enter {
     from {
         opacity: 0;
-        transform: translateY(22px) scale(.96);
-        filter: blur(5px);
+        transform: scale(0.98);
     }
 }
 
@@ -1249,15 +1255,13 @@ details summary::-webkit-details-marker { display: none; }
 @keyframes page-leave {
     to {
         opacity: 0;
-        transform: translateY(-14px) scale(.98);
-        filter: blur(3px);
+        transform: scale(0.98);
     }
 }
 @keyframes page-enter {
     from {
         opacity: 0;
-        transform: translateY(22px) scale(.96);
-        filter: blur(5px);
+        transform: scale(0.98);
     }
 }
 @keyframes fallback-page-leave {
