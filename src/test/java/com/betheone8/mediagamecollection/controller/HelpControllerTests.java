@@ -26,7 +26,11 @@ class HelpControllerTests {
                 .andExpect(content().string(containsString("三步就能开始")))
                 .andExpect(content().string(containsString("标题：三体")))
                 .andExpect(content().string(containsString("自动填写会直接保存吗")))
-                .andExpect(content().string(containsString("href=\"/items/new\"")));
+                .andExpect(content().string(containsString("href=\"/items/new\"")))
+                .andExpect(content().string(containsString("href=\"/favicon.svg\"")))
+                .andExpect(content().string(containsString("src=\"/js/theme-init.js\"")))
+                .andExpect(content().string(containsString("id=\"theme-control\"")))
+                .andExpect(content().string(containsString("data-theme-label")));
     }
 
     @Test
@@ -36,6 +40,8 @@ class HelpControllerTests {
                 .andExpect(header().string("Content-Type", containsString("javascript")))
                 .andExpect(content().string(containsString("prefers-reduced-motion")))
                 .andExpect(content().string(containsString("setupNavigation")))
+                .andExpect(content().string(containsString("setupThemeControl")))
+                .andExpect(content().string(containsString("document.startViewTransition")))
                 .andExpect(content().string(containsString("setupCommandPalette")))
                 .andExpect(content().string(containsString("fuzzyMatches")))
                 .andExpect(content().string(containsString("mediashelf.recent-items")))
@@ -46,6 +52,18 @@ class HelpControllerTests {
                 .andExpect(content().string(containsString("setupFormGuidance")))
                 .andExpect(content().string(containsString("[data-cover-image]")))
                 .andExpect(content().string(containsString("[data-cover-fallback]")));
+
+        mockMvc.perform(get("/js/theme-init.js"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", containsString("javascript")))
+                .andExpect(content().string(containsString("mediashelf.theme")))
+                .andExpect(content().string(containsString("prefers-color-scheme: dark")))
+                .andExpect(content().string(containsString("dataset.themePreference")));
+
+        mockMvc.perform(get("/favicon.svg"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Content-Type", containsString("image/svg+xml")))
+                .andExpect(content().string(containsString("viewBox=\"0 0 64 64\"")));
 
         mockMvc.perform(get("/css/app.css"))
                 .andExpect(status().isOk())
@@ -59,6 +77,9 @@ class HelpControllerTests {
                 .andExpect(content().string(containsString(".command-recent")))
                 .andExpect(content().string(containsString(".command-library-search")))
                 .andExpect(content().string(containsString("command-palette-arrive")))
+                .andExpect(content().string(containsString(":root[data-theme=\"dark\"]")))
+                .andExpect(content().string(containsString(".theme-control")))
+                .andExpect(content().string(containsString("theme-reveal")))
                 .andExpect(content().string(containsString("@media (max-width: 360px)")))
                 .andExpect(content().string(containsString(".collection-grid.collection-list")))
                 .andExpect(content().string(containsString("prefers-contrast: more")));

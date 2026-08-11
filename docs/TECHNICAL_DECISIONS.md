@@ -203,10 +203,21 @@
 - 调整条件：若真实设备出现明显掉帧，优先关闭 pointer light/3D 倾斜并减少阴影，不扩大 `backdrop-filter` 范围；若未来需要站内“减少透明效果”，应以本地偏好和不透明主题覆盖实现，不依赖不存在的通用 Web 系统查询。
 - 官方参考：[Apple HIG Materials](https://developer.apple.com/design/human-interface-guidelines/materials)、[Apple HIG Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)、[WebKit Cross-document View Transitions](https://webkit.org/blog/16967/two-lines-of-cross-document-view-transitions-code-you-can-use-on-every-website-today/)。
 
+## TD-019：M14 主题采用 CSS 前同步初始化与本地三态偏好
+
+- 日期：2026-08-11
+- 状态：`ACCEPTED`
+- 背景：全站需要日间/夜间体验，同时继续使用多页 Thymeleaf 渲染；若等待共享延迟脚本执行后才切换，深色偏好会在每次导航时产生明显亮色闪烁。
+- 考虑方案：仅依赖 `prefers-color-scheme`；服务端 Cookie 主题；CSS 前同步读取 `localStorage` 的三态偏好。
+- 决策：偏好值限定为 `system|light|dark`，由每个完整模板在 CSS 前加载的极小 `theme-init.js` 同步解析并写入根元素 `data-theme`、`data-theme-preference` 与 `color-scheme`；共享 `app.js` 负责控制器、存储、系统偏好实时变化和渐进式主题转场。夜间视觉通过 CSS token 与明确组件覆盖实现，不修改服务端会话或数据库。
+- 理由：主题属于单浏览器显示偏好，本地存储足够且不需要每个请求携带 Cookie；阻塞脚本体积极小并先于 CSS，可避免跨文档先亮后暗；三态允许用户覆盖系统又可随时恢复自动模式。
+- 影响：15 个完整模板必须保持主题初始化位于主样式之前；新增完整页面时需同时加载 `/js/theme-init.js` 与 `/favicon.svg`。存储被禁用、JavaScript 不可用或 View Transition 不支持时，核心页面分别回退到系统解析、稳定日间主题或即时切换。`prefers-reduced-motion` 禁止圆形展开，forced-colors 使用系统颜色。
+- 调整条件：只有未来引入登录后的跨设备设置同步时才评估服务端偏好；不得为了主题增加数据库表或让脚本失败阻塞核心内容。
+
 ## 待决策事项
 
 以下问题不属于第一大部分未完成项，只有未来明确立项后才决策：
 
 - CI 环境数据库方案：评估 Testcontainers 或独立 CI MySQL，保持 MySQL 生产语义。
-- M12B/M12C 之后的产品目标和优先级：继续由用户确认，不自动沿用凭据型外部服务方向。
+- M15 及之后的产品目标和优先级：继续由用户确认，不自动沿用凭据型外部服务方向。
 - 凭据型资料与推荐服务：TMDB、RAWG/IGDB 或外部大模型的许可、配额、秘密管理和数据边界。

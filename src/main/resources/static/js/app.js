@@ -6,6 +6,92 @@
     var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
     root.classList.add('has-js');
 
+    function setupThemeControl() {
+        var control = document.getElementById('theme-control');
+        var icon = control && control.querySelector('[data-theme-icon]');
+        var label = control && control.querySelector('[data-theme-label]');
+        if (!control || !icon || !label) {
+            return;
+        }
+
+        var storageKey = 'mediashelf.theme';
+        var preferences = ['system', 'light', 'dark'];
+        var systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+        var preference = root.dataset.themePreference;
+        if (preferences.indexOf(preference) === -1) {
+            preference = 'system';
+        }
+
+        function resolvedTheme(value) {
+            return value === 'system' ? (systemDark.matches ? 'dark' : 'light') : value;
+        }
+
+        function controlCopy(value) {
+            if (value === 'light') {
+                return {icon: '☼', label: '日间档案室'};
+            }
+            if (value === 'dark') {
+                return {icon: '☾', label: '夜间档案室'};
+            }
+            return {icon: '◐', label: '跟随系统'};
+        }
+
+        function updateControl() {
+            var copy = controlCopy(preference);
+            icon.textContent = copy.icon;
+            label.textContent = copy.label;
+            control.title = '主题：' + copy.label;
+            control.setAttribute('aria-label', '主题：' + copy.label + '，点击切换');
+        }
+
+        function applyTheme(value) {
+            var resolved = resolvedTheme(value);
+            root.dataset.themePreference = value;
+            root.dataset.theme = resolved;
+            root.style.colorScheme = resolved;
+            updateControl();
+        }
+
+        function storePreference(value) {
+            try {
+                window.localStorage.setItem(storageKey, value);
+            } catch (error) {
+                // Theme switching remains available when storage is blocked.
+            }
+        }
+
+        function switchTheme(nextPreference) {
+            preference = nextPreference;
+            storePreference(preference);
+            if (document.startViewTransition && !reducedMotion.matches) {
+                var bounds = control.getBoundingClientRect();
+                root.style.setProperty('--theme-origin-x', (bounds.left + bounds.width / 2) + 'px');
+                root.style.setProperty('--theme-origin-y', (bounds.top + bounds.height / 2) + 'px');
+                root.classList.add('theme-transitioning');
+                var transition = document.startViewTransition(function () {
+                    applyTheme(preference);
+                });
+                transition.finished.finally(function () {
+                    root.classList.remove('theme-transitioning');
+                });
+                return;
+            }
+            applyTheme(preference);
+        }
+
+        control.addEventListener('click', function () {
+            var currentIndex = preferences.indexOf(preference);
+            switchTheme(preferences[(currentIndex + 1) % preferences.length]);
+        });
+        systemDark.addEventListener('change', function () {
+            if (preference === 'system') {
+                applyTheme(preference);
+            }
+        });
+        applyTheme(preference);
+        root.classList.add('theme-ready');
+    }
+
     function setupNavigation() {
         var header = document.querySelector('.site-header');
         var toggle = document.querySelector('.nav-toggle');
@@ -569,6 +655,7 @@
         });
     }
 
+    setupThemeControl();
     setupNavigation();
     setupCommandPalette();
     setupScrollState();
