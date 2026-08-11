@@ -53,15 +53,22 @@
         var input = document.getElementById('command-search-input');
         var results = dialog && dialog.querySelector('.command-results');
         var commands = results && Array.prototype.slice.call(results.querySelectorAll('[data-command]'));
+        var librarySearch = results && results.querySelector('[data-command-library-search]');
+        var libraryQuery = librarySearch && librarySearch.querySelector('[data-command-query]');
+        var librarySearchBase = librarySearch && librarySearch.getAttribute('href');
+        var recent = results && results.querySelector('[data-command-recent]');
+        var recentList = recent && recent.querySelector('[data-command-recent-list]');
         var empty = dialog && dialog.querySelector('[data-command-empty]');
         var count = document.getElementById('command-result-count');
         var close = dialog && dialog.querySelector('[data-command-close]');
         if (!trigger || !dialog || !input || !results || !commands || !commands.length ||
+                !librarySearch || !libraryQuery || !librarySearchBase || !recent || !recentList ||
                 !empty || !count || !close || typeof dialog.showModal !== 'function') {
             return;
         }
 
         var returnFocus = null;
+        var recentStorageKey = 'mediashelf.recent-items';
         var shortcut = trigger.querySelector('[data-command-shortcut]');
         if (shortcut && /Mac|iPhone|iPad/.test(navigator.platform || '')) {
             shortcut.textContent = '⌘ K';
@@ -89,26 +96,118 @@
             return true;
         }
 
+        function readRecentItems() {
+            try {
+                var parsed = JSON.parse(window.sessionStorage.getItem(recentStorageKey) || '[]');
+                if (!Array.isArray(parsed)) {
+                    return [];
+                }
+                return parsed.filter(function (item) {
+                    return item && typeof item.path === 'string' && /^\/items\/\d+$/.test(item.path) &&
+                            typeof item.label === 'string' && item.label.trim();
+                });
+            } catch (error) {
+                return [];
+            }
+        }
+
+        function currentItemPath() {
+            var match = window.location.pathname.match(/^(\/items\/\d+)(?:;[^/]*)?$/);
+            return match ? match[1] : null;
+        }
+
+        function recordCurrentItem() {
+            var itemPath = currentItemPath();
+            if (!document.body.classList.contains('page-detail') || !itemPath) {
+                return;
+            }
+            var heading = document.querySelector('main h1');
+            var label = heading && heading.textContent.trim();
+            if (!label) {
+                return;
+            }
+            var items = readRecentItems().filter(function (item) {
+                return item.path !== itemPath;
+            });
+            items.unshift({path: itemPath, label: label.slice(0, 80)});
+            try {
+                window.sessionStorage.setItem(recentStorageKey, JSON.stringify(items.slice(0, 4)));
+            } catch (error) {
+                // Storage can be disabled without affecting navigation.
+            }
+        }
+
+        function renderRecentItems() {
+            while (recentList.firstChild) {
+                recentList.removeChild(recentList.firstChild);
+            }
+            var itemPath = currentItemPath();
+            var items = readRecentItems().filter(function (item) {
+                return item.path !== itemPath;
+            }).slice(0, 3);
+            items.forEach(function (item) {
+                var link = document.createElement('a');
+                link.href = item.path;
+                link.setAttribute('data-command-recent-item', '');
+
+                var mark = document.createElement('span');
+                mark.className = 'command-result-mark';
+                mark.setAttribute('aria-hidden', 'true');
+                mark.textContent = '↺';
+
+                var copy = document.createElement('span');
+                var title = document.createElement('strong');
+                title.textContent = item.label;
+                var description = document.createElement('small');
+                description.textContent = '继续查看条目详情';
+                copy.appendChild(title);
+                copy.appendChild(description);
+
+                var arrow = document.createElement('i');
+                arrow.setAttribute('aria-hidden', 'true');
+                arrow.textContent = '↗';
+                link.appendChild(mark);
+                link.appendChild(copy);
+                link.appendChild(arrow);
+                recentList.appendChild(link);
+            });
+            recent.hidden = items.length === 0;
+        }
+
         function visibleCommands() {
-            return commands.filter(function (command) {
-                return !command.hidden;
+            var selector = '[data-command], [data-command-library-search], [data-command-recent-item]';
+            return Array.prototype.slice.call(results.querySelectorAll(selector)).filter(function (command) {
+                return !command.hidden && !command.closest('[hidden]');
             });
         }
 
         function filterCommands() {
             var query = input.value;
-            var visibleCount = 0;
+            var trimmedQuery = query.trim();
+            var staticCount = 0;
+            results.hidden = false;
             commands.forEach(function (command) {
                 var searchable = command.getAttribute('data-command-search') + ' ' + command.textContent;
                 var visible = fuzzyMatches(searchable, query);
                 command.hidden = !visible;
                 if (visible) {
-                    visibleCount += 1;
+                    staticCount += 1;
                 }
             });
+            recent.hidden = Boolean(trimmedQuery) || recentList.children.length === 0;
+            librarySearch.hidden = !trimmedQuery || staticCount > 0;
+            if (!librarySearch.hidden) {
+                libraryQuery.textContent = trimmedQuery;
+                librarySearch.href = librarySearchBase + '?keyword=' + encodeURIComponent(trimmedQuery);
+            }
+            var visibleCount = visibleCommands().length;
             results.hidden = visibleCount === 0;
             empty.hidden = visibleCount !== 0;
-            count.textContent = query.trim() ? '找到 ' + visibleCount + ' 个入口' : visibleCount + ' 个可用入口';
+            if (!librarySearch.hidden) {
+                count.textContent = '可在收藏库中搜索';
+            } else {
+                count.textContent = trimmedQuery ? '找到 ' + visibleCount + ' 个入口' : visibleCount + ' 个可用入口';
+            }
         }
 
         function openPalette() {
@@ -126,6 +225,7 @@
                 navToggle.setAttribute('aria-expanded', 'false');
             }
             input.value = '';
+            renderRecentItems();
             filterCommands();
             dialog.showModal();
             trigger.setAttribute('aria-expanded', 'true');
@@ -168,7 +268,7 @@
             }
         });
         results.addEventListener('keydown', function (event) {
-            var command = event.target.closest('[data-command]');
+            var command = event.target.closest('[data-command], [data-command-library-search], [data-command-recent-item]');
             if (!command) {
                 return;
             }
@@ -188,7 +288,7 @@
             }
         });
         results.addEventListener('click', function (event) {
-            if (event.target.closest('[data-command]')) {
+            if (event.target.closest('[data-command], [data-command-library-search], [data-command-recent-item]')) {
                 closePalette();
             }
         });
@@ -210,6 +310,8 @@
                 openPalette();
             }
         });
+        recordCurrentItem();
+        renderRecentItems();
     }
 
     function setupScrollState() {

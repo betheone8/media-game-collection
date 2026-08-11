@@ -60,6 +60,10 @@
             </label>
             <p class="command-result-count" id="command-result-count" aria-live="polite">7 个可用入口</p>
             <nav class="command-results" aria-label="快速前往结果">
+                <section class="command-recent" data-command-recent hidden aria-labelledby="command-recent-title">
+                    <p id="command-recent-title">最近打开的条目</p>
+                    <div class="command-recent-list" data-command-recent-list></div>
+                </section>
                 <a data-command data-command-search="首页 home 概览 仪表盘 最近收藏" th:href="@{/}">
                     <span class="command-result-mark" aria-hidden="true">⌂</span>
                     <span><strong>首页</strong><small>回到收藏概览与最近动态</small></span>
@@ -93,6 +97,12 @@
                 <a data-command data-command-search="帮助 help 使用说明 自动填写 教程" th:href="@{/help}">
                     <span class="command-result-mark" aria-hidden="true">?</span>
                     <span><strong>使用帮助</strong><small>查看三步上手与常见问题</small></span>
+                    <i aria-hidden="true">↗</i>
+                </a>
+                <a class="command-library-search" data-command-library-search hidden
+                   th:href="@{/items}" href="/items">
+                    <span class="command-result-mark" aria-hidden="true">⌕</span>
+                    <span><strong>在收藏库中搜索</strong><small>查找“<span data-command-query></span>”</small></span>
                     <i aria-hidden="true">↗</i>
                 </a>
             </nav>

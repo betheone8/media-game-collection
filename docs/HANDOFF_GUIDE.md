@@ -81,13 +81,13 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - M12A 范围：暖色展柜功能玻璃、共享渐进增强脚本、移动菜单、滚动/reveal/按钮/卡片反馈、列表到详情封面转场，以及减少动态效果/键盘/强制色彩降级。M12B 范围：`view=showcase` 第三视图、查询参数保留和基于 `stats.recentAdded` 的首页五封面档案墙。M12C 范围：坏封面浏览器端回退、表单步骤和固定操作、无 JavaScript 基础模式、320px/200% 缩放、完整键盘路径、减少动态效果与强制色彩收尾。
 - M9 提交创建前，本地和 `origin/main` 均为 `ba09940e65c19f6cf35576ca99c8978e1454af68`。
 - 远程仓库：`https://github.com/betheone8/media-game-collection`。
-- M0 至 M12 均已实现、验证并提交。M13A 全站 Spotlight 快捷面板也已实现并验证，由本文所在阶段提交保存；用户要求每个小阶段都普通推送，交付后 `main` 与 `origin/main` 应指向同一提交。
+- M0 至 M13 均已实现、验证并提交。M13 的 Spotlight 中间检查点为 `28047e3`，最近条目、收藏直搜和最终文档由后续完整 M13 提交收束；交付后 `main` 与 `origin/main` 应指向同一提交。
 - M2 功能提交：`52045d51c8a4a6303cffa738950c4cd22b2a66a8 feat: add collection item CRUD workflow`。
 - M2 交付检查点：`925e84d9080ecb115b49a1a096fec1dbd4261be8 docs: record M2 delivery checkpoint`。
 - M9 功能提交：`feat: add backup import export and docker setup`，具体 SHA 以 `git log` 和 `origin/main` 为准。
 - M9 推送历史：2026-08-09 第 7 次有限重试后，`ba09940..33dbfb0` 已正常快进推送；其后又有 M9 推送确认与使用说明文档提交。该段历史 SHA 以 `git log` 为准，当前同步状态以本节 M12 摘要和实际 Git 核验为准。
 - 先前 GitHub DNS/443 问题已经恢复，`fbf2ec7..925e84d` 已于 2026-08-09 正常快进推送。
-- 第一大部分已完成并同步。2026-08-11 用户授权第二大部分提升动画、动效与高级感；M12 完成并同步后，又将节奏明确为每次只完成一个小阶段、整体保存并上传、随后暂停。M13A 是该节奏下的首个单元。
+- 第一大部分已完成并同步。2026-08-11 用户授权第二大部分提升动画、动效与高级感；M12 完成并同步后，进一步明确完整 M13、M14 各自才是保存、上传和暂停单位，不再使用字母子阶段作为等待点。
 
 恢复时必须以 `git log`、`git status` 和 `origin/main` 的实际结果确认最新交接提交；如果与本节不一致，以 Git 事实为准并先修正文档。
 
@@ -123,7 +123,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - M12A “私人藏书室内容层 + 暖色展柜功能玻璃”：共享渐进增强动效、移动菜单、滚动进度、卡片/详情材质、跨页封面转场，以及无 JavaScript、减少动态效果、触屏、强制色彩和无滤镜回退。
 - M12B 首页真实最近封面档案墙和收藏库 `view=showcase` 沉浸陈列；卡片/紧凑/沉浸三视图保留组合查询参数，空库仍有静态书架。
 - M12C 所有真实封面入口的运行时坏图回退、可访问表单步骤/dialog、无 JavaScript 自动填写基础模式、长表单固定操作，以及 320px/200% 缩放、键盘、减少动态效果和强制色彩收尾。
-- M13A 全站 Spotlight 快捷面板：`Ctrl+K` / `Command+K`、中英文/子序列模糊匹配、方向键与单一结果 Enter、Escape/背景关闭、焦点归还、暖色功能玻璃，以及无 JavaScript/旧浏览器/减少动态效果/强制色彩降级。
+- M13 全站 Spotlight：`Ctrl+K` / `Command+K`、中英文/子序列模糊匹配、无命中词收藏直搜、会话内最近条目、Servlet URL 重写兼容、方向键与单一结果 Enter、Escape/背景关闭、焦点归还、暖色功能玻璃，以及无 JavaScript/旧浏览器/减少动态效果/强制色彩降级。
 
 ### 4.3 当前代码入口
 
@@ -159,7 +159,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - M12A 交互：`static/js/app.js`、`static/css/app.css`、`templates/fragments/header.html`、`templates/index.html`、`templates/items/list.html` 与 `templates/items/detail.html`。
 - M12B 陈列：`controller/CollectionItemController.java` 的视图归一化、`templates/index.html` 真实封面档案墙、`templates/items/list.html` 沉浸陈列与 `static/css/app.css`。
 - M12C 收尾：`static/js/app.js` 的封面回退/表单步骤，`templates/index.html`、`templates/items/list.html`、`templates/items/detail.html`、`templates/items/form.html`、`templates/metadata/books.html`、`templates/metadata/series.html` 的渐进增强契约，以及 `static/css/app.css` 的响应式/无障碍降级。
-- M13A 快捷面板：`templates/fragments/header.html` 的触发器/dialog/七个命令，`static/js/app.js` 的 `setupCommandPalette` 与 `static/css/app.css` 的 Spotlight 功能层和降级样式。
+- M13 快捷面板：`templates/fragments/header.html` 的触发器/dialog/静态命令/最近条目/收藏直搜，`static/js/app.js` 的 `setupCommandPalette`、会话记录与安全 DOM 构造，以及 `static/css/app.css` 的 Spotlight 功能层和降级样式。
 - 测试：应用上下文、Repository、Service、SmartFillService、BackupService、Controller、HelpController、两类元数据客户端、DataController、HomeController、TagController、TagService 和表单校验（114 个测试）。
 
 ### 4.4 当前 Web 路由
@@ -187,7 +187,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 - 表由 Flyway V1–V3 管理：`collection_items`、`book_details`、`screen_details`、`game_details`、`tags`、`collection_item_tags`、`experience_logs`。
 - 公共配置：`spring.jpa.hibernate.ddl-auto=validate`、`spring.flyway.locations=classpath:db/migration`、`spring.flyway.baseline-on-migrate=true`。
 - 开发库已写入 `flyway_schema_history`（基线 V1 + V2/V3）；后续结构变化必须新增 V4+ 迁移脚本。
-- M9、第一版收尾、M10、M11、M12A、M12B、M12C 和 M13A 均未修改数据库结构，未新增迁移脚本。
+- M9、第一版收尾、M10、M11、M12A、M12B、M12C 和 M13 均未修改数据库结构，未新增迁移脚本。
 - 不得改为 `drop` 或 `create-drop`，不得改回 `update`，不得清空或重建用户现有数据库。
 - 当前 Windows 本机在 2026-08-09 直接使用默认 JDBC URL 时出现 `Public Key Retrieval is not allowed`；这属于 KI-005 记录的本机 MySQL 认证环境差异，不是已永久解决的公共配置问题。
 - `experience_logs.content` 为 TINYTEXT，与实体和现有库一致；如需长文本必须走 V4+ 迁移（KI-006）。
@@ -195,7 +195,7 @@ Select-String -Path src/main/resources/application.properties -SimpleMatch 'spri
 ### 4.6 最近验证基线
 
 - 一键启动入口已使用独立端口 18082 实际启动；`/`、`/items`、`/tags`、`/data` 返回 HTTP 200，验证进程树随后完整停止，无残留监听。
-- 2026-08-11 M13A 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd test` 的 114 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
+- 2026-08-11 M13 按 KI-005 记录的本机进程级临时 URL 覆盖后，`.\mvnw.cmd test` 的 114 个测试和 `.\mvnw.cmd package` 均通过；该值未写入仓库：
 
 ```powershell
 $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8'
@@ -221,18 +221,18 @@ $env:SPRING_DATASOURCE_URL='jdbc:mysql://127.0.0.1:3306/media_game_collection_te
 - M12A 端口 8080 运行验收：1440/1024/500/390px 的首页、收藏库、新增页和帮助页均为 HTTP 200；移动菜单、dialog 焦点归还、普通/减少动态效果、控制台和横向溢出检查通过。临时视觉条目 ID 540–544 已删除，数据库无验收数据残留；进程和端口在阶段提交前清理。
 - M12B 端口 8080 运行验收：1440/1024/390px 首页和沉浸陈列无横向溢出或控制台错误，首页五张真实最近封面可见，沉浸卡片可进入详情；普通/减少动态效果均通过。临时视觉条目 ID 620–634 已删除，进程和端口已清理。
 - M12C 端口 8080 运行验收：1440/1024/720（200% 缩放等效）/390/320px 首页、三种收藏视图、详情、新增表单和帮助页无横向溢出或控制台错误；坏封面回退、移动菜单/dialog 键盘路径、表单步骤、无 JavaScript、减少动态效果、强制色彩焦点和移动端固定保存操作通过。临时 ID 685–690 已删除并返回 404，进程和端口已清理。
-- M13A 端口 8080 运行验收：1440/390/320px Spotlight 快捷键、模糊匹配、键盘前往、Escape、焦点归还、44px 目标和横向溢出通过；减少动态效果与无 JavaScript 模式单独通过，桌面/移动截图目视通过。没有业务数据写入，进程停止且端口释放。
+- M13 端口 8080 运行验收：1440/390/320px Spotlight 静态/模糊命令、收藏直搜、会话最近条目、Servlet URL 重写、键盘前往、Escape、焦点归还、44px 与横向溢出通过；减少动态效果、无 JavaScript 及桌面/移动截图单独通过。临时 ID 916–919 已删除并返回 404，进程停止且端口释放。
 
 验证结论必须以 `VERIFICATION.md` 和新一轮实际命令输出为准。本摘要只提供进入项目时的基线。
 
-## 5. 下一开发单元：M13A 后暂停，等待用户指令
+## 5. 下一开发单元：完整 M13 后暂停，等待用户指令
 
-M0–M12 与 M13A 已完成、验证并在阶段结束时同步。恢复时只执行以下边界：
+M0–M13 已完成、验证并在阶段结束时同步。恢复时只执行以下边界：
 
 - 先只读核验 `main`、工作区、最新日志及 `origin/main`；预期本地 HEAD 与远程相等且工作区干净。若不一致，不得重置、覆盖或擅自续做，先以实际 Git 事实校准文档。
-- 不重复实现 M11 自动填写、M12 视觉动效/沉浸陈列/坏封面回退/响应式收尾或 M13A Spotlight。
+- 不重复实现 M11 自动填写、M12 视觉动效/沉浸陈列/坏封面回退/响应式收尾或 M13 Spotlight/收藏直搜/最近条目。
 - 未收到用户新指令前，不开始新里程碑，不接入需要凭据的电影、游戏或外部 AI 服务，不修改数据库结构或依赖。
-- 用户给出新目标后，将其收敛为一个可独立验证的开发单元，再按定向测试、完整测试、打包、运行验收、数据清理、文档、提交、普通推送和暂停的标准流程执行。
+- 用户给出新目标后，将其收敛为完整 M14 里程碑；里程碑内部可连续完成多个可验证单元，但只在整个 M14 完成、测试、打包、运行验收、数据清理、文档、提交和普通推送后暂停。
 
 ## 6. 后续每个里程碑的交接更新清单
 
@@ -288,7 +288,7 @@ M0–M12 与 M13A 已完成、验证并在阶段结束时同步。恢复时只�
 ```text
 请接手当前 media-game-collection 仓库。本轮先只恢复上下文和核验状态，不修改文件、不开发功能、不提交、不推送。
 
-已知阶段边界：M0–M12 与 M13A 已完成、验证、提交并同步；M12 包含视觉动效底座、首页真实封面展墙、收藏库沉浸陈列、坏封面回退及响应式/无障碍收尾，M13A 是全站 Spotlight 快捷面板。不要重置、覆盖或重复实现 M11/M12/M13A。
+已知阶段边界：M0–M13 已完成、验证、提交并同步；M12 包含视觉动效底座、首页真实封面展墙、收藏库沉浸陈列、坏封面回退及响应式/无障碍收尾，M13 是全站 Spotlight、收藏直搜和会话最近条目。不要重置、覆盖或重复实现 M11/M12/M13。
 
 请严格执行：
 1. 运行 git status --short --branch、git log -8 --oneline --decorate、git remote -v、git rev-parse HEAD 和 git rev-parse origin/main。
@@ -298,7 +298,7 @@ M0–M12 与 M13A 已完成、验证并在阶段结束时同步。恢复时只�
 5. 测试前读取 KNOWN_ISSUES.md 的 KI-002、KI-005 和 KI-006；若出现 Public Key Retrieval is not allowed，不要擅自永久修改公共配置，只报告环境差异并按 KI-005 的安全边界处理。
 6. 以 Git、代码、测试和数据库事实为准；如果文档不一致，先列出差异，不要自行覆盖。
 7. 不得强推、硬重置、变基、切换分支、修改历史或删除用户修改。
-8. 用中文报告：当前分支与 HEAD、远程同步关系、M11/M12/M13A 提交、最近验证、数据库与敏感配置状态、已知问题，以及当前“暂停等待指令”的边界。
+8. 用中文报告：当前分支与 HEAD、远程同步关系、M11/M12/M13 提交、最近验证、数据库与敏感配置状态、已知问题，以及当前“暂停等待指令”的边界。
 
 确认恢复无误后停止，等待我决定是否开始下一开发单元。
 ```

@@ -1667,6 +1667,22 @@ details summary::-webkit-details-marker { display: none; }
     overscroll-behavior: contain;
     scrollbar-width: thin;
 }
+.command-recent {
+    display: grid;
+    gap: 6px;
+    margin-bottom: 4px;
+    padding: 2px 0 10px;
+    border-bottom: 1px solid rgba(32, 59, 71, .08);
+}
+.command-recent > p {
+    margin: 0 4px 2px;
+    color: var(--copper-dark);
+    font-size: .65rem;
+    font-weight: 800;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+}
+.command-recent-list { display: grid; gap: 6px; }
 .command-results a {
     min-height: 64px;
     display: grid;
@@ -1697,6 +1713,11 @@ details summary::-webkit-details-marker { display: none; }
     white-space: nowrap;
 }
 .command-results a > i { color: var(--copper-dark); font-style: normal; opacity: .56; }
+.command-library-search {
+    border-color: rgba(173, 104, 71, .2) !important;
+    background: linear-gradient(100deg, rgba(173, 104, 71, .11), rgba(255, 253, 248, .72)) !important;
+}
+.command-library-search [data-command-query] { color: var(--copper-dark); font-weight: 800; }
 .command-result-mark {
     width: 42px;
     height: 42px;
