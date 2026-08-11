@@ -28,6 +28,7 @@ class HelpControllerTests {
                 .andExpect(content().string(containsString("自动填写会直接保存吗")))
                 .andExpect(content().string(containsString("href=\"/items/new\"")))
                 .andExpect(content().string(containsString("href=\"/review\"")))
+                .andExpect(content().string(containsString("href=\"/chronicle\"")))
                 .andExpect(content().string(containsString("href=\"/discover\"")))
                 .andExpect(content().string(containsString("href=\"/constellation\"")))
                 .andExpect(content().string(containsString("href=\"/exhibitions\"")))
@@ -55,6 +56,7 @@ class HelpControllerTests {
                 .andExpect(content().string(containsString("setupCoverFallbacks")))
                 .andExpect(content().string(containsString("setupConstellation")))
                 .andExpect(content().string(containsString("setupExhibitionGallery")))
+                .andExpect(content().string(containsString("setupChronicleFilters")))
                 .andExpect(content().string(containsString("setupFormGuidance")))
                 .andExpect(content().string(containsString("[data-cover-image]")))
                 .andExpect(content().string(containsString("[data-cover-fallback]")));

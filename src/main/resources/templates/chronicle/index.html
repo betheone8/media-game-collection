@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="沿跨年份时间线回望全部入藏、完成与体验记录">
+    <title>典藏年轮｜MediaShelf</title>
+    <script th:src="@{/js/theme-init.js}" src="/js/theme-init.js"></script>
+    <link rel="icon" th:href="@{/favicon.svg}" href="/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body class="page-chronicle">
+<header th:replace="~{fragments/header :: siteHeader('chronicle')}"></header>
+
+<main id="main-content" class="chronicle-main">
+    <section class="chronicle-hero shell" aria-labelledby="chronicle-title">
+        <span class="chronicle-ambient one" aria-hidden="true"></span>
+        <span class="chronicle-ambient two" aria-hidden="true"></span>
+        <div class="chronicle-hero-copy">
+            <p class="eyebrow">THE LIFETIME ARCHIVE · EVERY TRACE</p>
+            <h1 id="chronicle-title">典藏年轮<small>把所有年份，连成一部私人编年史。</small></h1>
+            <p>作品被收入书房、走到终点，或留下一句感想的时刻，都在这里沿着同一条时间轴重新发光。</p>
+            <div class="hero-actions">
+                <a class="button button-primary" href="#chronicle-years" th:if="${chronicle.hasActivity()}">展开全部年份</a>
+                <a class="button button-secondary" th:href="@{/review}">打开年度回顾</a>
+                <a class="button button-secondary" th:href="@{/items}">回到收藏库</a>
+            </div>
+            <dl th:if="${chronicle.hasActivity()}" class="chronicle-date-range">
+                <div><dt>第一道刻痕</dt><dd th:text="${#temporals.format(chronicle.firstMoment(), 'yyyy.MM.dd')}">2024.01.01</dd></div>
+                <div><dt>最近一次回响</dt><dd th:text="${#temporals.format(chronicle.latestMoment(), 'yyyy.MM.dd')}">2026.08.11</dd></div>
+            </dl>
+        </div>
+        <div class="chronicle-orbit" aria-hidden="true">
+            <i class="ring ring-one"></i><i class="ring ring-two"></i><i class="ring ring-three"></i>
+            <span class="chronicle-orbit-core"><small>ARCHIVE</small><strong th:text="${chronicle.hasActivity() ? chronicle.spanYears() : '—'}">3</strong><em>YEARS</em></span>
+            <b class="orbit-mark mark-one">＋</b><b class="orbit-mark mark-two">✓</b><b class="orbit-mark mark-three">✦</b>
+        </div>
+    </section>
+
+    <section th:unless="${chronicle.hasActivity()}" class="empty-state chronicle-empty shell" aria-labelledby="chronicle-empty-title">
+        <span aria-hidden="true">◎</span>
+        <p class="eyebrow">THE FIRST PAGE IS WAITING</p>
+        <h2 id="chronicle-empty-title">年轮会从第一件作品开始生长</h2>
+        <p>添加作品后，入藏时间会形成第一道刻痕；完成日期和体验记录会继续写下新的章节。</p>
+        <a class="button button-primary" th:href="@{/items/new}">添加第一件作品</a>
+    </section>
+
+    <div th:if="${chronicle.hasActivity()}">
+        <section class="chronicle-ledger shell" aria-label="典藏生涯摘要">
+            <article><span>01</span><strong data-counter th:text="${chronicle.totalWorks()}">0</strong><small>件作品入档</small></article>
+            <article><span>02</span><strong data-counter th:text="${chronicle.completedWorks()}">0</strong><small>段体验完成</small></article>
+            <article><span>03</span><strong data-counter th:text="${chronicle.noteCount()}">0</strong><small>条感受留下</small></article>
+            <article><span>04</span><strong data-counter th:text="${chronicle.totalMoments()}">0</strong><small>个时间节点</small></article>
+        </section>
+
+        <section id="chronicle-years" class="chronicle-years shell" aria-labelledby="chronicle-years-title">
+            <header class="chronicle-section-heading">
+                <div><p class="eyebrow">CHAPTER 01 · YEAR RINGS</p><h2 id="chronicle-years-title">每一年，都有自己的纹理</h2></div>
+                <p>刻度越长，说明这一年留下的入藏、完成与记录越多。点击年份进入完整年度回顾。</p>
+            </header>
+            <div class="chronicle-year-grid">
+                <article th:each="year, stat : ${chronicle.years()}" class="chronicle-year-card"
+                         th:style="|--year-intensity:${year.intensity()}%;--year-index:${stat.index};|">
+                    <div class="chronicle-year-heading">
+                        <span th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                        <div><small>ARCHIVE YEAR</small><strong th:text="${year.year()}">2026</strong></div>
+                    </div>
+                    <a th:if="${year.hasRepresentative()}" class="chronicle-year-cover" data-cover
+                       th:href="@{/items/{id}(id=${year.representative().id})}"
+                       th:attr="aria-label=|打开 ${year.representative().title}|">
+                        <img th:if="${year.representative().coverUrl != null and !#strings.isEmpty(year.representative().coverUrl)}"
+                             th:src="${year.representative().coverUrl}" th:alt="|${year.representative().title} 封面|"
+                             loading="lazy" data-cover-image>
+                        <span class="cover-placeholder" data-cover-fallback aria-hidden="true"
+                              th:hidden="${year.representative().coverUrl != null and !#strings.isEmpty(year.representative().coverUrl)}">
+                            <strong th:text="${year.representative().mediaType.displayName}">类型</strong>
+                            <small th:text="${year.representative().title}">代表作品</small>
+                        </span>
+                    </a>
+                    <div th:unless="${year.hasRepresentative()}" class="chronicle-year-cover is-empty" aria-hidden="true"><i></i></div>
+                    <dl>
+                        <div><dt>入藏</dt><dd th:text="${year.addedCount()}">0</dd></div>
+                        <div><dt>完成</dt><dd th:text="${year.completedCount()}">0</dd></div>
+                        <div><dt>记录</dt><dd th:text="${year.noteCount()}">0</dd></div>
+                    </dl>
+                    <span class="chronicle-year-intensity" aria-hidden="true"><i></i></span>
+                    <a class="chronicle-year-enter" th:href="@{/review(year=${year.year()})}">回望 <span th:text="${year.year()}">2026</span> <i aria-hidden="true">↗</i></a>
+                </article>
+            </div>
+        </section>
+
+        <section class="chronicle-composition shell" aria-labelledby="chronicle-composition-title">
+            <header class="chronicle-section-heading">
+                <div><p class="eyebrow">CHAPTER 02 · FOUR MEDIUMS</p><h2 id="chronicle-composition-title">四种媒介，组成同一圈年轮</h2></div>
+                <p>这里按作品本身计数，不会因完成或记录事件重复计算。</p>
+            </header>
+            <div class="chronicle-type-orbit">
+                <article th:each="entry, stat : ${chronicle.mediaTypeCounts().entrySet()}"
+                         th:attr="data-media=${entry.key.name().toLowerCase()}"
+                         th:style="|--type-share:${chronicle.totalWorks() > 0 ? entry.value * 100 / chronicle.totalWorks() : 0}%;--type-index:${stat.index};|">
+                    <span class="chronicle-type-ring"><i></i><b th:text="${entry.value}">0</b></span>
+                    <div><strong th:text="${entry.key.displayName}">书籍</strong><small th:text="|${chronicle.totalWorks() > 0 ? entry.value * 100 / chronicle.totalWorks() : 0}% 的馆藏|">0%</small></div>
+                </article>
+            </div>
+        </section>
+
+        <section class="chronicle-timeline shell" aria-labelledby="chronicle-timeline-title" data-chronicle-timeline>
+            <header class="chronicle-section-heading">
+                <div><p class="eyebrow">CHAPTER 03 · LIVING TIMELINE</p><h2 id="chronicle-timeline-title">沿时间倒着翻阅</h2></div>
+                <p aria-live="polite" aria-atomic="true"><span data-chronicle-count th:text="${chronicle.moments().size()}">0</span> 个节点正在展开</p>
+            </header>
+            <div class="chronicle-filter-controls" role="group" aria-label="按事件类型筛选时间线">
+                <button type="button" class="is-active" data-chronicle-filter="ALL" aria-pressed="true">全部</button>
+                <button type="button" data-chronicle-filter="ADDED" aria-pressed="false">入藏</button>
+                <button type="button" data-chronicle-filter="COMPLETED" aria-pressed="false">完成</button>
+                <button type="button" data-chronicle-filter="NOTE" aria-pressed="false">记录</button>
+            </div>
+            <ol class="chronicle-moment-list">
+                <li th:each="moment, stat : ${chronicle.moments()}" class="chronicle-moment"
+                    data-chronicle-moment th:attr="data-moment-type=${moment.type().name()}"
+                    th:classappend="| moment-${moment.type().name().toLowerCase()}|">
+                    <time th:datetime="${moment.occurredAt()}" th:text="${#temporals.format(moment.occurredAt(), 'yyyy.MM.dd HH:mm')}">2026.08.11</time>
+                    <span class="chronicle-moment-mark" aria-hidden="true" th:text="${moment.type().symbol}">✦</span>
+                    <a class="chronicle-moment-cover" data-cover th:href="@{/items/{id}(id=${moment.item().id})}"
+                       th:attr="aria-label=|打开 ${moment.item().title}|">
+                        <img th:if="${moment.item().coverUrl != null and !#strings.isEmpty(moment.item().coverUrl)}"
+                             th:src="${moment.item().coverUrl}" alt="" loading="lazy" data-cover-image>
+                        <span data-cover-fallback aria-hidden="true"
+                              th:hidden="${moment.item().coverUrl != null and !#strings.isEmpty(moment.item().coverUrl)}"
+                              th:text="${moment.item().mediaType.displayName.substring(0, 1)}">藏</span>
+                    </a>
+                    <div class="chronicle-moment-copy">
+                        <small th:text="|${moment.type().displayName} · ${moment.item().mediaType.displayName}|">事件</small>
+                        <a th:href="@{/items/{id}(id=${moment.item().id})}" th:text="${moment.item().title}">作品标题</a>
+                        <p th:text="${moment.summary()}">这一刻的摘要</p>
+                    </div>
+                    <span class="chronicle-moment-index" th:text="${#numbers.formatInteger(stat.count, 2)}">01</span>
+                </li>
+            </ol>
+            <p th:if="${chronicle.hiddenMomentCount() > 0}" class="chronicle-limit-note">
+                为保持页面轻盈，这里展示最近 96 个节点；更早的 <strong th:text="${chronicle.hiddenMomentCount()}">0</strong> 个节点仍计入上方年份，并可从年度回顾进入。
+            </p>
+        </section>
+
+        <aside class="chronicle-afterword shell">
+            <span aria-hidden="true">∞</span>
+            <div><p class="eyebrow">THE ARCHIVE KEEPS GROWING</p><h2>年轮不是总结，它只是下一章的起点。</h2><p>去主题展厅看一组作品，或让今日策展从旧收藏里挑出下一件值得打开的藏品。</p></div>
+            <div><a class="button button-secondary" th:href="@{/exhibitions}">主题展厅</a><a class="button button-primary" th:href="@{/discover}">今日策展</a></div>
+        </aside>
+    </div>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 所有被认真经历的时刻，都会成为年轮</div></footer>
+</body>
+</html>

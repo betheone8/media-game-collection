@@ -82,6 +82,7 @@ class AnnualReviewControllerTests {
                 .andExpect(content().string(containsString("hidden=\"hidden\"")))
                 .andExpect(content().string(containsString("这一页值得再读一次")))
                 .andExpect(content().string(containsString("href=\"/items/42\"")))
+                .andExpect(content().string(containsString("href=\"/chronicle\"")))
                 .andExpect(content().string(containsString("src=\"/js/app.js\"")));
     }
 

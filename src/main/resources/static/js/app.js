@@ -514,7 +514,8 @@
             '.view-toolbar', '.item-card', '.detail-cover', '.detail-content > *',
             '.form-section', '.help-start', '.help-section', '.metadata-card',
             '.metadata-source-card', '.tag-row', '.error-card', '.exhibition-room',
-            '.exhibition-media-bars article', '.exhibition-artwork'
+            '.exhibition-media-bars article', '.exhibition-artwork', '.chronicle-year-card',
+            '.chronicle-type-orbit article', '.chronicle-moment'
         ];
         var targets = Array.prototype.slice.call(document.querySelectorAll(groups.join(',')));
         if (!targets.length) {
@@ -796,6 +797,49 @@
         applyFilter('ALL');
     }
 
+    function setupChronicleFilters() {
+        var timeline = document.querySelector('[data-chronicle-timeline]');
+        if (!timeline) {
+            return;
+        }
+        var moments = Array.prototype.slice.call(timeline.querySelectorAll('[data-chronicle-moment]'));
+        var filters = Array.prototype.slice.call(timeline.querySelectorAll('[data-chronicle-filter]'));
+        var count = timeline.querySelector('[data-chronicle-count]');
+        if (!moments.length || !filters.length || !count) {
+            return;
+        }
+
+        function applyFilter(type) {
+            var visible = 0;
+            filters.forEach(function (button) {
+                var active = button.dataset.chronicleFilter === type;
+                button.classList.toggle('is-active', active);
+                button.setAttribute('aria-pressed', String(active));
+            });
+            moments.forEach(function (moment) {
+                var show = type === 'ALL' || moment.dataset.momentType === type;
+                moment.hidden = !show;
+                if (show) {
+                    visible++;
+                }
+            });
+            count.textContent = String(visible);
+        }
+
+        filters.forEach(function (button) {
+            button.addEventListener('click', function () {
+                applyFilter(button.dataset.chronicleFilter);
+            });
+        });
+        timeline.addEventListener('keydown', function (event) {
+            if (event.key === 'Escape') {
+                applyFilter('ALL');
+                filters[0].focus();
+            }
+        });
+        applyFilter('ALL');
+    }
+
     setupThemeControl();
     setupNavigation();
     setupCommandPalette();
@@ -809,4 +853,5 @@
     setupPressEffects();
     setupConstellation();
     setupExhibitionGallery();
+    setupChronicleFilters();
 }());

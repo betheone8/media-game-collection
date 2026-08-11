@@ -15,6 +15,9 @@ public interface ExperienceLogRepository extends JpaRepository<ExperienceLog, Lo
     List<ExperienceLog> findTop5ByOrderByRecordedAtDesc();
 
     @EntityGraph(attributePaths = "collectionItem")
+    List<ExperienceLog> findAllByOrderByRecordedAtDesc();
+
+    @EntityGraph(attributePaths = "collectionItem")
     List<ExperienceLog> findAllByRecordedAtGreaterThanEqualAndRecordedAtLessThanOrderByRecordedAtDesc(
             LocalDateTime start,
             LocalDateTime end
