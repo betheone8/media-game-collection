@@ -515,7 +515,8 @@
             '.form-section', '.help-start', '.help-section', '.metadata-card',
             '.metadata-source-card', '.tag-row', '.error-card', '.exhibition-room',
             '.exhibition-media-bars article', '.exhibition-artwork', '.chronicle-year-card',
-            '.chronicle-type-orbit article', '.chronicle-moment'
+            '.chronicle-type-orbit article', '.chronicle-moment', '.compare-profile',
+            '.compare-ledger-row', '.compare-tag-wing', '.compare-tag-core', '.compare-lab-grid > article'
         ];
         var targets = Array.prototype.slice.call(document.querySelectorAll(groups.join(',')));
         if (!targets.length) {
@@ -840,6 +841,39 @@
         applyFilter('ALL');
     }
 
+    function setupComparison() {
+        var form = document.querySelector('[data-compare-selector]');
+        var left = form && form.querySelector('[data-compare-left]');
+        var right = form && form.querySelector('[data-compare-right]');
+        var swap = form && form.querySelector('[data-compare-swap]');
+        if (!form || !left || !right || !swap) {
+            return;
+        }
+
+        function updateSwapState() {
+            swap.disabled = !left.value && !right.value;
+        }
+
+        swap.addEventListener('click', function () {
+            var previousLeft = left.value;
+            left.value = right.value;
+            right.value = previousLeft;
+            updateSwapState();
+            if (left.value && right.value) {
+                if (typeof form.requestSubmit === 'function') {
+                    form.requestSubmit();
+                } else {
+                    form.submit();
+                }
+            } else {
+                (left.value ? right : left).focus();
+            }
+        });
+        left.addEventListener('change', updateSwapState);
+        right.addEventListener('change', updateSwapState);
+        updateSwapState();
+    }
+
     setupThemeControl();
     setupNavigation();
     setupCommandPalette();
@@ -854,4 +888,5 @@
     setupConstellation();
     setupExhibitionGallery();
     setupChronicleFilters();
+    setupComparison();
 }());

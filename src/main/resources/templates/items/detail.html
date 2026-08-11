@@ -136,6 +136,7 @@
 
             <div class="detail-actions">
                 <a class="button button-primary" th:href="@{/items/{id}/edit(id=${item.id})}">编辑条目</a>
+                <a class="button button-secondary" th:href="@{/compare(leftId=${item.id})}">与另一件作品对照</a>
                 <a class="button button-secondary" th:href="@{/items}">返回收藏库</a>
                 <form class="delete-form" th:action="@{/items/{id}/delete(id=${item.id})}" method="post"
                       onsubmit="return confirm('确定要删除这条收藏吗？此操作无法撤销。');">

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" th:href="@{/favicon.svg}" href="/favicon.svg" type="image/svg+xml">
+    <title>作品对照室｜MediaShelf</title>
+    <script th:src="@{/js/theme-init.js}" src="/js/theme-init.js"></script>
+    <link rel="stylesheet" th:href="@{/css/app.css}" href="/css/app.css">
+</head>
+<body class="page-compare">
+<div th:replace="~{fragments/header :: siteHeader('items')}"></div>
+
+<main class="compare-main" id="main-content">
+    <section class="compare-hero shell" aria-labelledby="compare-title">
+        <span class="compare-ambient compare-ambient-one" aria-hidden="true"></span>
+        <span class="compare-ambient compare-ambient-two" aria-hidden="true"></span>
+        <div class="compare-hero-copy">
+            <p class="eyebrow">The Cabinet of Parallels · 私人对照档案</p>
+            <h1 id="compare-title">让两件作品，<br><em>在同一束光里相遇。</em></h1>
+            <p>从自己的收藏中挑选两件作品。这里会并排呈现共同线索、不同刻度和各自的类型档案，不修改任何原始记录。</p>
+        </div>
+        <div class="compare-seal" aria-hidden="true">
+            <span>MEDIA</span><strong>VS</strong><span>SHELF</span>
+            <i></i>
+        </div>
+    </section>
+
+    <section class="compare-console shell" aria-labelledby="compare-console-title">
+        <div class="compare-console-heading">
+            <div><p class="eyebrow">Select two works</p><h2 id="compare-console-title">选择对照作品</h2></div>
+            <p th:if="${comparison.hasItems()}">选择后按“开始对照”；随时可以交换左右位置。</p>
+        </div>
+
+        <form class="compare-selector" data-compare-selector method="get" th:action="@{/compare}"
+              th:if="${comparison.hasItems()}">
+            <label>
+                <span><i aria-hidden="true">A</i> 左侧作品</span>
+                <select name="leftId" data-compare-left required>
+                    <option value="">请选择一件作品</option>
+                    <option th:each="option : ${comparison.options}"
+                            th:value="${option.id}"
+                            th:selected="${comparison.left != null and option.id == comparison.left.item.id}"
+                            th:text="|${option.title} · ${option.mediaType.displayName}|">作品 A</option>
+                </select>
+            </label>
+
+            <button class="compare-swap" type="button" data-compare-swap aria-label="交换左右作品" title="交换左右作品">
+                <span aria-hidden="true">⇄</span><small>交换</small>
+            </button>
+
+            <label>
+                <span><i aria-hidden="true">B</i> 右侧作品</span>
+                <select name="rightId" data-compare-right required>
+                    <option value="">请选择一件作品</option>
+                    <option th:each="option : ${comparison.options}"
+                            th:value="${option.id}"
+                            th:selected="${comparison.right != null and option.id == comparison.right.item.id}"
+                            th:text="|${option.title} · ${option.mediaType.displayName}|">作品 B</option>
+                </select>
+            </label>
+            <button class="button button-primary compare-submit" type="submit">开始对照 <span aria-hidden="true">↗</span></button>
+        </form>
+
+        <div class="empty-state compare-empty" th:unless="${comparison.hasItems()}">
+            <span aria-hidden="true">◫</span>
+            <h2>对照室还没有藏品</h2>
+            <p>至少添加两件作品后，差异和共同线索才会在这里显现。</p>
+            <a class="button button-primary" th:href="@{/items/new}">添加第一件作品</a>
+        </div>
+    </section>
+
+    <section class="compare-guidance shell" th:if="${comparison.hasItems() and !comparison.ready()}"
+             aria-live="polite">
+        <div th:if="${comparison.sameSelection}" class="compare-warning">
+            <span aria-hidden="true">≠</span>
+            <div><strong>请选择两件不同的作品</strong><p>同一件作品无需与自己对照；保留其中一侧，再换一件即可。</p></div>
+        </div>
+        <div th:unless="${comparison.sameSelection}" class="compare-waiting">
+            <span aria-hidden="true">A · B</span>
+            <div>
+                <h2 th:text="${#lists.size(comparison.options) == 1} ? '还差一件作品' : '两件作品，各就各位'">两件作品，各就各位</h2>
+                <p th:text="${#lists.size(comparison.options) == 1} ? '当前收藏只有一件作品，再添加一件就能开始对照。' : '选择左右两件作品，公共信息、专属档案和标签关系会自动排成一张清晰的对照谱。'">请选择作品。</p>
+                <a th:if="${#lists.size(comparison.options) == 1}" class="button button-secondary" th:href="@{/items/new}">再添加一件</a>
+            </div>
+        </div>
+    </section>
+
+    <div th:if="${comparison.ready()}">
+        <section class="compare-stage shell" aria-labelledby="compare-stage-title">
+            <h2 class="visually-hidden" id="compare-stage-title">作品并排对照</h2>
+            <article class="compare-profile compare-profile-left" th:with="profile=${comparison.left}, item=${comparison.left.item}">
+                <div class="compare-cover" data-cover th:style="|view-transition-name: item-cover-${item.id};|">
+                    <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                         data-cover-image th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" decoding="async">
+                    <div class="cover-placeholder" data-cover-fallback role="img"
+                         th:hidden="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                         th:attr="aria-label=|${item.title} 的${item.mediaType.displayName}封面暂不可用|">
+                        <strong th:text="${item.mediaType.displayName}">书籍</strong><small>暂无封面</small>
+                    </div>
+                    <span class="compare-cover-number" aria-hidden="true">A</span>
+                </div>
+                <div class="compare-profile-copy">
+                    <p class="compare-profile-kicker">LEFT ARCHIVE · A</p>
+                    <div class="item-badges"><span class="badge badge-type"
+                         th:classappend="${'type-' + #strings.toLowerCase(item.mediaType.name())}"
+                         th:text="${item.mediaType.displayName}">书籍</span><span class="badge badge-status"
+                         th:classappend="${'status-' + #strings.toLowerCase(item.collectionStatus.name())}"
+                         th:text="${item.collectionStatus.displayName}">已完成</span></div>
+                    <h2 th:text="${item.title}" th:style="|view-transition-name: item-title-${item.id};|">左侧作品</h2>
+                    <p class="compare-original" th:if="${item.originalTitle != null and !#strings.isEmpty(item.originalTitle)}" th:text="${item.originalTitle}">Original</p>
+                    <a th:href="@{/items/{id}(id=${item.id})}">打开完整档案 <span aria-hidden="true">↗</span></a>
+                </div>
+            </article>
+
+            <div class="compare-axis" aria-hidden="true"><span></span><strong>VERSUS</strong><span></span></div>
+
+            <article class="compare-profile compare-profile-right" th:with="profile=${comparison.right}, item=${comparison.right.item}">
+                <div class="compare-cover" data-cover th:style="|view-transition-name: item-cover-${item.id};|">
+                    <img th:if="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                         data-cover-image th:src="${item.coverUrl}" th:alt="|${item.title} 封面|" decoding="async">
+                    <div class="cover-placeholder" data-cover-fallback role="img"
+                         th:hidden="${item.coverUrl != null and !#strings.isEmpty(item.coverUrl)}"
+                         th:attr="aria-label=|${item.title} 的${item.mediaType.displayName}封面暂不可用|">
+                        <strong th:text="${item.mediaType.displayName}">电影</strong><small>暂无封面</small>
+                    </div>
+                    <span class="compare-cover-number" aria-hidden="true">B</span>
+                </div>
+                <div class="compare-profile-copy">
+                    <p class="compare-profile-kicker">RIGHT ARCHIVE · B</p>
+                    <div class="item-badges"><span class="badge badge-type"
+                         th:classappend="${'type-' + #strings.toLowerCase(item.mediaType.name())}"
+                         th:text="${item.mediaType.displayName}">电影</span><span class="badge badge-status"
+                         th:classappend="${'status-' + #strings.toLowerCase(item.collectionStatus.name())}"
+                         th:text="${item.collectionStatus.displayName}">已完成</span></div>
+                    <h2 th:text="${item.title}" th:style="|view-transition-name: item-title-${item.id};|">右侧作品</h2>
+                    <p class="compare-original" th:if="${item.originalTitle != null and !#strings.isEmpty(item.originalTitle)}" th:text="${item.originalTitle}">Original</p>
+                    <a th:href="@{/items/{id}(id=${item.id})}">打开完整档案 <span aria-hidden="true">↗</span></a>
+                </div>
+            </article>
+        </section>
+
+        <section class="compare-reading shell" aria-labelledby="compare-reading-title">
+            <div class="compare-section-heading">
+                <div><p class="eyebrow">Shared & distinct</p><h2 id="compare-reading-title">共同刻度与不同坐标</h2></div>
+                <div class="compare-score" aria-label="对照摘要">
+                    <span><strong th:text="${comparison.sharedSignalCount()}">3</strong><small>共同线索</small></span>
+                    <i aria-hidden="true"></i>
+                    <span><strong th:text="${comparison.differenceCount()}">5</strong><small>不同坐标</small></span>
+                </div>
+            </div>
+
+            <div class="compare-ledger" role="table" aria-label="公共字段对照">
+                <div class="compare-ledger-head" role="row">
+                    <span role="columnheader" th:text="${comparison.left.item.title}">作品 A</span>
+                    <strong role="columnheader">对照刻度</strong>
+                    <span role="columnheader" th:text="${comparison.right.item.title}">作品 B</span>
+                </div>
+                <div class="compare-ledger-row" th:each="fact : ${comparison.commonFacts}"
+                     th:classappend="${fact.shared} ? 'is-shared' : 'is-distinct'" role="row">
+                    <span role="cell" th:text="${fact.leftValue}">左侧值</span>
+                    <strong role="rowheader"><i aria-hidden="true" th:text="${fact.shared} ? '＝' : '↔'">↔</i><b th:text="${fact.label}">字段</b></strong>
+                    <span role="cell" th:text="${fact.rightValue}">右侧值</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="compare-tags shell" aria-labelledby="compare-tags-title">
+            <div class="compare-section-heading">
+                <div><p class="eyebrow">Tag resonance</p><h2 id="compare-tags-title">标签共鸣图谱</h2></div>
+                <p>交集代表共同语境，两翼保留每件作品独有的私人分类。</p>
+            </div>
+            <div class="compare-tag-map">
+                <div class="compare-tag-wing wing-left">
+                    <small>A · 独有标签</small>
+                    <div><span th:each="tag : ${comparison.leftOnlyTags}" th:text="${tag}">左侧标签</span><em th:if="${#lists.isEmpty(comparison.leftOnlyTags)}">暂无独有标签</em></div>
+                </div>
+                <div class="compare-tag-core">
+                    <span aria-hidden="true">◎</span><strong>共同标签</strong>
+                    <div><a th:each="tag : ${comparison.sharedTags}" th:href="@{/items(keyword=${tag})}" th:text="${tag}">共同标签</a><em th:if="${#lists.isEmpty(comparison.sharedTags)}">尚无标签交集</em></div>
+                </div>
+                <div class="compare-tag-wing wing-right">
+                    <small>B · 独有标签</small>
+                    <div><span th:each="tag : ${comparison.rightOnlyTags}" th:text="${tag}">右侧标签</span><em th:if="${#lists.isEmpty(comparison.rightOnlyTags)}">暂无独有标签</em></div>
+                </div>
+            </div>
+        </section>
+
+        <section class="compare-labs shell" aria-labelledby="compare-labs-title">
+            <div class="compare-section-heading">
+                <div><p class="eyebrow">Individual dossiers</p><h2 id="compare-labs-title">各自的专属档案</h2></div>
+                <p>书籍、影视和游戏使用各自最自然的字段，不强行塞进同一把尺子。</p>
+            </div>
+            <div class="compare-lab-grid">
+                <article th:with="profile=${comparison.left}, item=${comparison.left.item}">
+                    <header><span>A</span><div><small th:text="${item.mediaType.displayName}">书籍</small><h3 th:text="${item.title}">作品 A</h3></div></header>
+                    <dl th:if="${!#lists.isEmpty(profile.facts)}"><div th:each="fact : ${profile.facts}"><dt th:text="${fact.label}">字段</dt><dd th:text="${fact.value}">值</dd></div></dl>
+                    <p class="compare-no-facts" th:if="${#lists.isEmpty(profile.facts)}">这件作品还没有类型专属信息，仍可在完整档案中继续补充。</p>
+                    <blockquote th:if="${item.notes != null and !#strings.isEmpty(item.notes)}"><small>我的感想</small><p th:text="${item.notes}">感想</p></blockquote>
+                </article>
+                <article th:with="profile=${comparison.right}, item=${comparison.right.item}">
+                    <header><span>B</span><div><small th:text="${item.mediaType.displayName}">电影</small><h3 th:text="${item.title}">作品 B</h3></div></header>
+                    <dl th:if="${!#lists.isEmpty(profile.facts)}"><div th:each="fact : ${profile.facts}"><dt th:text="${fact.label}">字段</dt><dd th:text="${fact.value}">值</dd></div></dl>
+                    <p class="compare-no-facts" th:if="${#lists.isEmpty(profile.facts)}">这件作品还没有类型专属信息，仍可在完整档案中继续补充。</p>
+                    <blockquote th:if="${item.notes != null and !#strings.isEmpty(item.notes)}"><small>我的感想</small><p th:text="${item.notes}">感想</p></blockquote>
+                </article>
+            </div>
+        </section>
+
+        <section class="compare-afterword shell">
+            <span aria-hidden="true">∥</span>
+            <div><p class="eyebrow">No verdict required</p><h2>对照不是裁决，而是看见。</h2><p>保留差异，也保留当时喜欢它们的理由。</p></div>
+            <a class="button button-secondary" th:href="@{/items}">回到收藏库</a>
+        </section>
+    </div>
+</main>
+
+<footer class="site-footer"><div class="shell">MediaShelf · 作品对照室</div></footer>
+</body>
+</html>

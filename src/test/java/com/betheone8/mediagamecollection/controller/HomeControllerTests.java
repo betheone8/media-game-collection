@@ -76,11 +76,13 @@ class HomeControllerTests {
                 .andExpect(content().string(containsString("data-command-search=\"今日策展 discover 发现 推荐 随机 继续体验 重逢\"")))
                 .andExpect(content().string(containsString("data-command-search=\"收藏星图 constellation 宇宙 关系 标签 图谱 atlas\"")))
                 .andExpect(content().string(containsString("data-command-search=\"主题展厅 exhibitions 标签 策展 专题 画廊 gallery museum\"")))
+                .andExpect(content().string(containsString("data-command-search=\"作品对照 compare 比较 差异 共同点 并排 versus\"")))
                 .andExpect(content().string(containsString("href=\"/review\"")))
                 .andExpect(content().string(containsString("href=\"/chronicle\"")))
                 .andExpect(content().string(containsString("href=\"/discover\"")))
                 .andExpect(content().string(containsString("href=\"/constellation\"")))
                 .andExpect(content().string(containsString("href=\"/exhibitions\"")))
+                .andExpect(content().string(containsString("href=\"/compare\"")))
                 .andExpect(content().string(containsString("src=\"/js/app.js\"")));
     }
 

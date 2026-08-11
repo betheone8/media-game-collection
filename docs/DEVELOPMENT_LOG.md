@@ -733,3 +733,26 @@ Git 与后续：
 
 - M19 代码、测试和全部相关文档作为完整里程碑提交，并普通推送到 `origin/main`，不强推、不改写历史。
 - 推送后复核同步、工作区、端口与敏感配置；随后直接进入 M20“作品对照室”。
+
+### 2026-08-11：M20 作品对照室
+
+#### 范围与实现
+
+- 新增 `ComparisonService`、`ItemComparison`、`ComparisonProfile`、`ComparisonFact`、`ProfileFact`、`ComparisonController` 与 `/compare`；仅按两个条目 ID 请求时生成只读对照，不保存结果或修改收藏。
+- 公共刻度比较媒体类型、状态、评分、平台、开始/完成/入藏日期，跳过两侧都为空的行；书籍、影视、游戏分别映射自然的专属档案字段，避免跨类型空字段堆积。
+- 标签在服务端分为共同、左侧独有和右侧独有；页面提供空库、单件、部分选择、重复选择和完整对照状态，未知条目沿用既有 404。
+- 新增平行典藏柜视觉：双封面展台、中央轴、公共刻度账册、标签共鸣室和双档案实验台；首页、详情、帮助和 Spotlight 增加入口。
+- `app.js` 只提供交换左右选择并重新提交、以及既有 reveal/坏图增强；无 JavaScript 时原生 GET 表单和全部对照内容仍可用。无数据库、Flyway、依赖、环境变量、外部服务或密钥变化；决策记录为 TD-025。
+
+#### 验证与修正
+
+- Comparison Service/Controller 与 CollectionItem/Home/Help 回归共 38 个定向测试通过；完整 `.\mvnw.cmd test` 和 `.\mvnw.cmd package` 均为 140 个测试通过，0 失败、0 错误，并生成 JAR；工作区 Node `--check app.js` 通过。
+- 打包 JAR 显式连接独立测试库，创建一件书籍、一款游戏和 3 个标签；验证详情预选、双选择提交、公共刻度、两类专属档案、标签交集/差集、坏封面、一键交换、重复选择、首页/帮助/Spotlight 入口。
+- Edge/Chromium 覆盖 1440/1024/390/320px、日间桌面、320px 夜间、减少动态效果、无 JavaScript、根级横向溢出和控制台；全部通过。长时间戳标题同时验证了长标题换行。
+- 首轮浏览器命令误用 `browser.request`，异常后 Windows 子进程未随外层超时退出；仅终止命令行明确属于 M20 验收的 Node/Edge 进程。修正为 Playwright `request.newContext()` 后功能矩阵通过。首次截图自动滚动过快导致未触发视口外 reveal，改为逐元素滚动并断言全部 `is-visible` 后重新截图，桌面/移动视觉通过。
+- 两件临时条目和 3 个标签由 HTTP 删除并复核无 M20 条目残留；测试应用停止且 8080 端口释放。浏览器脚本删除，截图留在忽略的 `target/`，未进入提交。
+
+#### 保存与项目边界
+
+- M20 的 27 个代码、测试和职责文档文件已精确暂存，`git diff --cached --check` 通过。首次提交尝试曾因受管环境无法创建 `.git/index.lock` 失败；2026-08-11 16:02 权限恢复后，事实校准文档已重新纳入暂存，本文件所在 `feat: complete M20 collection comparison room` 提交负责完成本地保存。
+- GitHub 网络仍有独立故障：系统 DNS 返回的 `github.com` 节点对 Git HTTPS 超时或重置；GitHub API 和 SSH-over-443 端口可达，但本机没有 GitHub SSH 公钥。远程因此暂留 M19 `f52649a`，本地提交后预计领先 1；不更改认证方式、不强推、不改写历史，网络恢复后仅执行普通 `git push origin main`，闭合前不开始 M21。

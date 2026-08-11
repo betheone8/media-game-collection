@@ -318,6 +318,7 @@ class CollectionItemControllerTests {
                 .andExpect(model().attribute("item", sameInstance(item)))
                 .andExpect(content().string(containsString("id=\"main-content\"")))
                 .andExpect(content().string(containsString("aria-label=\"面包屑\"")))
+                .andExpect(content().string(containsString("与另一件作品对照")))
                 .andExpect(content().string(containsString("Archive entry")))
                 .andExpect(content().string(containsString("data-cover-image")))
                 .andExpect(content().string(containsString("data-cover-fallback")))
