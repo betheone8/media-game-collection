@@ -99,32 +99,12 @@ button { cursor: pointer; }
     background: rgba(248, 246, 241, .92);
     backdrop-filter: blur(14px);
     animation: header-fade-in .4s ease-out both;
-    will-change: transform, opacity;
 }
 
 @keyframes header-fade-in {
     from {
         opacity: 0;
         transform: translateY(-8px);
-    }
-}
-
-/* Prevent header from participating in page transitions */
-@media (prefers-reduced-motion: no-preference) {
-    @supports (view-transition-name: none) {
-        .site-header {
-            view-transition-name: header;
-        }
-
-        ::view-transition-group(header) {
-            animation-duration: 0s;
-        }
-
-        ::view-transition-old(header),
-        ::view-transition-new(header) {
-            animation: none;
-            mix-blend-mode: normal;
-        }
     }
 }
 
@@ -767,7 +747,8 @@ button { cursor: pointer; }
 }
 
 /* M12 — warm exhibition materials and progressive motion */
-@view-transition { navigation: auto; }
+/* Disable automatic cross-document view transitions to prevent white flash */
+@view-transition { navigation: none; }
 
 ::view-transition {
     background: var(--paper);
@@ -4101,9 +4082,6 @@ html.theme-transitioning::view-transition-new(root) {
 }
 
 /* Page-enter/leave: slightly longer enter for more cinematic feel */
-::view-transition-old(root) { animation-duration: .28s; }
-::view-transition-new(root) { animation-duration: .58s; }
-
 @media (prefers-reduced-motion: reduce) {
     .hero-edition { animation: none; }
     .scroll-progress::after { animation: none; }
